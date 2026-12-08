@@ -86,6 +86,7 @@ try {
   return
 }
 Dizer '2/3 Link enviado. O Memory Card está baixando o seu histórico...' 'Green'
+Dizer '    Pode fechar esta janela quando quiser: a importação continua no servidor e o andamento aparece no site.' 'Gray'
 
 # 3) Acompanha o andamento
 $cabecalho = @{ 'x-codigo' = $Codigo }

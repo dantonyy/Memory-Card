@@ -470,7 +470,7 @@
     "importarPasso1": "Open Genshin Impact, go to Wish > History and wait for it to load.",
     "importarPasso2": "Click “Generate command” and copy the command.",
     "importarPasso3": "Open PowerShell (Windows key, type PowerShell and press Enter), paste the command and press Enter.",
-    "importarPasso4": "Progress shows up here and in PowerShell.",
+    "importarPasso4": "Progress shows up here and in PowerShell. You can close PowerShell whenever you want: the import keeps running on the server.",
     "importarAviso": "Windows only, for now. The command only reads the history link the game keeps on your computer and sends it to Memory Card. It does not use a password.",
     "importarGerar": "Generate command",
     "importarGerando": "Generating…",

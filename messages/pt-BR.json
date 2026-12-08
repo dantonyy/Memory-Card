@@ -470,7 +470,7 @@
     "importarPasso1": "Abra o Genshin Impact, entre em Desejos > Histórico e espere carregar.",
     "importarPasso2": "Clique em “Gerar comando” e copie o comando.",
     "importarPasso3": "Abra o PowerShell (tecla Windows, digite PowerShell e aperte Enter), cole o comando e aperte Enter.",
-    "importarPasso4": "O andamento aparece aqui e no PowerShell.",
+    "importarPasso4": "O andamento aparece aqui e no PowerShell. Você pode fechar o PowerShell quando quiser: a importação continua no servidor.",
     "importarAviso": "Funciona só no Windows, por enquanto. O comando lê apenas o link do histórico que o jogo guarda no seu computador e o envia ao Memory Card. Ele não usa senha.",
     "importarGerar": "Gerar comando",
     "importarGerando": "Gerando…",
