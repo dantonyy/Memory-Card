@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AlternarPrivacidadeHistorico } from "@/components/AlternarPrivacidadeHistorico";
 import { Link } from "@/i18n/navigation";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import {
@@ -184,9 +185,15 @@ export async function EstatisticasGacha({
         })}
       </p>
       {souEu && (
-        <p className="text-xs text-texto-suave">
-          {conta.historyPublic ? t("avisoPublico") : t("avisoPrivado")}
-        </p>
+        <>
+          <p className="text-xs text-texto-suave">
+            {conta.historyPublic ? t("avisoPublico") : t("avisoPrivado")}
+          </p>
+          <AlternarPrivacidadeHistorico
+            contaId={conta.id}
+            publico={conta.historyPublic}
+          />
+        </>
       )}
     </header>
   );
