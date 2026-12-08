@@ -77,12 +77,9 @@ function pausar(ms: number) {
 
 // A API do Genshin devolve item_id vazio: só manda o nome (em inglês).
 // Então a identificação do item vira uma chave estável derivada do nome,
-// por exemplo "Raven Bow" -> "nome_raven-bow".
-function identificarItem(registro: Record<string, unknown>): string {
-  const idOficial = String(registro.item_id ?? "").trim();
-  if (idOficial !== "") return idOficial;
-
-  const nome = typeof registro.name === "string" ? registro.name : "";
+// por exemplo "Raven Bow" -> "nome_raven-bow". Os importadores de arquivo
+// (paimon.moe, UIGF) usam a mesma regra, para o mesmo item nunca virar dois.
+export function itemIdPeloNome(nome: string): string {
   const chave = nome
     .normalize("NFKD")
     .toLowerCase()
@@ -90,6 +87,14 @@ function identificarItem(registro: Record<string, unknown>): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 55);
   return chave === "" ? "" : `nome_${chave}`;
+}
+
+function identificarItem(registro: Record<string, unknown>): string {
+  const idOficial = String(registro.item_id ?? "").trim();
+  if (idOficial !== "") return idOficial;
+
+  const nome = typeof registro.name === "string" ? registro.name : "";
+  return itemIdPeloNome(nome);
 }
 
 async function buscarPagina(

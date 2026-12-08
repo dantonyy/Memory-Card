@@ -17,7 +17,8 @@
     "next-intl": "^4.16.2",
     "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "read-excel-file": "^9.3.25"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
