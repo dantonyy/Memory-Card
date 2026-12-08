@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { BibliotecaDoPerfil } from "@/components/BibliotecaDoPerfil";
 import { CabecalhoDoPerfil } from "@/components/CabecalhoDoPerfil";
+import { CartoesGacha } from "@/components/CartoesGacha";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 import { VitrineDoPerfil } from "@/components/VitrineDoPerfil";
 
@@ -27,6 +28,10 @@ export default function PerfilPublicoPage({
 
         <Suspense fallback={null}>
           <VitrineDoPerfil params={params} />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <CartoesGacha params={params} />
         </Suspense>
 
         <Suspense

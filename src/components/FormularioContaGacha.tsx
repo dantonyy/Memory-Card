@@ -1,0 +1,185 @@
+"use client";
+
+import { type FormEvent, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { salvarContaManual, vincularContaEnka } from "@/lib/acoes-gacha";
+import { JOGOS_GACHA, ehJogoEnka, type JogoGacha } from "@/lib/gacha";
+import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import { useTextoDoErroGacha } from "./useTextoDoErroGacha";
+
+const classeDoCampo =
+  "mt-1 h-11 w-full rounded-full bg-cartao-2 px-4 text-[15px] font-medium text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria";
+const classeDoRotulo =
+  "text-xs font-bold tracking-wide text-texto-suave uppercase";
+
+// Sugestões para o servidor do Wuthering Waves (o campo continua livre)
+const SERVIDORES_MANUAIS = ["America", "Europe", "Asia", "HMT", "SEA"];
+
+export function FormularioContaGacha() {
+  const t = useTranslations("Gacha");
+  const textoDoErro = useTextoDoErroGacha();
+  const [jogo, setJogo] = useState<JogoGacha>("GENSHIN");
+  const [uid, setUid] = useState("");
+  const [servidor, setServidor] = useState("");
+  const [apelido, setApelido] = useState("");
+  const [nivel, setNivel] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvou, setSalvou] = useState(false);
+  const [pendente, iniciar] = useTransition();
+
+  // Jogos sem consulta pública por UID são preenchidos à mão
+  const manual = !ehJogoEnka(jogo);
+
+  function trocarJogo(novo: JogoGacha) {
+    setJogo(novo);
+    setErro(null);
+    setSalvou(false);
+  }
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setErro(null);
+    setSalvou(false);
+
+    iniciar(async () => {
+      const resultado = manual
+        ? await salvarContaManual(
+            jogo,
+            uid,
+            servidor,
+            apelido,
+            nivel.trim() === "" ? null : Number(nivel),
+          )
+        : await vincularContaEnka(jogo, uid);
+
+      if (resultado.ok) {
+        setUid("");
+        setServidor("");
+        setApelido("");
+        setNivel("");
+        setSalvou(true);
+      } else {
+        setErro(textoDoErro(resultado));
+      }
+    });
+  }
+
+  return (
+    <details className="rounded-cartao bg-cartao p-4 shadow-suave">
+      <summary className="cursor-pointer font-display text-lg font-bold">
+        {t("vincularTitulo")}
+      </summary>
+
+      <form onSubmit={enviar} className="mt-4 flex flex-col gap-4">
+        <p className="text-sm text-texto-suave">
+          {manual ? t("dicaManual") : t("vincularDica")}
+        </p>
+
+        <fieldset>
+          <legend className={classeDoRotulo}>{t("campoJogo")}</legend>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {JOGOS_GACHA.map((opcao) => (
+              <label
+                key={opcao}
+                className="cursor-pointer rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold has-checked:bg-primaria has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primaria"
+              >
+                <input
+                  type="radio"
+                  name="jogo"
+                  value={opcao}
+                  checked={jogo === opcao}
+                  onChange={() => trocarJogo(opcao)}
+                  className="sr-only"
+                />
+                {NOME_DO_JOGO[opcao]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="block">
+          <span className={classeDoRotulo}>{t("campoUid")}</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={uid}
+            onChange={(evento) => setUid(evento.target.value)}
+            maxLength={12}
+            required
+            autoComplete="off"
+            className={classeDoCampo}
+          />
+        </label>
+
+        {manual && (
+          <>
+            <label className="block">
+              <span className={classeDoRotulo}>{t("campoServidor")}</span>
+              <input
+                type="text"
+                list="servidores-manuais"
+                value={servidor}
+                onChange={(evento) => setServidor(evento.target.value)}
+                maxLength={20}
+                autoComplete="off"
+                className={classeDoCampo}
+              />
+              <datalist id="servidores-manuais">
+                {SERVIDORES_MANUAIS.map((nome) => (
+                  <option key={nome} value={nome} />
+                ))}
+              </datalist>
+            </label>
+
+            <label className="block">
+              <span className={classeDoRotulo}>{t("campoApelido")}</span>
+              <input
+                type="text"
+                value={apelido}
+                onChange={(evento) => setApelido(evento.target.value)}
+                maxLength={40}
+                autoComplete="off"
+                className={classeDoCampo}
+              />
+            </label>
+
+            <label className="block">
+              <span className={classeDoRotulo}>{t("campoNivel")}</span>
+              <input
+                type="number"
+                min={1}
+                max={200}
+                value={nivel}
+                onChange={(evento) => setNivel(evento.target.value)}
+                className={classeDoCampo}
+              />
+            </label>
+          </>
+        )}
+
+        {erro && (
+          <p role="alert" className="text-sm font-semibold text-destaque">
+            {erro}
+          </p>
+        )}
+        {salvou && (
+          <p role="status" className="text-sm font-semibold text-texto">
+            {t("sucesso")}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={pendente}
+          className="h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-white disabled:opacity-60"
+        >
+          {pendente
+            ? t("aguarde")
+            : manual
+              ? t("botaoSalvar")
+              : t("botaoVincular")}
+        </button>
+      </form>
+    </details>
+  );
+}
