@@ -1,13 +1,16 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlternarPrivacidadeHistorico } from "@/components/AlternarPrivacidadeHistorico";
+import { IconeDoItem } from "@/components/IconeDoItem";
 import { Link } from "@/i18n/navigation";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
+import { chaveDoNome } from "@/lib/gacha-regras";
 import {
   calcularEstatisticasDoGenshin,
   type ResultadoDoCinco,
   type ResumoDoBanner,
 } from "@/lib/gacha-estatisticas";
+import { buscarIconesDoCatalogo } from "@/lib/gacha-icones";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
@@ -111,7 +114,7 @@ export async function EstatisticasGacha({
   // Visitante só vê se o dono tornou o histórico público (senão nem revela que existe)
   if (!conta || (!souEu && !conta.historyPublic)) notFound();
 
-  const [pulls, itensPadrao] = await Promise.all([
+  const [pulls, itensPadrao, icones] = await Promise.all([
     prisma.gachaPull.findMany({
       where: { accountId: conta.id },
       select: {
@@ -125,6 +128,7 @@ export async function EstatisticasGacha({
       },
     }),
     buscarItensPadrao("GENSHIN"),
+    buscarIconesDoCatalogo("GENSHIN"),
   ]);
 
   const numero = new Intl.NumberFormat(locale);
@@ -136,6 +140,22 @@ export async function EstatisticasGacha({
     decimal.format(total === 0 ? 0 : (parte / total) * 100);
   const formatarData = (data: Date) =>
     data.toLocaleDateString(locale, { dateStyle: "medium" });
+
+  // Ícone do item pelo nome. Se o catálogo não tiver, vira a inicial do nome.
+  // tipoPadrao só vale quando o catálogo não conhece o item.
+  function iconeDe(nome: string, raridade: number, tipoPadrao: string) {
+    const dados = icones.get(chaveDoNome(nome));
+    return (
+      <IconeDoItem
+        nome={nome}
+        iconPath={dados?.iconPath ?? null}
+        raridade={raridade}
+        tipo={
+          dados?.itemType ?? (tipoPadrao === "Weapon" ? "Weapon" : "Character")
+        }
+      />
+    );
+  }
 
   function nomeDoBanner(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
@@ -227,6 +247,13 @@ export async function EstatisticasGacha({
 
   const nomeDoBannerPorTipo = new Map(
     e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b.tipo)]),
+  );
+  // No banner de armas o item é arma; nos demais, o catálogo decide
+  const tipoDoItemPorBanner = new Map(
+    e.porBanner.map((b) => [
+      b.bannerType,
+      b.tipo === "arma" ? "Weapon" : "Character",
+    ]),
   );
 
   return (
@@ -392,23 +419,32 @@ export async function EstatisticasGacha({
                   <ul className="flex flex-col gap-2">
                     {[...banner.cincoEstrelas].reverse().map((c) => {
                       const resultado = textoDoResultado(c.resultado);
+                      const nomeDoItem = c.nome ?? c.itemId;
                       return (
                         <li
                           key={`${c.itemId}-${c.pulledAt.toISOString()}`}
-                          className="flex flex-col gap-0.5 rounded-lg bg-cartao-2 px-3 py-2"
+                          className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
                         >
-                          <span className="text-sm font-semibold">
-                            {c.nome ?? c.itemId}
-                          </span>
-                          <span className="text-xs text-texto-suave">
-                            {[
-                              formatarData(c.pulledAt),
-                              t("noDesejo", { n: c.pity }),
-                              resultado,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
+                          {iconeDe(
+                            nomeDoItem,
+                            5,
+                            tipoDoItemPorBanner.get(banner.bannerType) ??
+                              "Character",
+                          )}
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span className="text-sm font-semibold">
+                              {nomeDoItem}
+                            </span>
+                            <span className="text-xs text-texto-suave">
+                              {[
+                                formatarData(c.pulledAt),
+                                t("noDesejo", { n: c.pity }),
+                                resultado,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </div>
                         </li>
                       );
                     })}
@@ -426,25 +462,33 @@ export async function EstatisticasGacha({
           <p className="text-sm text-texto-suave">{t("semMediaCinco")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {e.ultimosCinco.slice(0, 5).map((c) => (
-              <li
-                key={`${c.bannerType}-${c.itemId}-${c.pulledAt.toISOString()}`}
-                className="flex flex-col gap-0.5 rounded-lg bg-cartao-2 px-3 py-2"
-              >
-                <span className="text-sm font-semibold">
-                  {c.nome ?? c.itemId}
-                </span>
-                <span className="text-xs text-texto-suave">
-                  {[
-                    formatarData(c.pulledAt),
-                    nomeDoBannerPorTipo.get(c.bannerType) ?? null,
-                    t("noDesejo", { n: c.pity }),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </li>
-            ))}
+            {e.ultimosCinco.slice(0, 5).map((c) => {
+              const nomeDoItem = c.nome ?? c.itemId;
+              return (
+                <li
+                  key={`${c.bannerType}-${c.itemId}-${c.pulledAt.toISOString()}`}
+                  className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
+                >
+                  {iconeDe(
+                    nomeDoItem,
+                    5,
+                    tipoDoItemPorBanner.get(c.bannerType) ?? "Character",
+                  )}
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-semibold">{nomeDoItem}</span>
+                    <span className="text-xs text-texto-suave">
+                      {[
+                        formatarData(c.pulledAt),
+                        nomeDoBannerPorTipo.get(c.bannerType) ?? null,
+                        t("noDesejo", { n: c.pity }),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -483,18 +527,22 @@ export async function EstatisticasGacha({
                 item.tipoDoItem === "Character"
                   ? `C${Math.min(item.extras, 6)}`
                   : `R${Math.min(item.copias, 5)}`;
+              const nomeDoItem = item.nome ?? item.itemId;
               return (
                 <li
                   key={item.itemId}
-                  className="flex items-baseline justify-between gap-3 rounded-lg bg-cartao-2 px-3 py-2"
+                  className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
                 >
-                  <span className="text-sm font-semibold">
-                    {item.nome ?? item.itemId}{" "}
-                    <span className="text-texto-suave">({rotulo})</span>
-                  </span>
-                  <span className="text-xs text-texto-suave">
-                    {t("copias", { n: item.copias })} · {item.rarity}★
-                  </span>
+                  {iconeDe(nomeDoItem, item.rarity, item.tipoDoItem)}
+                  <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                    <span className="text-sm font-semibold">
+                      {nomeDoItem}{" "}
+                      <span className="text-texto-suave">({rotulo})</span>
+                    </span>
+                    <span className="shrink-0 text-xs text-texto-suave">
+                      {t("copias", { n: item.copias })} · {item.rarity}★
+                    </span>
+                  </div>
                 </li>
               );
             })}

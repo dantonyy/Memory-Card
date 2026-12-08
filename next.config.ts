@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.discordapp.com" },
       { protocol: "https", hostname: "images.igdb.com" },
+      // Ícones de personagens e armas do gacha (dados públicos da Enka.Network)
+      { protocol: "https", hostname: "enka.network" },
     ],
   },
   turbopack: {
