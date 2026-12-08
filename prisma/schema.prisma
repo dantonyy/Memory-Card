@@ -422,3 +422,26 @@ model GachaImportSession {
   @@index([expiresAt])
   @@map("gacha_import_sessions")
 }
+
+
+// Catálogo de itens dos jogos gacha. Por enquanto guarda o que os cálculos
+// precisam (quais 5★ estão no banner padrão e desde quando); depois recebe
+// traduções, imagens e detalhes. É alimentado por migrations com INSERT.
+model GachaItem {
+  id            Int       @id @default(autoincrement())
+  game          GachaGame
+  // Nome em inglês sem acentos, espaços e pontuação (ex.: "yumemizukimizuki").
+  // É o mesmo resultado de chaveDoNome(), em src/lib/gacha-regras.ts.
+  nameKey       String
+  name          String
+  // "Character" ou "Weapon", como a HoYoverse informa
+  itemType      String
+  rarity        Int
+  // A partir de quando o item está no banner padrão (vazio = nunca esteve)
+  standardSince DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([game, nameKey])
+  @@map("gacha_items")
+}
