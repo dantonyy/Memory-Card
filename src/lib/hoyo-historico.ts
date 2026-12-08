@@ -5,6 +5,9 @@
 // - A chave nunca é registrada: nenhum erro ou log deste arquivo inclui a URL.
 // - Os registros viram um arquivo UIGF em memória e passam pelo mesmo leitor
 //   (lerUigf) dos arquivos importados, então a validação é uma só.
+// - Incremental: o histórico vem do mais novo para o mais antigo e os ids crescem
+//   com o tempo. Com o maior id já conhecido, a busca para na primeira página que
+//   chega a ele.
 
 import type { ParametrosDoHistorico } from "./hoyo-link";
 import { lerUigf, type ContaImportada } from "./uigf";
@@ -48,7 +51,7 @@ export type ErroDoHistorico =
 export type ProgressoDoHistorico = {
   banner: string;
   paginas: number;
-  // Total acumulado de pulls já lidos (todos os banners)
+  // Total acumulado de pulls novos já lidos (todos os banners)
   pulls: number;
   // true quando este banner terminou
   concluido: boolean;
@@ -165,6 +168,8 @@ async function buscarPagina(
 export async function buscarHistoricoGenshin(
   parametros: ParametrosDoHistorico,
   aoProgredir?: (progresso: ProgressoDoHistorico) => void,
+  // Maior id de desejo que a conta já tem: só o que for mais novo é trazido
+  idMaximoConhecido?: bigint | null,
 ): Promise<ResultadoDoHistorico> {
   const fuso = FUSO_DO_SERVIDOR[parametros.region];
   if (fuso === undefined) return { ok: false, erro: "servidor-desconhecido" };
@@ -182,23 +187,28 @@ export async function buscarHistoricoGenshin(
       if (pagina.lista.length === 0) break;
 
       paginas++;
+      let chegouAoConhecido = false;
       for (const registro of pagina.lista) {
         const doRegistro = String(registro.uid ?? "");
         if (uid === null) uid = doRegistro;
         // Todos os pulls têm de ser da mesma conta
         if (doRegistro !== uid) return { ok: false, erro: "resposta-invalida" };
+
+        const textoDoId = registro.id;
+        if (typeof textoDoId !== "string" || !/^\d{1,19}$/.test(textoDoId)) {
+          return { ok: false, erro: "resposta-invalida" };
+        }
+        if (
+          idMaximoConhecido !== null &&
+          idMaximoConhecido !== undefined &&
+          BigInt(textoDoId) <= idMaximoConhecido
+        ) {
+          // Daqui para trás é tudo conhecido (os ids crescem com o tempo)
+          chegouAoConhecido = true;
+          continue;
+        }
         registros.push(registro);
       }
-
-      const ultimoId = pagina.lista[pagina.lista.length - 1].id;
-      if (
-        typeof ultimoId !== "string" ||
-        !/^\d{1,19}$/.test(ultimoId) ||
-        ultimoId === fimId
-      ) {
-        return { ok: false, erro: "resposta-invalida" };
-      }
-      fimId = ultimoId;
 
       aoProgredir?.({
         banner,
@@ -206,6 +216,13 @@ export async function buscarHistoricoGenshin(
         pulls: registros.length,
         concluido: false,
       });
+      if (chegouAoConhecido) break;
+
+      const ultimoId = pagina.lista[pagina.lista.length - 1].id;
+      if (typeof ultimoId !== "string" || ultimoId === fimId) {
+        return { ok: false, erro: "resposta-invalida" };
+      }
+      fimId = ultimoId;
       await pausar(PAUSA_ENTRE_PAGINAS_MS);
     }
 
@@ -217,8 +234,20 @@ export async function buscarHistoricoGenshin(
     });
   }
 
-  if (uid === null || registros.length === 0) {
-    return { ok: false, erro: "sem-pulls" };
+  // Nenhum registro em nenhum banner: conta sem histórico
+  if (uid === null) return { ok: false, erro: "sem-pulls" };
+
+  // Havia registros, mas todos já conhecidos: nada novo, e isso não é erro
+  if (registros.length === 0) {
+    return {
+      ok: true,
+      conta: {
+        game: "GENSHIN",
+        uid,
+        pulls: [],
+        descartados: { semRaridade: 0, invalidos: 0, repetidos: 0 },
+      },
+    };
   }
 
   // Monta um arquivo UIGF em memória e usa o mesmo leitor dos arquivos

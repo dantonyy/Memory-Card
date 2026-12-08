@@ -142,28 +142,39 @@ export async function executarImportacao(
       data: { status: "FETCHING" },
     });
 
-    let ultimaGravacao = 0;
-    const resultado = await buscarHistoricoGenshin(parametros, (progresso) => {
-      const agora = Date.now();
-      if (
-        !progresso.concluido &&
-        agora - ultimaGravacao < INTERVALO_DO_PROGRESSO_MS
-      ) {
-        return;
-      }
-      ultimaGravacao = agora;
-      // Sem await de propósito (o callback é síncrono); falha de gravação aqui é inofensiva
-      prisma.gachaImportSession
-        .update({
-          where: { id: sessao.id },
-          data: {
-            currentBanner: progresso.banner,
-            pagesRead: progresso.paginas,
-            pullsRead: progresso.pulls,
-          },
-        })
-        .catch(() => {});
+    // Os ids dos desejos crescem com o tempo: só o que for mais novo que o maior
+    // id já salvo precisa ser baixado (a primeira importação baixa tudo)
+    const maisNovo = await prisma.gachaPull.aggregate({
+      where: { accountId: conta.id },
+      _max: { recordId: true },
     });
+
+    let ultimaGravacao = 0;
+    const resultado = await buscarHistoricoGenshin(
+      parametros,
+      (progresso) => {
+        const agora = Date.now();
+        if (
+          !progresso.concluido &&
+          agora - ultimaGravacao < INTERVALO_DO_PROGRESSO_MS
+        ) {
+          return;
+        }
+        ultimaGravacao = agora;
+        // Sem await de propósito (o callback é síncrono); falha de gravação aqui é inofensiva
+        prisma.gachaImportSession
+          .update({
+            where: { id: sessao.id },
+            data: {
+              currentBanner: progresso.banner,
+              pagesRead: progresso.paginas,
+              pullsRead: progresso.pulls,
+            },
+          })
+          .catch(() => {});
+      },
+      maisNovo._max.recordId,
+    );
 
     if (!resultado.ok) return await falhar(sessao.id, resultado.erro);
     if (resultado.conta.uid !== conta.uid) {
@@ -197,6 +208,10 @@ export async function executarImportacao(
       novos += gravados.count;
     }
 
+    const total = await prisma.gachaPull.count({
+      where: { accountId: conta.id },
+    });
+
     await prisma.gachaAccount.update({
       where: { id: conta.id },
       data: { historyImportedAt: new Date() },
@@ -206,7 +221,8 @@ export async function executarImportacao(
       data: {
         status: "DONE",
         pullsNew: novos,
-        pullsKnown: pulls.length - novos,
+        // "Já salvos": tudo o que a conta tinha antes desta importação
+        pullsKnown: total - novos,
         currentBanner: null,
       },
     });
