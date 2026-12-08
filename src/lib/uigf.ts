@@ -166,7 +166,7 @@ function lerConta(jogo: JogoUigf, bruta: unknown): ContaImportada | null {
       jogo === "GENSHIN" ? registro.uigf_gacha_type : registro.gacha_type,
       10,
     );
-    const itemId = codigo(registro.item_id, 20);
+    const itemId = codigo(registro.item_id, 64);
     const pulledAt = lerHorario(registro.time, deslocamento);
     if (!bannerType || !itemId || !pulledAt) {
       descartados.invalidos++;
