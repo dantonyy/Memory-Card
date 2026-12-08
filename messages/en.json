@@ -462,6 +462,8 @@
     "erroIndisponivel": "Enka.Network did not respond. Try again later.",
     "erroRespostaInvalida": "Enka.Network returned something unexpected.",
     "erroEspere": "You can refresh again in {minutos} min.",
-    "erroGeral": "Something went wrong. Try again."
+    "erroGeral": "Something went wrong. Try again.",
+    "erroForaDaBiblioteca": "Add this game to your library before linking the account.",
+    "semJogosNaBiblioteca": "To link another account, add a gacha game to your library: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero or Wuthering Waves."
   }
 }

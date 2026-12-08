@@ -3,7 +3,7 @@
 import { type FormEvent, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { salvarContaManual, vincularContaEnka } from "@/lib/acoes-gacha";
-import { JOGOS_GACHA, ehJogoEnka, type JogoGacha } from "@/lib/gacha";
+import { ehJogoEnka, type JogoGacha } from "@/lib/gacha";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { useTextoDoErroGacha } from "./useTextoDoErroGacha";
 
@@ -15,10 +15,15 @@ const classeDoRotulo =
 // Sugestões para o servidor do Wuthering Waves (o campo continua livre)
 const SERVIDORES_MANUAIS = ["America", "Europe", "Asia", "HMT", "SEA"];
 
-export function FormularioContaGacha() {
+export function FormularioContaGacha({
+  jogos,
+}: {
+  // Só os jogos de gacha que a pessoa tem na biblioteca (nunca vem vazio)
+  jogos: JogoGacha[];
+}) {
   const t = useTranslations("Gacha");
   const textoDoErro = useTextoDoErroGacha();
-  const [jogo, setJogo] = useState<JogoGacha>("GENSHIN");
+  const [jogoEscolhido, setJogoEscolhido] = useState<JogoGacha>(jogos[0]);
   const [uid, setUid] = useState("");
   const [servidor, setServidor] = useState("");
   const [apelido, setApelido] = useState("");
@@ -27,11 +32,14 @@ export function FormularioContaGacha() {
   const [salvou, setSalvou] = useState(false);
   const [pendente, iniciar] = useTransition();
 
+  // Se a lista mudar (a pessoa tirou um jogo da biblioteca), volta ao primeiro
+  const jogo = jogos.includes(jogoEscolhido) ? jogoEscolhido : jogos[0];
+
   // Jogos sem consulta pública por UID são preenchidos à mão
   const manual = !ehJogoEnka(jogo);
 
   function trocarJogo(novo: JogoGacha) {
-    setJogo(novo);
+    setJogoEscolhido(novo);
     setErro(null);
     setSalvou(false);
   }
@@ -78,7 +86,7 @@ export function FormularioContaGacha() {
         <fieldset>
           <legend className={classeDoRotulo}>{t("campoJogo")}</legend>
           <div className="mt-1 flex flex-wrap gap-2">
-            {JOGOS_GACHA.map((opcao) => (
+            {jogos.map((opcao) => (
               <label
                 key={opcao}
                 className="cursor-pointer rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold has-checked:bg-primaria has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primaria"

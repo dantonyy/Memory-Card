@@ -14,6 +14,8 @@ export function useTextoDoErroGacha() {
       case "invalido":
       case "uid-invalido":
         return t("erroInvalido");
+      case "fora-da-biblioteca":
+        return t("erroForaDaBiblioteca");
       case "ja-vinculada":
         return t("erroJaVinculada");
       case "limite-de-contas":

@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { prisma } from "@/lib/prisma";
@@ -29,10 +30,15 @@ export async function CartoesGacha({
   if (!dono) return null;
 
   const souEu = sessao?.user.id === dono.id;
-  const contas = await buscarContasGacha(dono.id);
+  const [contas, jogosDisponiveis] = await Promise.all([
+    buscarContasGacha(dono.id),
+    // Só o dono vincula contas, e só dos jogos que tem na biblioteca
+    souEu ? buscarJogosGachaDaBiblioteca(dono.id) : Promise.resolve([]),
+  ]);
 
-  // Visitante não vê a seção vazia
-  if (!souEu && contas.length === 0) return null;
+  // Visitante não vê a seção vazia. O dono só vê a seção se tiver algum jogo
+  // de gacha na biblioteca ou alguma conta já vinculada.
+  if (contas.length === 0 && jogosDisponiveis.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-4">
@@ -131,7 +137,13 @@ export async function CartoesGacha({
         <p className="text-sm text-texto-suave">{t("vazio")}</p>
       )}
 
-      {souEu && <FormularioContaGacha />}
+      {souEu && jogosDisponiveis.length > 0 && (
+        <FormularioContaGacha jogos={jogosDisponiveis} />
+      )}
+
+      {souEu && jogosDisponiveis.length === 0 && (
+        <p className="text-sm text-texto-suave">{t("semJogosNaBiblioteca")}</p>
+      )}
     </section>
   );
 }

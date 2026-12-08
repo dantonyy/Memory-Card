@@ -462,6 +462,8 @@
     "erroIndisponivel": "O Enka.Network não respondeu. Tente mais tarde.",
     "erroRespostaInvalida": "O Enka.Network respondeu algo inesperado.",
     "erroEspere": "Dá para atualizar de novo em {minutos} min.",
-    "erroGeral": "Algo deu errado. Tente de novo."
+    "erroGeral": "Algo deu errado. Tente de novo.",
+    "erroForaDaBiblioteca": "Adicione esse jogo à sua biblioteca antes de vincular a conta.",
+    "semJogosNaBiblioteca": "Para vincular outra conta, adicione à sua biblioteca um jogo de gacha: Genshin Impact, Honkai: Star Rail, Zenless Zone Zero ou Wuthering Waves."
   }
 }

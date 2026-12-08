@@ -8,6 +8,7 @@ import {
   lerJogoGacha,
   uidValido,
 } from "./gacha";
+import { buscarJogosGachaDaBiblioteca } from "./gacha-jogos";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
 
@@ -21,6 +22,7 @@ export type ResultadoGacha =
       erro:
         | "login"
         | "invalido"
+        | "fora-da-biblioteca"
         | "ja-vinculada"
         | "limite-de-contas"
         | "nao-encontrada"
@@ -50,6 +52,12 @@ export async function vincularContaEnka(
   }
 
   const userId = sessao.user.id;
+
+  // Só quem tem o jogo na biblioteca pode vincular a conta dele
+  const jogosDaBiblioteca = await buscarJogosGachaDaBiblioteca(userId);
+  if (!jogosDaBiblioteca.includes(jogo)) {
+    return { ok: false, erro: "fora-da-biblioteca" };
+  }
 
   const jaExiste = await prisma.gachaAccount.findUnique({
     where: { userId_game_uid: { userId, game: jogo, uid } },
@@ -185,6 +193,13 @@ export async function salvarContaManual(
   if (!nivelValido) return { ok: false, erro: "invalido" };
 
   const userId = sessao.user.id;
+
+  // Só quem tem o jogo na biblioteca pode cadastrar a conta dele
+  const jogosDaBiblioteca = await buscarJogosGachaDaBiblioteca(userId);
+  if (!jogosDaBiblioteca.includes(jogo)) {
+    return { ok: false, erro: "fora-da-biblioteca" };
+  }
+
   const regiao = servidor.trim().slice(0, 20) || null;
   const nickname = apelido.trim().slice(0, 40) || null;
 
