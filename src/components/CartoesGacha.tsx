@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
@@ -17,8 +18,9 @@ export async function CartoesGacha({
   params: Promise<{ usuario: string }>;
 }) {
   const { usuario } = await params;
-  const [t, locale, sessao] = await Promise.all([
+  const [t, tHistorico, locale, sessao] = await Promise.all([
     getTranslations("Gacha"),
+    getTranslations("GachaEstatisticas"),
     getLocale(),
     obterSessao(),
   ]);
@@ -31,11 +33,20 @@ export async function CartoesGacha({
   if (!dono) return null;
 
   const souEu = sessao?.user.id === dono.id;
-  const [contas, jogosDisponiveis] = await Promise.all([
-    buscarContasGacha(dono.id),
-    // Só o dono vincula contas, e só dos jogos que tem na biblioteca
-    souEu ? buscarJogosGachaDaBiblioteca(dono.id) : Promise.resolve([]),
-  ]);
+  const [contas, jogosDisponiveis, contasComHistoricoPublico] =
+    await Promise.all([
+      buscarContasGacha(dono.id),
+      // Só o dono vincula contas, e só dos jogos que tem na biblioteca
+      souEu ? buscarJogosGachaDaBiblioteca(dono.id) : Promise.resolve([]),
+      // Contas de Genshin cujo histórico o dono tornou público
+      prisma.gachaAccount.findMany({
+        where: { userId: dono.id, game: "GENSHIN", historyPublic: true },
+        select: { id: true },
+      }),
+    ]);
+  const idsComHistoricoPublico = new Set(
+    contasComHistoricoPublico.map((c) => c.id),
+  );
 
   // Visitante não vê a seção vazia. O dono só vê a seção se tiver algum jogo
   // de gacha na biblioteca ou alguma conta já vinculada.
@@ -93,6 +104,11 @@ export async function CartoesGacha({
                       }),
                     });
 
+              // O dono sempre acessa o histórico; visitante só se estiver público
+              const mostrarLinkDoHistorico =
+                conta.game === "GENSHIN" &&
+                (souEu || idsComHistoricoPublico.has(conta.id));
+
               return (
                 <li
                   key={conta.id}
@@ -120,6 +136,15 @@ export async function CartoesGacha({
                   )}
 
                   <p className="text-xs text-texto-suave">{rodape}</p>
+
+                  {mostrarLinkDoHistorico && (
+                    <Link
+                      href={`/u/${usuario}/gacha/genshin`}
+                      className="w-fit text-sm font-semibold text-primaria"
+                    >
+                      {`${tHistorico("titulo")} →`}
+                    </Link>
+                  )}
 
                   {souEu && (
                     <BotoesDaContaGacha
