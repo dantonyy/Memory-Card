@@ -1,6 +1,6 @@
 # Pendências do Memory Card
 
-Última revisão: 2026-12-04.
+Última revisão: 2026-12-08.
 
 Lista viva do que falta fazer, do que foi adiado de propósito e do que precisa ser
 verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (decisões) e
@@ -29,6 +29,61 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - Catálogo `/jogos` com busca, 6 ordenações, 5 filtros e paginação
 - Busca global no topo (jogos e páginas)
 - Início: Em alta, Novos jogos, Continuar jogando, Suas horas, Atividade de amigos
+- Gacha (Genshin Impact), ver a seção "Gacha" abaixo: contas no perfil, importação do
+  histórico pelo site, página de estatísticas, privacidade e ícones dos itens
+
+## Gacha
+
+### Como funciona hoje (Genshin Impact)
+
+- Contas de gacha no perfil (Genshin, Honkai: Star Rail e Zenless): dados básicos pela
+  Enka ou cadastro manual. O dono só vincula contas de jogos que tem na biblioteca
+- Importação do histórico de desejos pelo site: o botão gera um comando de uso único
+  (código de 32 caracteres, vale 15 minutos, só o hash fica no banco). A pessoa cola o
+  comando no PowerShell, que lê o link do histórico **no próprio computador** e envia ao
+  servidor; o servidor busca na API da HoYoverse. O link e o authkey nunca são salvos
+  nem registrados em log. A importação é incremental (para no primeiro desejo já
+  conhecido) e sem duplicatas (`@@unique([accountId, recordId])`)
+- Página `/u/<usuario>/gacha/genshin`: total de desejos, 3★/4★/5★, pity por banner com
+  barra de progresso, "garantido ou 50/50", médias, balanço de 50/50, 5★ por banner,
+  últimos 5★ e coleção com constelações (C) e refinamentos (R)
+- Privacidade: o histórico começa **privado** (`historyPublic` falso). Só o dono vê e
+  decide tornar público; visitante recebe 404 enquanto estiver privado
+- Catálogo `gacha_items` (nome, tipo, raridade, `standardSince`, `iconPath`). Os ícones
+  de personagens e armas vêm da Enka (`enka.network/ui/...`); no banco guardamos só o
+  caminho, nada é copiado para o repositório. Sem ícone, a tela mostra a inicial do
+  nome na cor da raridade
+- Os dados do catálogo ficam **no banco, não no Git**: em cada computador, depois das
+  migrations, rodar `scripts/gacha-catalogo-sincronizar.ts`
+
+### Pendências
+
+- [ ] Importar histórico por arquivo, sem link: **UIGF v4** (o leitor `lerUigf` já existe,
+      falta a tela e a ação) e **paimon.moe** (JSON; o `.xlsx` depende dos cabeçalhos da
+      planilha, ainda não vistos). Regras: importar só desejos mais antigos que o primeiro
+      já guardado; `recordId` sintético sem colidir; raridade pelo catálogo
+- [ ] Honkai: Star Rail e Zenless Zone Zero: outros endereços de API e regras de pity
+      próprias (a pesquisar antes de implementar)
+- [ ] Wuthering Waves
+- [ ] Arknights: Endfield: cartão manual; histórico só por arquivo de uma ferramenta local.
+      Nunca pedir token ao usuário
+- [ ] Estatísticas do perfil inteiro: jogo com mais e menos sorte, quantos desejos até
+      ganhar um 50/50
+- [ ] Mais de uma conta de Genshin por pessoa: hoje a página mostra só a de histórico
+      mais recente
+- [ ] A lista de armas 5★ do banner padrão foi escrita de memória: conferir numa fonte
+- [ ] O primeiro trecho de pity pode estar incompleto (a API guarda cerca de 1 ano de
+      histórico); a página já avisa
+- [ ] Traduzir os nomes dos itens (hoje só em inglês; a Enka tem `locs.json` com
+      português)
+- [ ] Rodar `scripts/gacha-catalogo-sincronizar.ts` quando sair personagem ou arma nova
+      (`--refazer` reconfere todos os ícones)
+- [ ] Ícones dos **jogos** (capa do IGDB com emblema de reserva) nos cartões de conta:
+      `IconeDoJogo.tsx` e `gacha-capas.ts` estão prontos, mas sem uso e fora do Git.
+      Decidir: usar ou apagar
+- [ ] Detalhes de personagem e montador de equipes (Enka); capa de perfil personalizável
+      com arte dos jogos
+- [ ] Cards compartilháveis para o Instagram com layouts prontos
 
 ## Atividade e Início
 
@@ -86,7 +141,6 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Battle.net (verificar se o Generic OAuth do Better Auth atende) e Riot, depois
 - [ ] Horas de jogos que não têm API (miHoYo, Epic): seguem manuais, com a marca de
       estimativa. Não existe API pública de horas para a miHoYo
-- [ ] Histórico de gacha por arquivo UIGF enviado pela pessoa (sem cookie nem login)
 - [ ] Histórico de partidas (LoL, Dead by Daylight)
 - [ ] Cronômetro "Estou jogando agora" e "jogando desde 2021" para jogos de serviço
 
@@ -107,7 +161,13 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## A verificar
 
-- [ ] Testar o `SETUP.md` do zero no notebook (clonar, instalar, banco, `.env`, importar)
+- [ ] Conferir os números da página de histórico com o jogo (pity de cada banner e se o
+      próximo 5★ é garantido ou 50/50); testar a página `/u/<usuario>/gacha/genshin`
+      também no celular
+- [ ] Revisar "Próximos passos" e "Perfil e pessoas": parte já foi feita (o perfil
+      `/u/[usuario]` existe); riscar o que estiver pronto
+- [ ] Testar o `SETUP.md` do zero no notebook (clonar, instalar, banco, `.env`, importar,
+      catálogo do gacha)
 - [ ] Atualizar as instruções do Claude Project: ainda falam em GAMEmora e direção A.
       Incluir a regra "abrir os arquivos no VS Code" e a preferência de commits sem
       atribuição
@@ -118,13 +178,19 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 - [ ] Atualizar o comentário do campo `rating` em `prisma/schema.prisma`: ainda diz
       "0 a 100 em décimos (85 = 8,5)"; agora é em estrelas (estrela = 20, meia = 10)
-- Scripts em `scripts/` (todos rodam com `pnpm exec tsx scripts/<nome>.ts`):
+- Scripts em `scripts/` (rodam com `pnpm exec tsx scripts/<nome>.ts`; os de gacha precisam
+  também de `--env-file=.env`):
   - `igdb-importar-tudo.ts`: importação completa do catálogo
   - `igdb-steam-appids.ts`: preenche o `steamAppId` dos jogos. Rodar **depois** de
     importar os jogos; precisa de `STEAM_API_KEY` no `.env`
   - `steam-faltantes.ts`: lista o que a Steam tem e o catálogo não
   - `steam-importar-faltantes.ts`: importa esses jogos do IGDB para o catálogo
   - `steam-explorar.ts`: exploração da API da Steam (uso de desenvolvimento)
+  - `gacha-catalogo-sincronizar.ts`: preenche `gacha_items` (nome, tipo, raridade e
+    ícone) com os dados públicos da Enka. Rodar uma vez em cada computador; `--refazer`
+    reconfere todos os ícones
+  - `genshin-historico-testar.ts` e `genshin-estatisticas-testar.ts`: testes de
+    desenvolvimento do histórico e dos cálculos do gacha (não usar em produção)
 - Todo comando do Prisma precisa de `--config prisma7.config.ts`; depois de `generate`,
   reinicie o `pnpm dev`
 - Leituras do banco ficam dentro de `<Suspense>` (Cache Components)

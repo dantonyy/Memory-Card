@@ -1,6 +1,6 @@
 # Como reproduzir o ambiente em outro computador
 
-Última revisão: 2026-12-04.
+Última revisão: 2026-12-08.
 
 Guia para montar o Memory Card do zero em um PC com Windows (PowerShell).
 Os **dados do banco não são sincronizados** pelo Git: cada computador tem o seu banco, e a
@@ -121,7 +121,32 @@ pnpm exec tsx scripts/steam-importar-faltantes.ts
 A atualização incremental diária está documentada em `agendamento-diario.md` (adiada de
 propósito).
 
-## 7. Rodar o app
+## 7. Catálogo do gacha (itens, raridade e ícones)
+
+A tabela `gacha_items` guarda nome, tipo, raridade e ícone de cada personagem e arma do
+Genshin Impact. As migrations criam só os 18 itens do banner padrão; o resto vem de um
+script que lê os dados públicos da Enka.Network. **Esses dados ficam no banco, não no
+Git**, então rode o script uma vez em cada computador (precisa de internet; leva cerca de
+1 minuto por causa da pausa entre os pedidos):
+
+```powershell
+pnpm exec tsx --env-file=.env scripts/gacha-catalogo-sincronizar.ts
+```
+
+**O que você deve ver:** `Candidatos: ~370 | já no catálogo: 18`, uns marcadores de
+progresso e, no fim, `Itens novos inseridos: ~350`, `Itens que já existiam e receberam
+ícone: 18` e `Sem nenhuma imagem na Enka: 0` (ou poucos nomes listados).
+
+- Rodar de novo é seguro: por padrão ele só processa itens novos ou sem ícone. Use
+  `--refazer` para reconferir todos os ícones.
+- Rode também quando sair personagem ou arma nova no jogo.
+- Sem esse passo a página de histórico funciona, mas mostra a inicial do nome no lugar
+  dos ícones.
+- O **histórico de desejos importado** num computador não existe no outro (cada PC tem o
+  seu banco). Em desenvolvimento, o comando gerado pelo botão "Importar histórico" aponta
+  para `http://localhost:3000`, então só funciona no próprio PC em que o app está rodando.
+
+## 8. Rodar o app
 
 ```powershell
 pnpm dev
@@ -130,7 +155,7 @@ pnpm dev
 Abra http://localhost:3000. **O que você deve ver:** a página inicial do Memory Card. Crie
 uma conta (ou entre com o Discord) e confira `/jogos`.
 
-## 8. Rotina diária (dois computadores)
+## 9. Rotina diária (dois computadores)
 
 **Ao começar:**
 
@@ -143,7 +168,8 @@ pnpm exec prisma generate --no-hints --config prisma7.config.ts
 ```
 
 (`install` e `generate` só são necessários se o `package.json` ou o `schema.prisma`
-mudaram; rodar sempre não faz mal.)
+mudaram; rodar sempre não faz mal.) Depois de um `generate`, ou se o `next.config.ts`
+mudou, reinicie o `pnpm dev`.
 
 **Ao terminar:**
 
@@ -160,7 +186,7 @@ git commit -m "feat: ..."
 git push
 ```
 
-## 9. Problemas comuns
+## 10. Problemas comuns
 
 - **Erro de configuração do Prisma ou "datasource" não encontrado:** faltou
   `--config prisma7.config.ts` no comando.
@@ -172,6 +198,10 @@ git push
   cadastrado no portal de desenvolvedores.
 - **Importação da Steam não traz horas:** a pessoa precisa deixar os detalhes dos jogos
   públicos na Steam.
+- **Página de histórico do gacha mostra letras no lugar dos ícones:** faltou rodar o
+  script do catálogo (seção 7) neste computador.
+- **Imagem do `enka.network` não carrega ("hostname not configured"):** o `next.config.ts`
+  mudou e o `pnpm dev` não foi reiniciado.
 - **Acentos estranhos ("nÃ£o") no terminal:** é só a exibição do PowerShell 5.1; os arquivos
   estão certos (UTF-8).
 - **Aviso "CRLF will be replaced by LF":** só o Git avisando sobre o fim de linha; pode
