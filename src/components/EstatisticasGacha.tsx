@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AlternarPrivacidadeHistorico } from "@/components/AlternarPrivacidadeHistorico";
 import { IconeDoItem } from "@/components/IconeDoItem";
+import { ListaComModal } from "@/components/ListaComModal";
 import { Link } from "@/i18n/navigation";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import { chaveDoNome } from "@/lib/gacha-regras";
@@ -233,17 +234,20 @@ export async function EstatisticasGacha({
 
   const e = calcularEstatisticasDoGenshin(pulls, itensPadrao);
   const total = e.total;
-  const soma = (campo: "tres" | "quatro" | "cinco") =>
+  // Só 4★ e 5★ entram nas estatísticas: os 3★ são comuns demais
+  const soma = (campo: "quatro" | "cinco") =>
     e.porBanner.reduce((acumulado, banner) => acumulado + banner[campo], 0);
-  const tres = soma("tres");
   const quatro = soma("quatro");
   const cinco = soma("cinco");
 
-  const personagens = e.colecao.filter((i) => i.tipoDoItem === "Character");
-  const armas = e.colecao.filter((i) => i.tipoDoItem === "Weapon");
+  // A coleção também só considera 4★ e 5★ (senão as armas 3★ repetidas dominam)
+  const colecao = e.colecao.filter((i) => i.rarity >= 4);
+  const personagens = colecao.filter((i) => i.tipoDoItem === "Character");
+  const armas = colecao.filter((i) => i.tipoDoItem === "Weapon");
   const maisConstelacoes = personagens[0]?.extras ? personagens[0] : null;
   const maisRefinamentos = armas[0]?.extras ? armas[0] : null;
-  const repetidos = e.colecao.filter((i) => i.extras > 0).slice(0, 8);
+  // Todos os itens repetidos: a lista mostra 5 e o modal mostra o resto
+  const repetidos = colecao.filter((i) => i.extras > 0);
 
   const nomeDoBannerPorTipo = new Map(
     e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b.tipo)]),
@@ -264,19 +268,11 @@ export async function EstatisticasGacha({
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold">{t("visaoGeral")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           <CartaoDeNumero
             rotulo={t("totalRotulo")}
             valor={numero.format(total)}
             ajuda={t("totalAjuda")}
-          />
-          <CartaoDeNumero
-            rotulo={t("tresRotulo")}
-            valor={t("quantidadeEPorcento", {
-              n: numero.format(tres),
-              p: porcento(tres, total),
-            })}
-            ajuda={t("ajudaTres")}
           />
           <CartaoDeNumero
             rotulo={t("quatroRotulo")}
@@ -416,8 +412,9 @@ export async function EstatisticasGacha({
               {banner.cincoEstrelas.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <p className={classeDoRotulo}>{t("cincoDoBanner")}</p>
-                  <ul className="flex flex-col gap-2">
-                    {[...banner.cincoEstrelas].reverse().map((c) => {
+                  <ListaComModal
+                    titulo={`${nomeDoBanner(banner.tipo)} · ${t("cincoDoBanner")}`}
+                    itens={[...banner.cincoEstrelas].reverse().map((c) => {
                       const resultado = textoDoResultado(c.resultado);
                       const nomeDoItem = c.nome ?? c.itemId;
                       return (
@@ -448,7 +445,7 @@ export async function EstatisticasGacha({
                         </li>
                       );
                     })}
-                  </ul>
+                  />
                 </div>
               )}
             </section>
@@ -521,8 +518,9 @@ export async function EstatisticasGacha({
         {repetidos.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("semRepetidos")}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {repetidos.map((item) => {
+          <ListaComModal
+            titulo={t("colecao")}
+            itens={repetidos.map((item) => {
               const rotulo =
                 item.tipoDoItem === "Character"
                   ? `C${Math.min(item.extras, 6)}`
@@ -546,7 +544,7 @@ export async function EstatisticasGacha({
                 </li>
               );
             })}
-          </ul>
+          />
         )}
       </section>
     </div>

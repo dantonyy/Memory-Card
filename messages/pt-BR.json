@@ -557,6 +557,8 @@
     "semRepetidos": "Nenhum personagem ou arma repetido ainda.",
     "totalPersonagens": "{n} personagens diferentes (4★ e 5★)",
     "totalArmas": "{n} armas diferentes (4★ e 5★)",
-    "copias": "{n} cópias"
+    "copias": "{n} cópias",
+    "verTodos": "Ver todos ({n})",
+    "fechar": "Fechar"
   }
 }
