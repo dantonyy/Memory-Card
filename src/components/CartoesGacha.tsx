@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { BotoesDaContaGacha } from "./BotoesDaContaGacha";
 import { FormularioContaGacha } from "./FormularioContaGacha";
+import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
 
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
@@ -125,6 +126,10 @@ export async function CartoesGacha({
                       id={conta.id}
                       atualizavel={conta.source === "ENKA"}
                     />
+                  )}
+
+                  {souEu && conta.game === "GENSHIN" && (
+                    <ImportadorDeHistorico accountId={conta.id} />
                   )}
                 </li>
               );
