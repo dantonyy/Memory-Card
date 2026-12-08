@@ -314,6 +314,7 @@ enum GachaGame {
   HSR
   ZZZ
   WUWA
+  ENDFIELD
 }
 
 // De onde vêm os dados do cartão
@@ -343,7 +344,38 @@ model GachaAccount {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  // O dono escolhe se o histórico de pulls e as estatísticas aparecem para os visitantes
+  historyPublic     Boolean     @default(false)
+  // Quando o histórico foi importado ou atualizado pela última vez
+  historyImportedAt DateTime?
+  pulls             GachaPull[]
+
   @@unique([userId, game, uid])
   @@index([userId])
   @@map("gacha_accounts")
+}
+
+// Um pull (desejo, warp ou convocação) do histórico de uma conta gacha
+model GachaPull {
+  id         Int          @id @default(autoincrement())
+  accountId  Int
+  account    GachaAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  // "id" do registro no jogo: cresce com o tempo, então também dá a ordem dos pulls
+  recordId   BigInt
+  // Tipo de banner para o cálculo do pity: uigf_gacha_type no Genshin e gacha_type nos outros
+  bannerType String
+  // Honkai e ZZZ: id do banner específico (gacha_id)
+  bannerId   String?
+  itemId     String
+  name       String?
+  itemType   String?
+  // Estrelas equivalentes: 3, 4 ou 5
+  rarity     Int
+  // Sempre em UTC (convertido do fuso do servidor informado no arquivo)
+  pulledAt   DateTime
+  createdAt  DateTime     @default(now())
+
+  @@unique([accountId, recordId])
+  @@index([accountId, bannerType, recordId])
+  @@map("gacha_pulls")
 }
