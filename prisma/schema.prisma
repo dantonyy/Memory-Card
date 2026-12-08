@@ -221,27 +221,28 @@ model ExternalAccount {
 }
 
 model User {
-  gachaAccounts    GachaAccount[]
-  favoriteGames    FavoriteGame[]
-  id               String            @id
-  name             String
-  email            String            @unique
-  emailVerified    Boolean           @default(false)
-  image            String?
-  username         String?           @unique
-  displayUsername  String?
-  idioma           String?
-  modo             String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  sessions         Session[]
-  accounts         Account[]
-  library          LibraryEntry[]
-  following        Follow[]          @relation("Following")
-  followers        Follow[]          @relation("Followers")
-  activities       Activity[]        @relation("ActivityActor")
-  targetedBy       Activity[]        @relation("ActivityTarget")
-  externalAccounts ExternalAccount[]
+  gachaAccounts       GachaAccount[]
+  gachaImportSessions GachaImportSession[]
+  favoriteGames       FavoriteGame[]
+  id                  String               @id
+  name                String
+  email               String               @unique
+  emailVerified       Boolean              @default(false)
+  image               String?
+  username            String?              @unique
+  displayUsername     String?
+  idioma              String?
+  modo                String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  library             LibraryEntry[]
+  following           Follow[]             @relation("Following")
+  followers           Follow[]             @relation("Followers")
+  activities          Activity[]           @relation("ActivityActor")
+  targetedBy          Activity[]           @relation("ActivityTarget")
+  externalAccounts    ExternalAccount[]
 
   @@map("user")
 }
@@ -378,4 +379,46 @@ model GachaPull {
   @@unique([accountId, recordId])
   @@index([accountId, bannerType, recordId])
   @@map("gacha_pulls")
+}
+
+// Em que ponto está uma importação de histórico feita pelo comando do PowerShell
+enum GachaImportStatus {
+  WAITING // o site criou a sessão e espera o comando ser executado
+  RECEIVED // o script enviou o link; o código já foi usado
+  FETCHING // baixando o histórico na HoYoverse
+  SAVING // gravando os pulls no banco
+  DONE // terminou
+  FAILED // deu erro (veja errorCode)
+}
+
+// Uma importação em andamento. O código de uso único NUNCA é guardado: só o hash.
+// O link com a chave do jogo também não é guardado em lugar nenhum.
+model GachaImportSession {
+  id             String            @id @default(cuid())
+  userId         String
+  game           GachaGame
+  // SHA-256 do código de uso único (o código em si só existe no comando mostrado na tela)
+  codeHash       String            @unique
+  status         GachaImportStatus @default(WAITING)
+  // Código curto do erro (ex.: chave-expirada), traduzido na tela
+  errorCode      String?
+  // Progresso, para a tela mostrar "baixando... 557 pulls"
+  currentBanner  String?
+  pagesRead      Int               @default(0)
+  pullsRead      Int               @default(0)
+  // Resultado final
+  pullsNew       Int?
+  pullsKnown     Int?
+  // Conta gacha que recebeu o histórico (preenchida ao terminar)
+  accountId      Int?
+  // Depois deste momento o código não vale mais (15 minutos)
+  expiresAt      DateTime
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@map("gacha_import_sessions")
 }
