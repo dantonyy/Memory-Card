@@ -91,16 +91,11 @@ export async function VitrineDoPerfil({
   // Visitante não vê uma vitrine vazia
   if (!souEu && !vitrine.momento && porSlot.size === 0) return null;
 
-  // Só o dono escolhe, e só entre os jogos da própria biblioteca
-  const opcoes = souEu
-    ? (
-        await prisma.libraryEntry.findMany({
-          where: { userId: dono.id },
-          orderBy: { game: { title: "asc" } },
-          select: { game: { select: { id: true, title: true } } },
-        })
-      ).map((entrada) => entrada.game)
-    : [];
+  // Só o dono escolhe, e só entre os jogos da própria biblioteca (a busca
+  // fica em /api/minha-biblioteca). Aqui basta saber se ela tem algum jogo.
+  const temBiblioteca = souEu
+    ? (await prisma.libraryEntry.count({ where: { userId: dono.id } })) > 0
+    : false;
 
   const mostrarMomento = souEu || vitrine.momento !== null;
 
@@ -120,7 +115,6 @@ export async function VitrineDoPerfil({
               <SeletorDeFavorito
                 slot={SLOT_DO_MOMENTO}
                 atual={vitrine.momento?.id ?? null}
-                opcoes={opcoes}
                 rotulo={t("jogoDoMomento")}
               />
             )}
@@ -143,7 +137,6 @@ export async function VitrineDoPerfil({
                   <SeletorDeFavorito
                     slot={slot}
                     atual={jogo?.id ?? null}
-                    opcoes={opcoes}
                     rotulo={t("favoritoPosicao", { n: slot })}
                   />
                 )}
@@ -153,7 +146,7 @@ export async function VitrineDoPerfil({
         </ul>
       </div>
 
-      {souEu && opcoes.length === 0 && (
+      {souEu && !temBiblioteca && (
         <p className="text-sm text-texto-suave">{t("vitrineSemBiblioteca")}</p>
       )}
     </section>

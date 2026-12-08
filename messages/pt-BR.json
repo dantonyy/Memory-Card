@@ -414,6 +414,11 @@
     "favoritoRemover": "Remover da vitrine",
     "favoritoRepetido": "Esse jogo já está na sua lista.",
     "favoritoErro": "Não foi possível salvar. Tente de novo.",
-    "vitrineSemBiblioteca": "Adicione jogos à sua biblioteca para montar a vitrine."
+    "vitrineSemBiblioteca": "Adicione jogos à sua biblioteca para montar a vitrine.",
+    "favoritoTrocar": "Trocar jogo",
+    "favoritoBuscar": "Buscar na sua biblioteca…",
+    "favoritoBuscando": "Buscando…",
+    "favoritoNenhum": "Nenhum jogo da sua biblioteca com esse nome.",
+    "favoritoFechar": "Fechar"
   }
 }

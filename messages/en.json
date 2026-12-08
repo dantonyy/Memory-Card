@@ -414,6 +414,11 @@
     "favoritoRemover": "Remove from showcase",
     "favoritoRepetido": "That game is already on your list.",
     "favoritoErro": "Could not save. Try again.",
-    "vitrineSemBiblioteca": "Add games to your library to build your showcase."
+    "vitrineSemBiblioteca": "Add games to your library to build your showcase.",
+    "favoritoTrocar": "Change game",
+    "favoritoBuscar": "Search your library…",
+    "favoritoBuscando": "Searching…",
+    "favoritoNenhum": "No game in your library with that name.",
+    "favoritoFechar": "Close"
   }
 }
