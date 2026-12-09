@@ -209,6 +209,8 @@ model ExternalAccount {
   avatarUrl    String?
   // Última vez que a biblioteca foi importada
   lastSyncedAt DateTime?
+  // Se esta conta aparece no perfil público
+  showOnProfile Boolean @default(true)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
 
@@ -233,6 +235,10 @@ model User {
   displayUsername     String?
   idioma              String?
   modo                String?
+  // Nome de usuário do Discord (a conta vinculada do Better Auth guarda só o ID)
+  discordUsername      String?
+  // Se o Discord vinculado aparece no perfil público
+  showDiscordOnProfile Boolean  @default(true)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   sessions            Session[]
@@ -347,6 +353,8 @@ model GachaAccount {
 
   // O dono escolhe se o histórico de pulls e as estatísticas aparecem para os visitantes
   historyPublic     Boolean     @default(false)
+  // Se esta conta de jogo (UID e apelido) aparece no perfil público
+  showOnProfile     Boolean     @default(true)
   // Quando o histórico foi importado ou atualizado pela última vez
   historyImportedAt DateTime?
   pulls             GachaPull[]
