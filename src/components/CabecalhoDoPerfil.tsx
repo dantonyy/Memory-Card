@@ -100,6 +100,17 @@ export async function CabecalhoDoPerfil({
           })}
         </p>
 
+        {souEu && (
+          <div className="mt-3 flex justify-center md:justify-start">
+            <Link
+              href="/configuracoes"
+              className="rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto"
+            >
+              {t("editarPerfil")}
+            </Link>
+          </div>
+        )}
+
         {!souEu && (
           <div className="mt-3 flex justify-center md:justify-start">
             {sessao ? (

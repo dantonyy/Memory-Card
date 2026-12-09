@@ -419,7 +419,8 @@
     "favoritoBuscar": "Buscar na sua biblioteca…",
     "favoritoBuscando": "Buscando…",
     "favoritoNenhum": "Nenhum jogo da sua biblioteca com esse nome.",
-    "favoritoFechar": "Fechar"
+    "favoritoFechar": "Fechar",
+    "editarPerfil": "Editar perfil"
   },
   "Gacha": {
     "titulo": "Contas de gacha",

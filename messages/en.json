@@ -419,7 +419,8 @@
     "favoritoBuscar": "Search your library…",
     "favoritoBuscando": "Searching…",
     "favoritoNenhum": "No game in your library with that name.",
-    "favoritoFechar": "Close"
+    "favoritoFechar": "Close",
+    "editarPerfil": "Edit profile"
   },
   "Gacha": {
     "titulo": "Gacha accounts",
