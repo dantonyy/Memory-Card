@@ -240,6 +240,11 @@ export async function EstatisticasGacha({
   const quatro = soma("quatro");
   const cinco = soma("cinco");
 
+  // A API do jogo só devolve ~6 meses e nunca traz o banner de iniciante (100).
+  // Se há desejos desse banner, o histórico veio completo (ex.: importação do
+  // paimon.moe) e o primeiro trecho de pity é confiável.
+  const historicoCompleto = pulls.some((p) => p.bannerType === "100");
+
   // A coleção também só considera 4★ e 5★ (senão as armas 3★ repetidas dominam)
   const colecao = e.colecao.filter((i) => i.rarity >= 4);
   const personagens = colecao.filter((i) => i.tipoDoItem === "Character");
@@ -264,7 +269,9 @@ export async function EstatisticasGacha({
     <div className="flex flex-col gap-8">
       {cabecalho}
 
-      <p className="text-xs text-texto-suave">{t("avisoParcial")}</p>
+      {!historicoCompleto && (
+        <p className="text-xs text-texto-suave">{t("avisoParcial")}</p>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold">{t("visaoGeral")}</h2>
