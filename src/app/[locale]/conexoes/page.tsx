@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Conexoes } from "@/components/Conexoes";
+import { ContasDeJogos } from "@/components/ContasDeJogos";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
 export default async function ConexoesPage({
@@ -20,6 +21,14 @@ export default async function ConexoesPage({
           }
         >
           <Conexoes searchParams={searchParams} />
+        </Suspense>
+
+        <Suspense
+          fallback={
+            <div className="h-24 animate-pulse rounded-cartao bg-cartao" />
+          }
+        >
+          <ContasDeJogos />
         </Suspense>
       </main>
     </TransicaoPagina>

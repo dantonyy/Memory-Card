@@ -1,0 +1,73 @@
+import { getTranslations } from "next-intl/server";
+import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
+import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import { buscarContasGacha } from "@/lib/gacha-perfil";
+import { obterSessao } from "@/lib/sessao";
+import { BotoesDaContaGacha } from "./BotoesDaContaGacha";
+import { FormularioContaGacha } from "./FormularioContaGacha";
+import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
+
+const classeDoRotulo =
+  "text-xs font-bold tracking-wide text-texto-suave uppercase";
+
+export async function ContasDeJogos() {
+  const [t, sessao] = await Promise.all([
+    getTranslations("Gacha"),
+    obterSessao(),
+  ]);
+
+  // Sem login, a página de Conexões já mostra o convite para entrar.
+  if (!sessao) return null;
+
+  const [contas, jogosDisponiveis] = await Promise.all([
+    buscarContasGacha(sessao.user.id),
+    // Só dá para vincular os jogos de gacha que a pessoa tem na biblioteca
+    buscarJogosGachaDaBiblioteca(sessao.user.id),
+  ]);
+
+  return (
+    <section aria-labelledby="gacha-titulo" className="flex flex-col gap-4">
+      <h2 id="gacha-titulo" className="font-display text-xl font-semibold">
+        {t("titulo")}
+      </h2>
+
+      {contas.length > 0 ? (
+        <ul className="flex flex-col gap-3">
+          {contas.map((conta) => (
+            <li
+              key={conta.id}
+              className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
+            >
+              <div className="flex flex-col gap-1">
+                <p className={classeDoRotulo}>{NOME_DO_JOGO[conta.game]}</p>
+                <p className="font-display text-2xl leading-tight font-bold break-words">
+                  {conta.nickname ?? conta.uid}
+                </p>
+                <p className="text-sm text-texto-suave">
+                  {t("uid", { uid: conta.uid })}
+                </p>
+              </div>
+
+              <BotoesDaContaGacha
+                id={conta.id}
+                atualizavel={conta.source === "ENKA"}
+              />
+
+              {conta.game === "GENSHIN" && (
+                <ImportadorDeHistorico accountId={conta.id} />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-texto-suave">{t("vazio")}</p>
+      )}
+
+      {jogosDisponiveis.length > 0 ? (
+        <FormularioContaGacha jogos={jogosDisponiveis} />
+      ) : (
+        <p className="text-sm text-texto-suave">{t("semJogosNaBiblioteca")}</p>
+      )}
+    </section>
+  );
+}
