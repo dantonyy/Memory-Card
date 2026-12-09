@@ -420,7 +420,11 @@
     "favoritoBuscando": "Buscando…",
     "favoritoNenhum": "Nenhum jogo da sua biblioteca com esse nome.",
     "favoritoFechar": "Fechar",
-    "editarPerfil": "Editar perfil"
+    "editarPerfil": "Editar perfil",
+    "conexoes": "Conexões",
+    "oculta": "oculta",
+    "gerenciar": "Gerenciar conexões",
+    "ajudaOculta": "Só você vê as conexões ocultas."
   },
   "Gacha": {
     "titulo": "Contas de gacha",

@@ -11,6 +11,8 @@ export type ContaGachaDoPerfil = {
   level: number | null;
   details: DetalhesGacha;
   fetchedAt: Date | null;
+  // Se a conta aparece no perfil público (o dono sempre vê)
+  showOnProfile: boolean;
 };
 
 // Contas de gacha de uma pessoa, na ordem dos jogos e depois da data
@@ -45,6 +47,7 @@ export async function buscarContasGacha(
         level: conta.level,
         details: detalhes,
         fetchedAt: conta.fetchedAt,
+        showOnProfile: conta.showOnProfile,
       },
     ];
   });

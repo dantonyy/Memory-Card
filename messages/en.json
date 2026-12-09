@@ -420,7 +420,11 @@
     "favoritoBuscando": "Searching…",
     "favoritoNenhum": "No game in your library with that name.",
     "favoritoFechar": "Close",
-    "editarPerfil": "Edit profile"
+    "editarPerfil": "Edit profile",
+    "conexoes": "Connections",
+    "oculta": "hidden",
+    "gerenciar": "Manage connections",
+    "ajudaOculta": "Only you can see hidden connections."
   },
   "Gacha": {
     "titulo": "Gacha accounts",
