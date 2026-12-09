@@ -561,5 +561,15 @@
     "copias": "{n} copies",
     "verTodos": "View all ({n})",
     "fechar": "Close"
+  },
+  "PerfilGacha": {
+    "pityAtual": "Current pity",
+    "ultimoCinco": "Latest 5★",
+    "ganhos": "50/50 won",
+    "perdidos": "lost",
+    "vitoria": "win rate",
+    "ajuda5050": "50/50 on the character banner",
+    "verHistorico": "Full history →",
+    "semCinco": "No 5★ yet."
   }
 }

@@ -561,5 +561,15 @@
     "copias": "{n} cópias",
     "verTodos": "Ver todos ({n})",
     "fechar": "Fechar"
+  },
+  "PerfilGacha": {
+    "pityAtual": "Pity atual",
+    "ultimoCinco": "Último 5★",
+    "ganhos": "50/50 ganhos",
+    "perdidos": "perdidos",
+    "vitoria": "de vitória",
+    "ajuda5050": "50/50 do banner de personagem",
+    "verHistorico": "Histórico completo →",
+    "semCinco": "Nenhum 5★ ainda."
   }
 }
