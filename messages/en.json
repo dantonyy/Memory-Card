@@ -205,7 +205,12 @@
       "ok": "Steam account linked.",
       "erro": "We couldn't confirm your Steam account. Please try again.",
       "emUso": "This Steam account is already linked to someone else."
-    }
+    },
+    "visibilidadeTitulo": "Shown on your profile",
+    "visibilidadeAjuda": "Choose which connections others see on your profile. You always see all of them.",
+    "visivelNoPerfil": "Visible on profile",
+    "ocultaNoPerfil": "Hidden from profile",
+    "erroVisibilidade": "Could not save. Try again."
   },
   "BuscaGlobal": {
     "jogos": "Games",

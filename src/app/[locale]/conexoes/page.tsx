@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Conexoes } from "@/components/Conexoes";
 import { ContasDeJogos } from "@/components/ContasDeJogos";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
+import { VisibilidadeDasConexoes } from "@/components/VisibilidadeDasConexoes";
 
 export default async function ConexoesPage({
   searchParams,
@@ -29,6 +30,10 @@ export default async function ConexoesPage({
           }
         >
           <ContasDeJogos />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <VisibilidadeDasConexoes />
         </Suspense>
       </main>
     </TransicaoPagina>

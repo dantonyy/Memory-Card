@@ -205,7 +205,12 @@
       "ok": "Conta Steam vinculada.",
       "erro": "Não foi possível confirmar a sua conta Steam. Tente de novo.",
       "emUso": "Esta conta Steam já está vinculada a outra pessoa."
-    }
+    },
+    "visibilidadeTitulo": "Aparece no seu perfil",
+    "visibilidadeAjuda": "Escolha quais conexões os outros veem no seu perfil. Você sempre vê todas.",
+    "visivelNoPerfil": "Visível no perfil",
+    "ocultaNoPerfil": "Oculta do perfil",
+    "erroVisibilidade": "Não foi possível salvar. Tente de novo."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",
