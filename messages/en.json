@@ -437,7 +437,10 @@
     "verTodas": "See all ({n})",
     "todasAsConexoes": "All connections",
     "fechar": "Close",
-    "escrevaSobreMim": "Write an About me"
+    "escrevaSobreMim": "Write an About me",
+    "numJogos": "in library",
+    "numZerados": "completed",
+    "numHoras": "played"
   },
   "Gacha": {
     "titulo": "Gacha accounts",

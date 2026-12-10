@@ -437,7 +437,10 @@
     "verTodas": "Ver todas ({n})",
     "todasAsConexoes": "Todas as conexões",
     "fechar": "Fechar",
-    "escrevaSobreMim": "Escreva um Sobre mim"
+    "escrevaSobreMim": "Escreva um Sobre mim",
+    "numJogos": "na biblioteca",
+    "numZerados": "zerados",
+    "numHoras": "jogadas"
   },
   "Gacha": {
     "titulo": "Contas de gacha",

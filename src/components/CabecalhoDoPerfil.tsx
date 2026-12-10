@@ -5,6 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { BotaoSeguir } from "@/components/BotaoSeguir";
 import { ConexoesDoPerfil } from "@/components/ConexoesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
+import { NumerosDaBiblioteca } from "@/components/NumerosDaBiblioteca";
 import { Link } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -60,92 +61,126 @@ export async function CabecalhoDoPerfil({
     <section className="flex flex-col gap-5 rounded-cartao bg-cartao p-5 shadow-suave md:flex-row md:items-start md:gap-6 md:p-6">
       {souEu && <MarcarSecaoPerfil />}
 
-      <div className="flex flex-1 flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-left">
-        {pessoa.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={pessoa.image}
-            alt=""
-            className="h-24 w-24 shrink-0 rounded-2xl object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-primaria font-display text-4xl font-bold text-sobre-primaria"
-          >
-            {inicial}
+      <div className="flex flex-1 flex-col gap-5">
+        {/* Linha de cima: foto + nome, @, seguidores e botão */}
+        <div className="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-left">
+          {pessoa.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={pessoa.image}
+              alt=""
+              className="h-24 w-24 shrink-0 rounded-2xl object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-primaria font-display text-4xl font-bold text-sobre-primaria"
+            >
+              {inicial}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-1 md:pt-2">
+            <h1 className="font-display text-3xl font-bold">{pessoa.name}</h1>
+            <p className="text-texto-suave">
+              @{arroba} ·{" "}
+              {t("membroDesde", {
+                data: format.dateTime(pessoa.createdAt, {
+                  month: "long",
+                  year: "numeric",
+                }),
+              })}
+            </p>
+
+            <p className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm md:justify-start">
+              <Link
+                href={`${caminhoDoPerfil}/seguidores`}
+                className="hover:underline"
+              >
+                <strong>{pessoa._count.followers}</strong>{" "}
+                {t("seguidores", { total: pessoa._count.followers })}
+              </Link>
+              <Link
+                href={`${caminhoDoPerfil}/seguindo`}
+                className="hover:underline"
+              >
+                <strong>{pessoa._count.following}</strong> {t("seguindo")}
+              </Link>
+            </p>
+
+            {souEu && (
+              <div className="mt-3 flex justify-center md:justify-start">
+                <Link
+                  href="/configuracoes"
+                  className="flex min-h-11 items-center gap-2 rounded-full border border-[#A78BFA] px-5 font-semibold text-[#C4B5FD]"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
+                  </svg>
+                  {t("editarPerfil")}
+                </Link>
+              </div>
+            )}
+
+            {!souEu && (
+              <div className="mt-3 flex justify-center md:justify-start">
+                {sessao ? (
+                  <BotaoSeguir alvoId={pessoa.id} seguindo={jaSigo} />
+                ) : (
+                  <Link
+                    href="/entrar"
+                    className="rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto"
+                  >
+                    {t("entrarParaSeguir")}
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* Sobre mim: abaixo do bloco foto + nome */}
+        {pessoa.bio ? (
+          <p className="max-w-xl break-words text-center text-[15px] leading-relaxed md:text-left">
+            {pessoa.bio}
+          </p>
+        ) : (
+          souEu && (
+            <Link
+              href="/configuracoes"
+              className="block text-center text-sm text-texto-suave hover:text-texto hover:underline md:text-left"
+            >
+              {t("escrevaSobreMim")}
+            </Link>
+          )
         )}
 
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold">{pessoa.name}</h1>
-          <p className="text-texto-suave">@{arroba}</p>
-
-          {pessoa.bio ? (
-            <p className="mt-1 max-w-md break-words text-sm leading-relaxed">
-              {pessoa.bio}
-            </p>
-          ) : (
-            souEu && (
-              <Link
-                href="/configuracoes"
-                className="mt-1 text-sm text-texto-suave hover:text-texto hover:underline"
-              >
-                {t("escrevaSobreMim")}
-              </Link>
-            )
-          )}
-
-          <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm md:justify-start">
-            <Link
-              href={`${caminhoDoPerfil}/seguidores`}
-              className="hover:underline"
+        {/* Três números da biblioteca */}
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="grid grid-cols-3 gap-3 md:flex md:flex-wrap"
             >
-              <strong>{pessoa._count.followers}</strong>{" "}
-              {t("seguidores", { total: pessoa._count.followers })}
-            </Link>
-            <Link
-              href={`${caminhoDoPerfil}/seguindo`}
-              className="hover:underline"
-            >
-              <strong>{pessoa._count.following}</strong> {t("seguindo")}
-            </Link>
-          </p>
-          <p className="text-sm text-texto-suave">
-            {t("membroDesde", {
-              data: format.dateTime(pessoa.createdAt, {
-                month: "long",
-                year: "numeric",
-              }),
-            })}
-          </p>
-
-          {souEu && (
-            <div className="mt-3 flex justify-center md:justify-start">
-              <Link
-                href="/configuracoes"
-                className="rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto"
-              >
-                {t("editarPerfil")}
-              </Link>
+              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
             </div>
-          )}
-
-          {!souEu && (
-            <div className="mt-3 flex justify-center md:justify-start">
-              {sessao ? (
-                <BotaoSeguir alvoId={pessoa.id} seguindo={jaSigo} />
-              ) : (
-                <Link
-                  href="/entrar"
-                  className="rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto"
-                >
-                  {t("entrarParaSeguir")}
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
+          }
+        >
+          <NumerosDaBiblioteca pessoaId={pessoa.id} />
+        </Suspense>
       </div>
 
       <Suspense fallback={null}>
