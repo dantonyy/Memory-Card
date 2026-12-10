@@ -241,6 +241,8 @@ model User {
   showDiscordOnProfile Boolean  @default(true)
   // Texto "Sobre mim" do perfil (até 160 caracteres, validado no código)
   bio                  String?
+  // Borda da foto de perfil (chave de uma lista fixa no código; nulo = sem borda)
+  bordaDoAvatar        String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   sessions            Session[]

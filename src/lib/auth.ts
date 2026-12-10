@@ -26,6 +26,8 @@ export const auth = betterAuth({
     additionalFields: {
       idioma: { type: "string", required: false },
       modo: { type: "string", required: false },
+      // Borda da foto; só o servidor grava (input: false), o navegador não escolhe sozinho
+      bordaDoAvatar: { type: "string", required: false, input: false },
     },
   },
   plugins: [
