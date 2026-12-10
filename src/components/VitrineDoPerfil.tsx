@@ -27,13 +27,16 @@ const SLOTS_DA_LISTA = Array.from(
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
 
-// Cartão de um jogo da vitrine (ou o espaço vazio, que só o dono vê)
+// Cartão de um jogo da vitrine (ou o espaço vazio, que só o dono vê).
+// Com semTitulo, a capa aparece sozinha (o título fica ao lado, no destaque).
 function CartaoDaVitrine({
   jogo,
   textoVazio,
+  semTitulo = false,
 }: {
   jogo: JogoDaVitrine | null;
   textoVazio: string;
+  semTitulo?: boolean;
 }) {
   if (!jogo) {
     return (
@@ -57,9 +60,11 @@ function CartaoDaVitrine({
           className="object-cover"
         />
       )}
-      <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 font-display text-lg leading-none text-white">
-        {jogo.title}
-      </span>
+      {!semTitulo && (
+        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 font-display text-lg leading-none text-white">
+          {jogo.title}
+        </span>
+      )}
     </Link>
   );
 }
@@ -98,53 +103,89 @@ export async function VitrineDoPerfil({
     : false;
 
   const mostrarMomento = souEu || vitrine.momento !== null;
+  const temFavoritoParaMostrar = souEu || porSlot.size > 0;
+  const momento = vitrine.momento;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-5">
       <h2 className="font-display text-2xl font-bold">{t("vitrineTitulo")}</h2>
 
-      <div className="flex flex-col gap-5 md:flex-row">
-        {mostrarMomento && (
-          <div className="flex w-40 shrink-0 flex-col gap-2 md:w-52">
-            <p className={classeDoRotulo}>{t("jogoDoMomento")}</p>
-            <CartaoDaVitrine
-              jogo={vitrine.momento}
-              textoVazio={t("favoritoEscolher")}
+      {mostrarMomento && (
+        <div className="relative isolate overflow-hidden rounded-cartao border border-primaria-clara/60 bg-cartao p-4 shadow-[0_18px_60px_-12px] shadow-primaria/40 md:p-6">
+          {/* Fundo: a própria capa, desfocada, para dar brilho ao bloco */}
+          {momento?.coverImageId && (
+            <Image
+              src={urlCapa(momento.coverImageId)}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 700px, 100vw"
+              aria-hidden="true"
+              className="-z-10 scale-125 object-cover opacity-30 blur-2xl"
             />
-            {souEu && (
-              <SeletorDeFavorito
-                slot={SLOT_DO_MOMENTO}
-                atual={vitrine.momento?.id ?? null}
-                rotulo={t("jogoDoMomento")}
+          )}
+
+          <div className="flex items-center gap-4 md:gap-8">
+            <div className="w-28 shrink-0 md:w-48">
+              <CartaoDaVitrine
+                jogo={momento}
+                textoVazio={t("favoritoEscolher")}
+                semTitulo
               />
-            )}
-          </div>
-        )}
+            </div>
 
-        <ul className="grid flex-1 grid-cols-3 gap-3 md:grid-cols-5">
-          {SLOTS_DA_LISTA.map((slot) => {
-            const jogo = porSlot.get(slot) ?? null;
-            if (!jogo && !souEu) return null;
-
-            return (
-              <li key={slot} className="flex flex-col gap-2">
-                <p className={classeDoRotulo}>#{slot}</p>
-                <CartaoDaVitrine
-                  jogo={jogo}
-                  textoVazio={t("favoritoEscolher")}
+            <div className="flex min-w-0 flex-col gap-2 md:gap-3">
+              <p className="text-xs font-bold tracking-widest text-primaria-clara uppercase">
+                {t("jogoDoMomento")}
+              </p>
+              {momento && (
+                <Link
+                  href={`/jogos/${momento.slug}`}
+                  className="font-display text-xl leading-tight font-bold md:text-4xl"
+                >
+                  {momento.title}
+                </Link>
+              )}
+              {souEu && (
+                <SeletorDeFavorito
+                  slot={SLOT_DO_MOMENTO}
+                  atual={momento?.id ?? null}
+                  rotulo={t("jogoDoMomento")}
                 />
-                {souEu && (
-                  <SeletorDeFavorito
-                    slot={slot}
-                    atual={jogo?.id ?? null}
-                    rotulo={t("favoritoPosicao", { n: slot })}
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {temFavoritoParaMostrar && (
+        <>
+          <hr className="border-borda" />
+
+          <ul className="grid grid-cols-3 gap-3 md:grid-cols-5 md:gap-4">
+            {SLOTS_DA_LISTA.map((slot) => {
+              const jogo = porSlot.get(slot) ?? null;
+              if (!jogo && !souEu) return null;
+
+              return (
+                <li key={slot} className="flex flex-col gap-2">
+                  <p className={classeDoRotulo}>#{slot}</p>
+                  <CartaoDaVitrine
+                    jogo={jogo}
+                    textoVazio={t("favoritoEscolher")}
                   />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+                  {souEu && (
+                    <SeletorDeFavorito
+                      slot={slot}
+                      atual={jogo?.id ?? null}
+                      rotulo={t("favoritoPosicao", { n: slot })}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
 
       {souEu && !temBiblioteca && (
         <p className="text-sm text-texto-suave">{t("vitrineSemBiblioteca")}</p>
