@@ -1,10 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import type { AlvoDeVisibilidade } from "@/lib/acoes-visibilidade";
+import {
+  definirVisibilidadeDaConexao,
+  type AlvoDeVisibilidade,
+} from "@/lib/acoes-visibilidade";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
-import { InterruptorDeVisibilidade } from "./InterruptorDeVisibilidade";
+import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
 
 type Item = {
   chave: string;
@@ -89,14 +92,15 @@ export async function VisibilidadeDasConexoes() {
 
       <ul className="flex flex-col gap-2">
         {itens.map((item) => (
-          <li key={item.chave}>
-            <InterruptorDeVisibilidade
-              alvo={item.alvo}
+          <li
+            key={item.chave}
+            className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl bg-cartao-2 px-3 py-2"
+          >
+            <span className="min-w-0 text-sm font-semibold">{item.rotulo}</span>
+            <CadeadoDePrivacidade
+              publico={item.visivel}
+              acao={definirVisibilidadeDaConexao.bind(null, item.alvo)}
               rotulo={item.rotulo}
-              visivelInicial={item.visivel}
-              textoVisivel={t("visivelNoPerfil")}
-              textoOculto={t("ocultaNoPerfil")}
-              textoErro={t("erroVisibilidade")}
             />
           </li>
         ))}
