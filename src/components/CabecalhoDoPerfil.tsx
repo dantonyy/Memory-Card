@@ -56,10 +56,10 @@ export async function CabecalhoDoPerfil({
   const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
 
   return (
-    <section className="flex flex-col gap-4 rounded-cartao bg-cartao p-5 shadow-suave md:p-6">
+    <section className="flex flex-col gap-5 rounded-cartao bg-cartao p-5 shadow-suave md:flex-row md:items-start md:gap-6 md:p-6">
       {souEu && <MarcarSecaoPerfil />}
 
-      <div className="flex flex-col items-center gap-4 text-center md:flex-row md:items-center md:gap-6 md:text-left">
+      <div className="flex flex-1 flex-col items-center gap-4 text-center md:flex-row md:items-center md:gap-6 md:text-left">
         {pessoa.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

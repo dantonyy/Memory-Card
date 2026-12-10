@@ -429,7 +429,10 @@
     "conexoes": "Connections",
     "oculta": "hidden",
     "gerenciar": "Manage connections",
-    "ajudaOculta": "Only you can see hidden connections."
+    "ajudaOculta": "Only you can see hidden connections.",
+    "verTodas": "See all ({n})",
+    "todasAsConexoes": "All connections",
+    "fechar": "Close"
   },
   "Gacha": {
     "titulo": "Gacha accounts",

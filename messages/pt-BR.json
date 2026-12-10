@@ -429,7 +429,10 @@
     "conexoes": "Conexões",
     "oculta": "oculta",
     "gerenciar": "Gerenciar conexões",
-    "ajudaOculta": "Só você vê as conexões ocultas."
+    "ajudaOculta": "Só você vê as conexões ocultas.",
+    "verTodas": "Ver todas ({n})",
+    "todasAsConexoes": "Todas as conexões",
+    "fechar": "Fechar"
   },
   "Gacha": {
     "titulo": "Contas de gacha",
