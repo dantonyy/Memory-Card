@@ -631,5 +631,38 @@
     "vazioVisitante": "This person doesn't show any statistics yet.",
     "fechar": "Close",
     "erro": "Could not save. Please try again."
+  },
+  "Destaques": {
+    "secao": "Highlights",
+    "adicionar": "Pin a highlight",
+    "titulo": "Profile highlights",
+    "ajuda": "Choose which cards show up in your Overview. Genshin cards only show to visitors if your Genshin history is also public.",
+    "fixar": "Pin",
+    "desafixar": "Remove",
+    "fechar": "Close",
+    "erro": "Could not save. Please try again.",
+    "semOpcoes": "All available cards are already pinned.",
+    "exigeGenshin": "Connect Genshin Impact to pin this card.",
+    "vazioDono": "You haven't pinned any highlights yet. Use the + button to choose.",
+    "historicoPrivado": "Your Genshin history is private, so visitors don't see this card.",
+    "privacidadeCard": "Highlight card",
+    "tipos": {
+      "NUMEROS_BIBLIOTECA": {
+        "titulo": "Library numbers",
+        "descricao": "How many games you have in each status."
+      },
+      "PITY_GENSHIN": {
+        "titulo": "Pity summary",
+        "descricao": "Your current pity on each Genshin Impact banner."
+      },
+      "CINQUENTA_GENSHIN": {
+        "titulo": "50/50",
+        "descricao": "How many 50/50s you won and lost in Genshin Impact."
+      },
+      "SORTE_GENSHIN": {
+        "titulo": "Your luck",
+        "descricao": "Your average pulls per 5★ in Genshin Impact."
+      }
+    }
   }
 }
