@@ -2,15 +2,19 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import type { JogoGacha } from "@/lib/gacha";
 import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import {
+  JOGOS_COM_PAINEL,
+  JOGOS_DE_ESTATISTICAS,
+  lerJogoDeEstatisticas,
+  type JogoDeEstatisticas,
+} from "@/lib/guias-estatisticas";
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { AdicionarGuiasDeEstatisticas } from "./AdicionarGuiasDeEstatisticas";
 import { ResumoGacha } from "./ResumoGacha";
-
-type Guia = { slug: string; game: JogoGacha };
 
 export async function EstatisticasDoPerfil({
   params,
@@ -20,7 +24,8 @@ export async function EstatisticasDoPerfil({
   jogoDaUrl?: string;
 }) {
   const { usuario } = await params;
-  const [t, sessao, capas] = await Promise.all([
+  const [t, tGacha, sessao, capas] = await Promise.all([
+    getTranslations("GuiasEstatisticas"),
     getTranslations("Gacha"),
     obterSessao(),
     buscarCapasDosJogosGacha(),
@@ -35,34 +40,66 @@ export async function EstatisticasDoPerfil({
 
   const souEu = sessao?.user.id === dono.id;
 
-  // Guias: um item por jogo que já tem estatísticas prontas (por enquanto só o
-  // Genshin). Visitante só vê se o dono tornou o histórico público.
-  const guias: Guia[] = [];
-  const genshin = await prisma.gachaAccount.findFirst({
-    where: { userId: dono.id, game: "GENSHIN" },
-    select: { historyPublic: true },
-  });
-  if (genshin && (souEu || genshin.historyPublic)) {
-    guias.push({ slug: "genshin", game: "GENSHIN" });
+  const [linhas, contas] = await Promise.all([
+    prisma.perfilEstatistica.findMany({
+      where: { userId: dono.id },
+      orderBy: [{ posicao: "asc" }, { id: "asc" }],
+      select: { jogo: true },
+    }),
+    prisma.gachaAccount.findMany({
+      where: { userId: dono.id },
+      select: { game: true, historyPublic: true },
+    }),
+  ]);
+
+  const conectados = new Set<string>(contas.map((c) => c.game));
+  const genshinPublico = contas.some(
+    (c) => c.game === "GENSHIN" && c.historyPublic,
+  );
+
+  // Guias na ordem escolhida. Visitante só vê jogos com painel pronto e, no
+  // caso do Genshin, só se o dono tornou o histórico público.
+  const guias: JogoDeEstatisticas[] = [];
+  for (const linha of linhas) {
+    const jogo = lerJogoDeEstatisticas(linha.jogo);
+    if (!jogo || !conectados.has(jogo) || guias.includes(jogo)) continue;
+    if (!souEu) {
+      if (!JOGOS_COM_PAINEL.includes(jogo)) continue;
+      if (jogo === "GENSHIN" && !genshinPublico) continue;
+    }
+    guias.push(jogo);
   }
 
-  if (guias.length === 0) return null;
+  if (guias.length === 0 && !souEu) {
+    return <p className="text-sm text-texto-suave">{t("vazioVisitante")}</p>;
+  }
 
-  const ativo = guias.find((g) => g.slug === jogoDaUrl) ?? guias[0];
+  const ativo =
+    guias.find((jogo) => jogo.toLowerCase() === jogoDaUrl) ?? guias[0] ?? null;
+
+  // Lista da janela do "+": os jogos conectados que podem virar guia
+  const jogosDoModal = JOGOS_DE_ESTATISTICAS.filter((jogo) =>
+    conectados.has(jogo),
+  ).map((jogo) => ({
+    jogo,
+    nome: NOME_DO_JOGO[jogo],
+    ativo: linhas.some((linha) => linha.jogo === jogo),
+    comPainel: JOGOS_COM_PAINEL.includes(jogo),
+  }));
 
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-start">
       <nav
-        aria-label={t("titulo")}
+        aria-label={tGacha("titulo")}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:w-64 md:shrink-0 md:flex-col md:overflow-visible md:px-0"
       >
-        {guias.map((guia) => {
-          const ehAtivo = guia.slug === ativo.slug;
-          const capaId = capas[guia.game];
+        {guias.map((jogo) => {
+          const ehAtivo = jogo === ativo;
+          const capaId = capas[jogo];
           return (
             <Link
-              key={guia.slug}
-              href={`/u/${usuario}?aba=estatisticas&jogo=${guia.slug}`}
+              key={jogo}
+              href={`/u/${usuario}?aba=estatisticas&jogo=${jogo.toLowerCase()}`}
               scroll={false}
               aria-current={ehAtivo ? "page" : undefined}
               className={`flex min-h-11 shrink-0 items-center gap-3 rounded-2xl border p-2 pr-4 ${
@@ -85,20 +122,24 @@ export async function EstatisticasDoPerfil({
                     aria-hidden="true"
                     className="flex size-full items-center justify-center font-display text-xs font-bold"
                   >
-                    {NOME_DO_JOGO[guia.game].slice(0, 2)}
+                    {NOME_DO_JOGO[jogo].slice(0, 2)}
                   </span>
                 )}
               </span>
               <span className="text-sm font-semibold">
-                {NOME_DO_JOGO[guia.game]}
+                {NOME_DO_JOGO[jogo]}
               </span>
             </Link>
           );
         })}
+
+        {souEu && (
+          <AdicionarGuiasDeEstatisticas key="adicionar" jogos={jogosDoModal} />
+        )}
       </nav>
 
       <div className="min-w-0 flex-1">
-        {ativo.game === "GENSHIN" && (
+        {ativo === "GENSHIN" && (
           <Suspense
             fallback={
               <div
@@ -109,6 +150,22 @@ export async function EstatisticasDoPerfil({
           >
             <ResumoGacha params={params} />
           </Suspense>
+        )}
+
+        {ativo !== null && ativo !== "GENSHIN" && (
+          <div className="flex flex-col gap-2 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+            <h3 className="font-display text-xl font-bold">
+              {NOME_DO_JOGO[ativo]}
+            </h3>
+            <p className="text-sm font-semibold text-primaria-clara">
+              {t("emBreve")}
+            </p>
+            <p className="text-sm text-texto-suave">{t("painelEmBreve")}</p>
+          </div>
+        )}
+
+        {ativo === null && (
+          <p className="text-sm text-texto-suave">{t("vazioDono")}</p>
         )}
       </div>
     </div>

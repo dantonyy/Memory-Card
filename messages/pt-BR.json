@@ -613,5 +613,20 @@
     "tornarPublico": "Tornar público",
     "tornarPrivado": "Tornar privado",
     "erro": "Não foi possível salvar. Tente de novo."
+  },
+  "GuiasEstatisticas": {
+    "adicionar": "Adicionar jogos",
+    "titulo": "Jogos nas Estatísticas",
+    "ajuda": "Escolha quais jogos aparecem na sua aba de Estatísticas. Só aparecem jogos que você já conectou.",
+    "adicionarJogo": "Adicionar",
+    "removerJogo": "Remover",
+    "naAba": "Na aba",
+    "emBreve": "Estatísticas em breve",
+    "painelEmBreve": "As estatísticas deste jogo ainda não estão prontas. Elas aparecem aqui assim que o importador dele for criado.",
+    "semJogos": "Nenhum jogo conectado ainda. Conecte um jogo em Conexões para ele aparecer aqui.",
+    "vazioDono": "Você ainda não adicionou jogos às Estatísticas. Use o botão + para escolher.",
+    "vazioVisitante": "Esta pessoa ainda não mostra estatísticas.",
+    "fechar": "Fechar",
+    "erro": "Não foi possível salvar. Tente de novo."
   }
 }

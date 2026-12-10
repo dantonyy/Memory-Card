@@ -613,5 +613,20 @@
     "tornarPublico": "Make public",
     "tornarPrivado": "Make private",
     "erro": "Could not save. Please try again."
+  },
+  "GuiasEstatisticas": {
+    "adicionar": "Add games",
+    "titulo": "Games in Statistics",
+    "ajuda": "Choose which games show up in your Statistics tab. Only games you have already connected appear here.",
+    "adicionarJogo": "Add",
+    "removerJogo": "Remove",
+    "naAba": "In the tab",
+    "emBreve": "Statistics coming soon",
+    "painelEmBreve": "Statistics for this game are not ready yet. They will show up here as soon as its importer is built.",
+    "semJogos": "No connected games yet. Connect a game in Connections and it will show up here.",
+    "vazioDono": "You haven't added any games to Statistics yet. Use the + button to choose.",
+    "vazioVisitante": "This person doesn't show any statistics yet.",
+    "fechar": "Close",
+    "erro": "Could not save. Please try again."
   }
 }
