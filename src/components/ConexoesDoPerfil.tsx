@@ -18,7 +18,10 @@ const classeDoRotulo =
 type Conexao = {
   chave: string;
   icone: ReactNode;
-  texto: string;
+  // Nome da plataforma (linha pequena, em cima)
+  rotulo: string;
+  // Usuário ou UID (linha em destaque, embaixo); pode faltar
+  valor?: string;
   visivel: boolean;
 };
 
@@ -71,7 +74,8 @@ export async function ConexoesDoPerfil({
     todas.push({
       chave: "discord",
       icone: <IconeDeMarca caminho={siDiscord.path} />,
-      texto: usuario?.discordUsername ?? "Discord",
+      rotulo: "Discord",
+      valor: usuario?.discordUsername ?? undefined,
       visivel: usuario?.showDiscordOnProfile ?? true,
     });
   }
@@ -80,7 +84,8 @@ export async function ConexoesDoPerfil({
     todas.push({
       chave: "steam",
       icone: <IconeDeMarca caminho={siSteam.path} />,
-      texto: steam.displayName ?? "Steam",
+      rotulo: "Steam",
+      valor: steam.displayName ?? undefined,
       visivel: steam.showOnProfile,
     });
   }
@@ -95,7 +100,8 @@ export async function ConexoesDoPerfil({
           tamanho="mini"
         />
       ),
-      texto: `${NOME_DO_JOGO[conta.game]} · ${tGacha("uid", { uid: conta.uid })}`,
+      rotulo: NOME_DO_JOGO[conta.game],
+      valor: tGacha("uid", { uid: conta.uid }),
       visivel: conta.showOnProfile,
     });
   }
@@ -111,15 +117,18 @@ export async function ConexoesDoPerfil({
   const linha = (c: Conexao) => (
     <li
       key={c.chave}
-      className={`flex min-h-9 items-center gap-3 ${c.visivel ? "" : "opacity-60"}`}
+      className={`flex min-h-11 items-center gap-3 py-1 ${c.visivel ? "" : "opacity-60"}`}
     >
       {c.icone}
-      <span className="min-w-0 truncate text-sm font-semibold">{c.texto}</span>
-      {!c.visivel && (
-        <span className="shrink-0 text-xs text-texto-suave">
-          ({t("oculta")})
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="truncate text-[11px] font-semibold tracking-wider text-texto-suave uppercase">
+          {c.rotulo}
+          {!c.visivel && <> · {t("oculta")}</>}
         </span>
-      )}
+        <span className="truncate text-sm font-semibold">
+          {c.valor ?? c.rotulo}
+        </span>
+      </span>
     </li>
   );
 
