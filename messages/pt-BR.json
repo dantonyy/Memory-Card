@@ -214,7 +214,11 @@
     "visibilidadeAjuda": "Escolha quais conexões os outros veem no seu perfil. Você sempre vê todas.",
     "visivelNoPerfil": "Visível no perfil",
     "ocultaNoPerfil": "Oculta do perfil",
-    "erroVisibilidade": "Não foi possível salvar. Tente de novo."
+    "erroVisibilidade": "Não foi possível salvar. Tente de novo.",
+    "discordNomeBuscar": "Buscar meu nome do Discord",
+    "discordNomeAtualizar": "Atualizar nome do Discord",
+    "discordNomeBuscando": "Buscando...",
+    "discordNomeErro": "Não foi possível buscar o nome no Discord. Tente de novo; se continuar, entre com o Discord outra vez."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",

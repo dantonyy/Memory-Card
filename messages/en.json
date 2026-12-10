@@ -214,7 +214,11 @@
     "visibilidadeAjuda": "Choose which connections others see on your profile. You always see all of them.",
     "visivelNoPerfil": "Visible on profile",
     "ocultaNoPerfil": "Hidden from profile",
-    "erroVisibilidade": "Could not save. Try again."
+    "erroVisibilidade": "Could not save. Try again.",
+    "discordNomeBuscar": "Get my Discord username",
+    "discordNomeAtualizar": "Update Discord username",
+    "discordNomeBuscando": "Fetching...",
+    "discordNomeErro": "Could not fetch your Discord username. Try again; if it keeps failing, sign in with Discord again."
   },
   "BuscaGlobal": {
     "jogos": "Games",

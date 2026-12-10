@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { BotaoAtualizarNomeDoDiscord } from "./BotaoAtualizarNomeDoDiscord";
 import { BotaoDesvincular } from "./BotaoDesvincular";
 import { BotaoImportarSteam } from "./BotaoImportarSteam";
 import { BotaoVincularDiscord } from "./BotaoVincularDiscord";
@@ -43,7 +44,7 @@ export async function Conexoes({
       : null;
 
   const userId = sessao.user.id;
-  const [conta, discord] = await Promise.all([
+  const [conta, discord, usuario] = await Promise.all([
     prisma.externalAccount.findUnique({
       where: { userId_provider: { userId, provider: "STEAM" } },
       select: {
@@ -57,6 +58,10 @@ export async function Conexoes({
     prisma.account.findFirst({
       where: { userId, providerId: "discord" },
       select: { id: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { discordUsername: true },
     }),
   ]);
 
@@ -188,8 +193,10 @@ export async function Conexoes({
             >
               Discord
             </h2>
-            <p className="mt-1 text-sm text-texto-suave">
-              {discord ? t("discordVinculadaDescricao") : t("discordDescricao")}
+            <p className="mt-1 truncate text-sm text-texto-suave">
+              {discord
+                ? (usuario?.discordUsername ?? t("discordVinculadaDescricao"))
+                : t("discordDescricao")}
             </p>
           </div>
 
@@ -199,6 +206,12 @@ export async function Conexoes({
             </span>
           )}
         </div>
+
+        {discord && (
+          <BotaoAtualizarNomeDoDiscord
+            temNome={Boolean(usuario?.discordUsername)}
+          />
+        )}
 
         {discord ? (
           <BotaoDesvincular provedor="discord" />
