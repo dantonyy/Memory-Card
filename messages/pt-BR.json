@@ -664,5 +664,17 @@
       }
     },
     "cardPrivado": "Só você vê este destaque."
+  },
+  "BordasDeAvatar": {
+    "titulo": "Borda da foto",
+    "ajuda": "Aparece na sua foto em todo o app: perfil, menu do topo, listas e atividade. A mudança é salva na hora.",
+    "nenhuma": "Sem borda",
+    "violeta": "Violeta",
+    "ciano": "Ciano",
+    "ouro": "Ouro",
+    "duplo": "Duplo",
+    "neon": "Neon",
+    "arcoIris": "Arco-íris",
+    "erro": "Não foi possível salvar a borda. Tente de novo."
   }
 }

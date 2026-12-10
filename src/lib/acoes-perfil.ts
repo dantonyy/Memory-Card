@@ -1,5 +1,6 @@
 "use server";
 
+import { lerBordaDeAvatar } from "@/lib/bordas-de-avatar";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 
@@ -35,6 +36,25 @@ export async function salvarMinhaBio(texto: string): Promise<{ ok: boolean }> {
   await prisma.user.update({
     where: { id: sessao.user.id },
     data: { bio: limpo === "" ? null : limpo },
+  });
+
+  return { ok: true };
+}
+
+// Escolhe a borda da foto do usuário logado. null tira a borda.
+// A chave vem do navegador, então é validada contra a lista fixa do código.
+export async function definirBordaDoAvatar(
+  borda: string | null,
+): Promise<{ ok: boolean }> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false };
+
+  const valida = borda === null ? null : lerBordaDeAvatar(borda);
+  if (borda !== null && valida === null) return { ok: false };
+
+  await prisma.user.update({
+    where: { id: sessao.user.id },
+    data: { bordaDoAvatar: valida },
   });
 
   return { ok: true };

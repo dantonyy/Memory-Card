@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Aparencia } from "@/components/Aparencia";
+import { EscolherBordaDoAvatar } from "@/components/EscolherBordaDoAvatar";
 import { FormularioPerfil } from "@/components/FormularioPerfil";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
@@ -18,6 +19,7 @@ export default async function ConfiguracoesPage() {
           <h2 id="perfil-titulo" className="font-display text-xl font-semibold">
             {t("perfil")}
           </h2>
+          <EscolherBordaDoAvatar />
           <FormularioPerfil />
         </section>
 

@@ -664,5 +664,17 @@
       }
     },
     "cardPrivado": "Only you can see this highlight."
+  },
+  "BordasDeAvatar": {
+    "titulo": "Photo border",
+    "ajuda": "Shows on your photo across the app: profile, top menu, lists and activity. Changes are saved right away.",
+    "nenhuma": "No border",
+    "violeta": "Violet",
+    "ciano": "Cyan",
+    "ouro": "Gold",
+    "duplo": "Double",
+    "neon": "Neon",
+    "arcoIris": "Rainbow",
+    "erro": "Could not save the border. Please try again."
   }
 }
