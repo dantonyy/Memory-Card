@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
@@ -13,6 +14,7 @@ import { chaveDoNome } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
+import { DetalhesGachaGenshin } from "./DetalhesGachaGenshin";
 import { IconeDoItem } from "./IconeDoItem";
 
 const classeDoRotulo =
@@ -206,7 +208,7 @@ export async function ResumoGacha({
         <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-xl font-bold">
-              {t("sorteTitulo")}
+              {t("sorteTituloJogo", { jogo: NOME_DO_JOGO.GENSHIN })}
             </h3>
             <span className="flex items-center gap-1.5 text-xs text-texto-suave">
               <svg
@@ -341,6 +343,42 @@ export async function ResumoGacha({
           )}
         </div>
       </div>
+      <details className="group flex flex-col gap-4">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:px-6 [&::-webkit-details-marker]:hidden">
+          <span className="flex flex-col">
+            <span className="font-display text-lg font-bold">
+              {t("detalhesTitulo")}
+            </span>
+            <span className="text-xs text-texto-suave">
+              {t("detalhesAjuda")}
+            </span>
+          </span>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 transition-transform group-open:rotate-180"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-64 animate-pulse rounded-cartao bg-cartao"
+            />
+          }
+        >
+          <DetalhesGachaGenshin contaId={conta.id} />
+        </Suspense>
+      </details>
     </section>
   );
 }

@@ -603,7 +603,10 @@
     "sorteTitulo": "Your luck",
     "sorteSoVoce": "only you can see this",
     "sorteTexto": "On average you spend <b>{media} wishes</b> per 5★ on the character banner and <b>{destaque} wishes</b> to get a featured character, counting the 50/50s you lost.",
-    "sorteTextoSimples": "On average you spend <b>{media} wishes</b> per 5★ on the character banner."
+    "sorteTextoSimples": "On average you spend <b>{media} wishes</b> per 5★ on the character banner.",
+    "detalhesTitulo": "Detailed history",
+    "detalhesAjuda": "Overview, banners, latest 5★ and collection.",
+    "sorteTituloJogo": "Your luck in {jogo}"
   },
   "Privacidade": {
     "publico": "Public",

@@ -603,7 +603,10 @@
     "sorteTitulo": "Sua sorte",
     "sorteSoVoce": "só você vê",
     "sorteTexto": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem e <b>{destaque} desejos</b> para conseguir um personagem em destaque, contando os 50/50 que perdeu.",
-    "sorteTextoSimples": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem."
+    "sorteTextoSimples": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem.",
+    "detalhesTitulo": "Histórico detalhado",
+    "detalhesAjuda": "Visão geral, banners, últimos 5★ e coleção.",
+    "sorteTituloJogo": "Sua sorte em {jogo}"
   },
   "Privacidade": {
     "publico": "Público",
