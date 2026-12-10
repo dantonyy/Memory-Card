@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BibliotecaDoPerfil } from "./BibliotecaDoPerfil";
-import { ResumoGacha } from "./ResumoGacha";
+import { EstatisticasDoPerfil } from "./EstatisticasDoPerfil";
 import { VitrineDoPerfil } from "./VitrineDoPerfil";
 
 type AbaDoPerfil = "visao" | "biblioteca" | "estatisticas";
@@ -20,10 +20,10 @@ export async function AbasDoPerfil({
   searchParams,
 }: {
   params: Promise<{ usuario: string }>;
-  searchParams: Promise<{ aba?: string; status?: string }>;
+  searchParams: Promise<{ aba?: string; status?: string; jogo?: string }>;
 }) {
   const { usuario } = await params;
-  const { aba, status } = await searchParams;
+  const { aba, status, jogo } = await searchParams;
   const t = await getTranslations("PerfilPublico");
 
   const ativa = escolherAba(aba, status);
@@ -73,7 +73,7 @@ export async function AbasDoPerfil({
 
       {ativa === "estatisticas" && (
         <Suspense fallback={null}>
-          <ResumoGacha params={params} />
+          <EstatisticasDoPerfil params={params} jogoDaUrl={jogo} />
         </Suspense>
       )}
 

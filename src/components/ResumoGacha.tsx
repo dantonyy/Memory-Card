@@ -22,9 +22,8 @@ export async function ResumoGacha({
   params: Promise<{ usuario: string }>;
 }) {
   const { usuario } = await params;
-  const [t, tGacha, tHistorico, locale, sessao] = await Promise.all([
+  const [t, tHistorico, locale, sessao] = await Promise.all([
     getTranslations("PerfilGacha"),
-    getTranslations("Gacha"),
     getTranslations("GachaEstatisticas"),
     getLocale(),
     obterSessao(),
@@ -201,7 +200,49 @@ export async function ResumoGacha({
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="font-display text-2xl font-bold">{tGacha("titulo")}</h2>
+      {sorte && (
+        <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-xl font-bold">
+              {t("sorteTitulo")}
+            </h3>
+            <span className="flex items-center gap-1.5 text-xs text-texto-suave">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="11" width="16" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 018 0v3" />
+              </svg>
+              {t("sorteSoVoce")}
+            </span>
+          </div>
+
+          <p className="text-[15px] leading-relaxed">
+            {sorte.destaque === null
+              ? t.rich("sorteTextoSimples", {
+                  media: formatarNumero(sorte.media),
+                  b: (trechos) => (
+                    <b className="font-display text-nota">{trechos}</b>
+                  ),
+                })
+              : t.rich("sorteTexto", {
+                  media: formatarNumero(sorte.media),
+                  destaque: formatarNumero(sorte.destaque),
+                  b: (trechos) => (
+                    <b className="font-display text-nota">{trechos}</b>
+                  ),
+                })}
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-5 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -295,50 +336,6 @@ export async function ResumoGacha({
           )}
         </div>
       </div>
-
-      {sorte && (
-        <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-bold">
-              {t("sorteTitulo")}
-            </h3>
-            <span className="flex items-center gap-1.5 text-xs text-texto-suave">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="4" y="11" width="16" height="9" rx="2" />
-                <path d="M8 11V8a4 4 0 018 0v3" />
-              </svg>
-              {t("sorteSoVoce")}
-            </span>
-          </div>
-
-          <p className="text-[15px] leading-relaxed">
-            {sorte.destaque === null
-              ? t.rich("sorteTextoSimples", {
-                  media: formatarNumero(sorte.media),
-                  b: (trechos) => (
-                    <b className="font-display text-nota">{trechos}</b>
-                  ),
-                })
-              : t.rich("sorteTexto", {
-                  media: formatarNumero(sorte.media),
-                  destaque: formatarNumero(sorte.destaque),
-                  b: (trechos) => (
-                    <b className="font-display text-nota">{trechos}</b>
-                  ),
-                })}
-          </p>
-        </div>
-      )}
     </section>
   );
 }
