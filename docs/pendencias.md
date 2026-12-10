@@ -1,6 +1,6 @@
 # Pendências do Memory Card
 
-Última revisão: 2026-12-08.
+Última revisão: 2026-12-10.
 
 Lista viva do que falta fazer, do que foi adiado de propósito e do que precisa ser
 verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (decisões) e
@@ -8,11 +8,12 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Próximos passos (ordem sugerida)
 
-1. Perfil (`/u/[usuario]`) e seguir pessoas
-2. Registrar as atividades que faltam (`RATED`, `FOLLOWED`)
-3. Listas e jogos favoritos
+1. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
+   Estatísticas (hoje mostram "em breve")
+2. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
+3. Bloco de capa do perfil e bordas de avatar mais elaboradas
 4. Posts e comunidade (fórum por jogo)
-5. Depois: Riot, retrospectiva, compatibilidade e demais integrações
+5. Depois: retrospectiva, compatibilidade e demais integrações
 
 ## Já feito (resumo, para referência)
 
@@ -31,6 +32,10 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - Início: Em alta, Novos jogos, Continuar jogando, Suas horas, Atividade de amigos
 - Gacha (Genshin Impact), ver a seção "Gacha" abaixo: contas no perfil, importação do
   histórico pelo site, página de estatísticas, privacidade e ícones dos itens
+- Perfil `/u/[usuario]` redesenhado (2026-12-10): cabeçalho com conexões, vitrine, abas,
+  Estatísticas por jogo escolhido, cadeado público/privado, Destaques, bordas de avatar
+  (ver `design.md`, seções "Perfil" e "Bordas de avatar")
+- Menu lateral escondível no desktop; uma só barra de busca (a do topo)
 
 ## Gacha
 
@@ -99,12 +104,21 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Perfil e pessoas
 
-- [ ] Página `/perfil` (hoje dá 404) e depois `/u/[usuario]`; decidir a URL final
-- [ ] Vitrine visual (favoritos, "jogo que representa você") com estatísticas embaixo
-- [ ] Seguir e deixar de seguir (mão única, sem aprovação)
-- [ ] Incluir Perfil e pessoas na busca global quando existirem
+- [ ] Bloco de **capa** do perfil (arte dos jogos); capa personalizável
+- [ ] Bordas de avatar mais elaboradas (formas, molduras, talvez desbloqueáveis)
+- [ ] Mais tipos de Destaque (hoje: pity, 50/50 e sorte do Genshin); quando houver outros
+      jogos, criar os equivalentes em `src/lib/destaques.ts`
+- [ ] Reordenar os Destaques e as guias de Estatísticas (a coluna `posicao` já existe)
+- [ ] Nome do Discord: buscar automaticamente no login (hoje é por botão). O token do
+      Discord expira, então o nome pode ficar velho até a pessoa atualizar
 - [ ] Campo `@instagram` no perfil (só um link, sem verificação)
 - [ ] Privacidade da atividade e do perfil (o campo `isPublic` já existe; falta a tela)
+- [ ] Estado vazio da aba Estatísticas para quem ainda não conectou nenhum jogo
+- [ ] Fotos das pessoas nos resultados da busca do topo ainda não usam o componente `Avatar`
+      (não mostram a borda escolhida)
+- [ ] Nos links internos da Biblioteca (`?status=`) incluir `aba=biblioteca`; hoje funcionam
+      pela regra de compatibilidade
+- [ ] Texto do botão "Gerenciar conexões" no perfil e "Gerenciar" em outro ponto: padronizar
 
 ## Comunidade
 
@@ -129,6 +143,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Busca
 
+- [ ] Chaves de tradução sem uso: `Catalogo.buscar` e `Catalogo.buscarBotao` (a barra da
+      página Jogos saiu)
 - [ ] Limitar a taxa de chamadas de `/api/busca`
 - [ ] Busca tolerante a erros de digitação e sem diferenciar acentos (extensão `pg_trgm`
       e índice no nome dos jogos)
@@ -138,7 +154,13 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Discord: mostrar nome e foto em Conexões
 - [ ] "Entrar com a Steam" (só para contas já vinculadas)
 - [ ] Login com Google (só como opção de entrada)
-- [ ] Battle.net (verificar se o Generic OAuth do Better Auth atende) e Riot, depois
+- [ ] **Riot / League of Legends:** testar com a chave de desenvolvimento (vale 24 h; chave
+      pessoal só para projeto pessoal; vincular conta de verdade exige chave de produção e
+      RSO). Guardar `RIOT_API_KEY` só no `.env` (nunca no chat nem no Git) e usar o Riot ID
+      (`Nome#TAG`) para buscar. Quando entrar, vira mais um jogo no botão "+" das
+      Estatísticas
+- [ ] Battle.net (verificar se o Generic OAuth do Better Auth atende); perguntar quais
+      jogos da Blizzard interessam antes de começar
 - [ ] Horas de jogos que não têm API (miHoYo, Epic): seguem manuais, com a marca de
       estimativa. Não existe API pública de horas para a miHoYo
 - [ ] Histórico de partidas (LoL, Dead by Daylight)
@@ -172,6 +194,17 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
       Incluir a regra "abrir os arquivos no VS Code" e a preferência de commits sem
       atribuição
 - [ ] Aviso de CRLF do Git no Windows: avaliar um `.gitattributes`
+- [ ] Depois de `git pull` no notebook: `pnpm install`, `pnpm exec prisma migrate deploy
+      --config prisma7.config.ts` (migrations novas: `perfil_estatisticas`,
+      `perfil_destaques`, `bordaDoAvatar`), `pnpm exec prisma generate --config
+      prisma7.config.ts` e reiniciar `pnpm dev`. Conferir se o segredo do Discord está no
+      `.env` de lá (nunca no Git)
+- [ ] O bloco "Histórico detalhado" (`<details>`) renderiza o conteúdo pesado mesmo
+      fechado; otimizar (carregar só ao abrir)
+- [ ] Chaves de tradução sem uso: `CartoesGacha.*`, `tresRotulo` e `ajudaTres`,
+      `visivelNoPerfil`, `ocultaNoPerfil` e `erroVisibilidade`, e do grupo `Destaques` as
+      chaves `secao`, `semOpcoes`, `vazioDono` e `privacidadeCard`
+- [ ] Comentário "temporário" em `src/lib/acoes-discord.ts`: revisar
 - [ ] Aviso de proporção de imagem no console (cosmético)
 
 ## Dados e técnico

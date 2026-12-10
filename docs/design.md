@@ -45,6 +45,10 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
     pessoa chegou (Início, Jogos, Biblioteca ou Perfil), guardada no `sessionStorage` da aba.
     Aba nova, sem histórico, marca Jogos.
   - Ideia futura: uma variante com o item ativo num quadrado pixel (como opção de tema).
+  - **Menu escondível (desktop):** botão `‹` no pé da barra esconde o menu e devolve a
+    largura ao conteúdo; uma aba `›` na borda esquerda traz o menu de volta. A escolha fica
+    no `localStorage` (`menu-lateral`) e um script no `<head>` aplica `data-menu="oculto"` no
+    `<html>` antes da página aparecer, para não piscar. No celular nada muda.
 - **Topo:** saudação ("Bom dia, Nome"), **busca global**, sino e avatar (menu do usuário:
   Meu perfil, Configurações, Conexões, Sair). No celular, o logo e os controles ficam numa
   linha, e a saudação e a busca vêm abaixo. Idioma e tema ficam em Configurações > Aparência.
@@ -53,8 +57,11 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
   ano) e **Páginas e configurações** (Início, Jogos, Biblioteca, Configurações, Tema e
   idioma, Conexões; ignora acentos e entende palavras-chave como "steam" e "tema").
   Teclado: setas escolhem, Enter abre (sem item escolhido, vai para `/jogos?q=...`), Esc
-  fecha. Perfil, pessoas e discussões entram quando existirem.
-- **Avatar:** quadrado com borda pixel; foto do Discord quando existir, senão a inicial.
+  fecha. A busca também acha **pessoas** (até 4, por nome ou @usuario). Discussões entram
+  quando existirem. **É a única barra de busca do app**: a página Jogos não tem barra própria.
+- **Avatar:** componente único `Avatar.tsx` (foto, ou a inicial se não houver), arredondado,
+  usado no perfil, no menu do topo, nas listas de seguidores e na atividade de amigos. Ver
+  "Bordas de avatar".
 
 ## Páginas
 
@@ -77,7 +84,9 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
     são opcionais). Números estimados aparecem com "~".
 - **Jogos** (`/jogos`, feito): catálogo com grade de capas (24 por página, com paginação),
   só jogos com capa. Tudo fica na URL (link compartilhável, botão voltar funciona):
-  - **Busca** pelo nome (`?q=`), mantendo ordem e filtros ao buscar.
+  - **Busca** pelo nome (`?q=`), feita **pela barra do topo** (sem barra própria na
+    página). Com busca ativa aparece a etiqueta "Busca: zelda ✕" acima dos filtros; clicar
+    nela limpa a busca e mantém filtros e ordem.
   - **Ordenação** (`?ordem=`): Mais populares (padrão, por número de avaliações), Melhor
     nota, Lançamentos recentes, Mais antigos, A–Z e Z–A. Em "Melhor nota" só entram jogos
     com 10 avaliações ou mais, e a tela avisa; "Lançamentos recentes" ignora datas futuras.
@@ -110,10 +119,66 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
     biblioteca**, desvincular) e **Discord** (vincular e desvincular; não deixa desvincular
     a única forma de entrar na conta).
   - Destinos de compartilhamento (Instagram etc.): não precisam de conexão (ver Decidido).
-- **Perfil:** **híbrido**, vitrine visual em cima (3 a 5 jogos favoritos, o "jogo que
-  representa você", gêneros e plataformas) e estatísticas embaixo. Abas Jogando, Jogados,
-  Quero jogar, Pausados e Atividade. A redesenhar na direção D; `/perfil` ainda dá 404.
+- **Perfil** (`/u/[usuario]`, feito, redesenhado em 2026-12-10): ver a seção "Perfil" abaixo.
 - **Configurações, Entrar, Criar conta:** funcionam, com o visual novo só nas cores e fontes.
+
+## Perfil (`/u/[usuario]`)
+
+Cabeçalho, vitrine e três abas. Tudo na direção visual atual do app (cartões arredondados,
+cores do tema).
+
+- **Cabeçalho:** foto grande (com a borda escolhida), nome, @usuario, "Membro desde",
+  seguidores e seguindo, botão Editar perfil (ou Seguir, para visitantes) e o **Sobre mim**
+  (até 160 caracteres). Abaixo, uma linha de quadradinhos: os **3 números da biblioteca**
+  (jogos, zerados, horas) seguidos dos **Destaques** fixados e do botão **+**.
+- **Conexões (à direita do cabeçalho):** cada uma em duas linhas (nome pequeno da plataforma
+  em maiúsculas e, embaixo, o usuário ou UID). Aparecem no perfil **até a pessoa desligar**
+  (a opção de esconder cada uma fica em Conexões). Limite de 5 e link "Ver todas". O nome
+  do Discord é guardado em `User.discordUsername`, com botão para atualizar.
+- **Vitrine (aba Visão geral):** bloco em destaque **"Jogo do momento"**, escolhido à mão
+  (é só um destaque visual, não muda o status da biblioteca), com capa desfocada ao fundo e
+  borda violeta; embaixo, a grade de **jogos favoritos**.
+- **Abas** (`?aba=`): Visão geral (padrão), Biblioteca (`?aba=biblioteca`) e Estatísticas
+  (`?aba=estatisticas`). Links antigos `?status=` abrem a Biblioteca. Trocar de aba não
+  rola a página (`scroll={false}`).
+- **Estatísticas (master-detail):** lista de jogos à esquerda (no celular, no topo) e o
+  painel do jogo escolhido ao lado (`?aba=estatisticas&jogo=genshin`). **Cada pessoa escolhe
+  quais jogos aparecem** no botão "+ Adicionar jogos": só entram jogos que ela já conectou.
+  A escolha fica na tabela `perfil_estatisticas` (`userId`, `jogo`, `posicao`). Jogos sem
+  painel pronto (Honkai: Star Rail e Zenless Zone Zero) mostram "Estatísticas em breve".
+  - **Painel do Genshin:** "Sua sorte em Genshin Impact" (só o dono vê), cartão-resumo
+    (pity atual dos três banners, último 5★ e 50/50 ganhos, perdidos e taxa) e, abaixo, o
+    **Histórico detalhado** num bloco recolhível. A página completa
+    `/u/<usuario>/gacha/genshin` continua existindo e mostra os mesmos detalhes.
+  - **"Sua sorte"** = média de desejos por 5★ no banner de personagem e média de desejos
+    até vir um personagem **em destaque**, contando os 50/50 perdidos no caminho. O contador
+    em andamento (pity atual) fica de fora, porque ainda não terminou.
+- **Cadeado público/privado:** todo controle de visibilidade usa o mesmo componente
+  (`CadeadoDePrivacidade`): **verde "Público"** com cadeado aberto ou **vermelho "Privado"**
+  com cadeado fechado, sempre com texto, e um ícone de troca mostrando que dá para clicar.
+  Usado no histórico do Genshin, na visibilidade das conexões e nos Destaques.
+- **Destaques:** cards fixáveis na linha de números do cabeçalho, escolhidos no **+** (janela
+  com a lista, cadeado e Fixar/Remover de cada um). Hoje há três: **pity do banner de
+  personagem** (ex.: 24/90), **taxa de vitória no 50/50** e **desejos por 5★** (a média de
+  "Sua sorte"). Tabela `perfil_destaques` (`userId`, `tipo`, `posicao`, `publico`).
+  - Nascem **públicos**.
+  - **Regra de segurança:** um card de Genshin só aparece para visitantes se o card for
+    público **e** o histórico de Genshin também for público. O dono sempre vê tudo; um
+    cadeadinho vermelho no canto do quadradinho avisa quando o card está escondido.
+  - Tipos novos entram em `src/lib/destaques.ts`, sem migration (o tipo é texto no banco).
+
+## Bordas de avatar
+
+- A pessoa escolhe em **Configurações > Borda da foto**; vale em todo lugar onde a foto
+  aparece, porque tudo usa o componente `Avatar`. Salva na hora.
+- Seis bordas: violeta, ciano, ouro, duplo, neon (pulsa) e arco-íris (muda de cor). Mais a
+  opção "Sem borda". Quem pede "reduzir movimento" vê as animadas paradas.
+- Implementação: o banco guarda só a **chave** (`User.bordaDoAvatar`), validada contra a
+  lista fixa em `src/lib/bordas-de-avatar.ts`; o visual é CSS com `box-shadow`
+  (`.borda-avatar-*` em `globals.css`), que acompanha o arredondamento da foto. Borda nova
+  entra na lista e no CSS, sem migration.
+- A ideia de bordas mais elaboradas (formas e molduras, talvez desbloqueáveis) ficou para
+  depois.
 
 ## Status da biblioteca (selos)
 
@@ -136,7 +201,6 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 
 ## A decidir
 
-- URL do perfil: `/u/danto`.
 - Quem aparece no fórum de um jogo sem login (leitura aberta, mas e o perfil dos autores?).
 - O feed do Início também deve incluir posts dos jogos da biblioteca da pessoa, além dos
   de quem ela segue?
@@ -175,3 +239,13 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
   compartilhar do celular ou o download). O "@instagram" do perfil é só um link, sem
   verificação. Battle.net e Riot ficam para depois, como conexões de nicho.
 - "Entrar com a Steam" fica para depois, e só para contas já vinculadas.
+- **URL do perfil: `/u/<usuario>`** (em minúsculas).
+- **Perfil em três abas** (Visão geral, Biblioteca, Estatísticas), com a aba na URL.
+- **Estatísticas por jogo escolhido pela pessoa**, só com jogos que ela conectou.
+- **Privacidade com um cadeado só**, verde (público) e vermelho (privado), em todo o app.
+- **Destaques nascem públicos**, mas card de Genshin exige também o histórico público.
+- **"Jogo do momento" é manual** e só dá destaque visual (não mexe no status).
+- **Conexões visíveis no perfil até a pessoa desligar**; limite de 5 e "Ver todas".
+- **Borda do avatar** escolhida em Configurações, em lista fixa no código.
+- **Menu lateral escondível** no desktop; a escolha fica no navegador.
+- **Uma busca só**: a barra do topo; o catálogo mostra o termo atual numa etiqueta.
