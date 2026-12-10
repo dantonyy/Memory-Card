@@ -32,3 +32,34 @@
     );
   }
 }
+
+/*
+  Menu lateral escondível (desktop). O atributo data-menu="oculto" fica no <html>
+  e é aplicado por um script no <head>, antes da página aparecer, para não piscar.
+*/
+.botao-mostrar-menu {
+  display: none;
+}
+
+body {
+  transition: padding-left 200ms ease;
+}
+
+@media (min-width: 48rem) {
+  html[data-menu="oculto"] .barra-navegacao {
+    display: none;
+  }
+  html[data-menu="oculto"] .botao-mostrar-menu {
+    display: flex;
+  }
+  /* Devolve ao conteúdo o espaço que a barra ocupava */
+  html[data-menu="oculto"] body {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

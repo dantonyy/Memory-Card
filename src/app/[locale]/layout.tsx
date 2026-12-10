@@ -31,6 +31,9 @@ const fontePixel = Jersey_10({
 // para o site não piscar no tema errado.
 const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
 
+// Também antes da página aparecer: se o menu lateral foi escondido, esconde já
+const scriptMenu = `(function(){try{if(localStorage.getItem("menu-lateral")==="oculto"){document.documentElement.dataset.menu="oculto"}}catch(e){}})()`;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -58,6 +61,7 @@ export default async function LocaleLayout({
     >
       <head>
         <ScriptInline html={scriptTema} />
+        <ScriptInline html={scriptMenu} />
       </head>
       <body className="pb-24 md:pb-0 md:pl-32">
         <NextIntlClientProvider>

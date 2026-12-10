@@ -33,7 +33,9 @@
     "inicio": "Home",
     "jogos": "Games",
     "biblioteca": "Library",
-    "perfil": "Profile"
+    "perfil": "Profile",
+    "esconderMenu": "Hide menu",
+    "mostrarMenu": "Show menu"
   },
   "MenuUsuario": {
     "abrir": "Open user menu",
