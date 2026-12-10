@@ -173,6 +173,32 @@ export async function ResumoGacha({
   const decididos = ganhos + perdidos;
   const taxa = decididos === 0 ? null : Math.round((ganhos / decididos) * 100);
 
+  // "Sua sorte" (só o dono vê): médias do banner de personagem.
+  // O contador em andamento (pity atual) fica de fora, porque ainda não terminou.
+  let sorte: { media: number; destaque: number | null } | null = null;
+  if (souEu && personagem && personagem.mediaPorCinco !== null) {
+    const cincos = [...personagem.cincoEstrelas].sort(
+      (a, b) => a.pulledAt.getTime() - b.pulledAt.getTime(),
+    );
+    let acumulado = 0;
+    let destaques = 0;
+    let desejosDosDestaques = 0;
+    for (const cinco of cincos) {
+      acumulado += cinco.pity;
+      // Perdeu o 50/50: o contador segue até o destaque vir
+      if (cinco.resultado === "perdeu") continue;
+      destaques += 1;
+      desejosDosDestaques += acumulado;
+      acumulado = 0;
+    }
+    sorte = {
+      media: personagem.mediaPorCinco,
+      destaque: destaques > 0 ? desejosDosDestaques / destaques : null,
+    };
+  }
+  const formatarNumero = (valor: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(valor);
+
   return (
     <section className="flex flex-col gap-4">
       <h2 className="font-display text-2xl font-bold">{tGacha("titulo")}</h2>
@@ -269,6 +295,50 @@ export async function ResumoGacha({
           )}
         </div>
       </div>
+
+      {sorte && (
+        <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-xl font-bold">
+              {t("sorteTitulo")}
+            </h3>
+            <span className="flex items-center gap-1.5 text-xs text-texto-suave">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="11" width="16" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 018 0v3" />
+              </svg>
+              {t("sorteSoVoce")}
+            </span>
+          </div>
+
+          <p className="text-[15px] leading-relaxed">
+            {sorte.destaque === null
+              ? t.rich("sorteTextoSimples", {
+                  media: formatarNumero(sorte.media),
+                  b: (trechos) => (
+                    <b className="font-display text-nota">{trechos}</b>
+                  ),
+                })
+              : t.rich("sorteTexto", {
+                  media: formatarNumero(sorte.media),
+                  destaque: formatarNumero(sorte.destaque),
+                  b: (trechos) => (
+                    <b className="font-display text-nota">{trechos}</b>
+                  ),
+                })}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

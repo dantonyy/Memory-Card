@@ -594,6 +594,10 @@
     "vitoria": "win rate",
     "ajuda5050": "50/50 on the character banner",
     "verHistorico": "Full history →",
-    "semCinco": "No 5★ yet."
+    "semCinco": "No 5★ yet.",
+    "sorteTitulo": "Your luck",
+    "sorteSoVoce": "only you can see this",
+    "sorteTexto": "On average you spend <b>{media} wishes</b> per 5★ on the character banner and <b>{destaque} wishes</b> to get a featured character, counting the 50/50s you lost.",
+    "sorteTextoSimples": "On average you spend <b>{media} wishes</b> per 5★ on the character banner."
   }
 }

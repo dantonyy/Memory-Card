@@ -594,6 +594,10 @@
     "vitoria": "de vitória",
     "ajuda5050": "50/50 do banner de personagem",
     "verHistorico": "Histórico completo →",
-    "semCinco": "Nenhum 5★ ainda."
+    "semCinco": "Nenhum 5★ ainda.",
+    "sorteTitulo": "Sua sorte",
+    "sorteSoVoce": "só você vê",
+    "sorteTexto": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem e <b>{destaque} desejos</b> para conseguir um personagem em destaque, contando os 50/50 que perdeu.",
+    "sorteTextoSimples": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem."
   }
 }
