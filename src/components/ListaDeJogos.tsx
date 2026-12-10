@@ -23,7 +23,6 @@ import {
   PLATAFORMAS,
   type Filtros,
 } from "@/lib/catalogo";
-import { BuscaDoCatalogo } from "./BuscaDoCatalogo";
 import { CartaoJogo } from "./CartaoJogo";
 import { SeletorFiltro } from "./SeletorFiltro";
 import { SeletorOrdem } from "./SeletorOrdem";
@@ -138,8 +137,32 @@ export async function ListaDeJogos({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* key: ao limpar a busca, o campo é refeito com o texto novo */}
-      <BuscaDoCatalogo key={busca} busca={busca} mantidos={exceto("q")} />
+      {/* A busca é feita pela barra do topo; aqui só mostra o termo atual */}
+      {busca && (
+        <div className="flex">
+          <Link
+            href={montarUrl({ ...filtros, busca: "", pagina: 1 })}
+            aria-label={t("limparBusca")}
+            title={t("limparBusca")}
+            className="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-cartao px-4 text-sm font-semibold text-texto shadow-suave"
+          >
+            <span className="truncate">{t("buscaAtual", { busca })}</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+              className="shrink-0 text-texto-suave"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <SeletorFiltro

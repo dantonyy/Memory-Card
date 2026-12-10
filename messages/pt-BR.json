@@ -382,7 +382,9 @@
       "medio": "Médio (5 a 20 h)",
       "longo": "Longo (mais de 20 h)"
     },
-    "duracaoAviso": "Só aparecem jogos com tempo para zerar conhecido."
+    "duracaoAviso": "Só aparecem jogos com tempo para zerar conhecido.",
+    "buscaAtual": "Busca: {busca}",
+    "limparBusca": "Limpar busca"
   },
   "Biblioteca": {
     "titulo": "Biblioteca",

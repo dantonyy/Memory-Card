@@ -382,7 +382,9 @@
       "medio": "Medium (5 to 20 h)",
       "longo": "Long (over 20 h)"
     },
-    "duracaoAviso": "Only games with a known time to beat are shown."
+    "duracaoAviso": "Only games with a known time to beat are shown.",
+    "buscaAtual": "Search: {busca}",
+    "limparBusca": "Clear search"
   },
   "Biblioteca": {
     "titulo": "Library",
