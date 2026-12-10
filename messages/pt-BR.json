@@ -444,7 +444,12 @@
     "escrevaSobreMim": "Escreva um Sobre mim",
     "numJogos": "na biblioteca",
     "numZerados": "zerados",
-    "numHoras": "jogadas"
+    "numHoras": "jogadas",
+    "abasDoPerfil": "Seções do perfil",
+    "abaVisaoGeral": "Visão geral",
+    "abaBiblioteca": "Biblioteca",
+    "abaEstatisticas": "Estatísticas",
+    "favoritos": "Favoritos"
   },
   "Gacha": {
     "titulo": "Contas de gacha",

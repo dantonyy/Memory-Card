@@ -1,16 +1,14 @@
 import { Suspense } from "react";
-import { BibliotecaDoPerfil } from "@/components/BibliotecaDoPerfil";
+import { AbasDoPerfil } from "@/components/AbasDoPerfil";
 import { CabecalhoDoPerfil } from "@/components/CabecalhoDoPerfil";
-import { ResumoGacha } from "@/components/ResumoGacha";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
-import { VitrineDoPerfil } from "@/components/VitrineDoPerfil";
 
 export default function PerfilPublicoPage({
   params,
   searchParams,
 }: {
   params: Promise<{ usuario: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ aba?: string; status?: string }>;
 }) {
   return (
     <TransicaoPagina>
@@ -27,22 +25,7 @@ export default function PerfilPublicoPage({
         </Suspense>
 
         <Suspense fallback={null}>
-          <VitrineDoPerfil params={params} />
-        </Suspense>
-
-        <Suspense fallback={null}>
-          <ResumoGacha params={params} />
-        </Suspense>
-
-        <Suspense
-          fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
-          }
-        >
-          <BibliotecaDoPerfil params={params} searchParams={searchParams} />
+          <AbasDoPerfil params={params} searchParams={searchParams} />
         </Suspense>
       </main>
     </TransicaoPagina>

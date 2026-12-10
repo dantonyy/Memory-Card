@@ -444,7 +444,12 @@
     "escrevaSobreMim": "Write an About me",
     "numJogos": "in library",
     "numZerados": "completed",
-    "numHoras": "played"
+    "numHoras": "played",
+    "abasDoPerfil": "Profile sections",
+    "abaVisaoGeral": "Overview",
+    "abaBiblioteca": "Library",
+    "abaEstatisticas": "Statistics",
+    "favoritos": "Favorites"
   },
   "Gacha": {
     "titulo": "Gacha accounts",
