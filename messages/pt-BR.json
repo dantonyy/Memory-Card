@@ -170,7 +170,11 @@
     "emUso": "Em uso",
     "maisTemas": "Novos temas chegam em breve.",
     "cor": "Cor",
-    "idioma": "Idioma"
+    "idioma": "Idioma",
+    "sobreMim": "Sobre mim",
+    "dicaSobreMim": "Uma frase, citação ou descrição curta que aparece no seu perfil.",
+    "placeholderSobreMim": "Ex.: Jogo de tudo, mas RPG tem meu coração.",
+    "erroSobreMim": "Não foi possível salvar o Sobre mim. Tente de novo."
   },
   "Conexoes": {
     "titulo": "Conexões",
@@ -432,7 +436,8 @@
     "ajudaOculta": "Só você vê as conexões ocultas.",
     "verTodas": "Ver todas ({n})",
     "todasAsConexoes": "Todas as conexões",
-    "fechar": "Fechar"
+    "fechar": "Fechar",
+    "escrevaSobreMim": "Escreva um Sobre mim"
   },
   "Gacha": {
     "titulo": "Contas de gacha",

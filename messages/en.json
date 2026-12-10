@@ -170,7 +170,11 @@
     "emUso": "In use",
     "maisTemas": "New themes are coming soon.",
     "cor": "Color",
-    "idioma": "Language"
+    "idioma": "Language",
+    "sobreMim": "About me",
+    "dicaSobreMim": "A short phrase, quote or description shown on your profile.",
+    "placeholderSobreMim": "E.g. I play everything, but RPGs have my heart.",
+    "erroSobreMim": "Could not save About me. Please try again."
   },
   "Conexoes": {
     "titulo": "Connections",
@@ -432,7 +436,8 @@
     "ajudaOculta": "Only you can see hidden connections.",
     "verTodas": "See all ({n})",
     "todasAsConexoes": "All connections",
-    "fechar": "Close"
+    "fechar": "Close",
+    "escrevaSobreMim": "Write an About me"
   },
   "Gacha": {
     "titulo": "Gacha accounts",

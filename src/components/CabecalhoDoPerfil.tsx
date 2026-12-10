@@ -30,6 +30,7 @@ export async function CabecalhoDoPerfil({
       username: true,
       displayUsername: true,
       image: true,
+      bio: true,
       createdAt: true,
       _count: { select: { followers: true, following: true } },
     },
@@ -59,7 +60,7 @@ export async function CabecalhoDoPerfil({
     <section className="flex flex-col gap-5 rounded-cartao bg-cartao p-5 shadow-suave md:flex-row md:items-start md:gap-6 md:p-6">
       {souEu && <MarcarSecaoPerfil />}
 
-      <div className="flex flex-1 flex-col items-center gap-4 text-center md:flex-row md:items-center md:gap-6 md:text-left">
+      <div className="flex flex-1 flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-left">
         {pessoa.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -79,6 +80,22 @@ export async function CabecalhoDoPerfil({
         <div className="flex flex-col gap-1">
           <h1 className="font-display text-3xl font-bold">{pessoa.name}</h1>
           <p className="text-texto-suave">@{arroba}</p>
+
+          {pessoa.bio ? (
+            <p className="mt-1 max-w-md break-words text-sm leading-relaxed">
+              {pessoa.bio}
+            </p>
+          ) : (
+            souEu && (
+              <Link
+                href="/configuracoes"
+                className="mt-1 text-sm text-texto-suave hover:text-texto hover:underline"
+              >
+                {t("escrevaSobreMim")}
+              </Link>
+            )
+          )}
+
           <p className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm md:justify-start">
             <Link
               href={`${caminhoDoPerfil}/seguidores`}

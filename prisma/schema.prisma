@@ -239,6 +239,8 @@ model User {
   discordUsername      String?
   // Se o Discord vinculado aparece no perfil público
   showDiscordOnProfile Boolean  @default(true)
+  // Texto "Sobre mim" do perfil (até 160 caracteres, validado no código)
+  bio                  String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   sessions            Session[]
