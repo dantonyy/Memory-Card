@@ -604,5 +604,14 @@
     "sorteSoVoce": "only you can see this",
     "sorteTexto": "On average you spend <b>{media} wishes</b> per 5★ on the character banner and <b>{destaque} wishes</b> to get a featured character, counting the 50/50s you lost.",
     "sorteTextoSimples": "On average you spend <b>{media} wishes</b> per 5★ on the character banner."
+  },
+  "Privacidade": {
+    "publico": "Public",
+    "privado": "Private",
+    "descricaoPublico": "Visible to everyone",
+    "descricaoPrivado": "Only you can see this",
+    "tornarPublico": "Make public",
+    "tornarPrivado": "Make private",
+    "erro": "Could not save. Please try again."
   }
 }

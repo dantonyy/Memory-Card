@@ -604,5 +604,14 @@
     "sorteSoVoce": "só você vê",
     "sorteTexto": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem e <b>{destaque} desejos</b> para conseguir um personagem em destaque, contando os 50/50 que perdeu.",
     "sorteTextoSimples": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem."
+  },
+  "Privacidade": {
+    "publico": "Público",
+    "privado": "Privado",
+    "descricaoPublico": "Visível para todos",
+    "descricaoPrivado": "Só você vê",
+    "tornarPublico": "Tornar público",
+    "tornarPrivado": "Tornar privado",
+    "erro": "Não foi possível salvar. Tente de novo."
   }
 }

@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import {
   calcularEstatisticasDoGenshin,
@@ -11,6 +12,7 @@ import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { chaveDoNome } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
 import { IconeDoItem } from "./IconeDoItem";
 
 const classeDoRotulo =
@@ -245,23 +247,26 @@ export async function ResumoGacha({
       )}
 
       <div className="flex flex-col gap-5 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-display text-xl font-bold">
             {NOME_DO_JOGO.GENSHIN}
           </h3>
-          <Link
-            href={`/u/${usuario}/gacha/genshin`}
-            className="text-sm font-semibold text-primaria"
-          >
-            {t("verHistorico")}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            {souEu && (
+              <CadeadoDePrivacidade
+                publico={conta.historyPublic}
+                acao={definirPrivacidadeDoHistorico.bind(null, conta.id)}
+                rotulo={NOME_DO_JOGO.GENSHIN}
+              />
+            )}
+            <Link
+              href={`/u/${usuario}/gacha/genshin`}
+              className="text-sm font-semibold text-primaria"
+            >
+              {t("verHistorico")}
+            </Link>
+          </div>
         </div>
-
-        {souEu && !conta.historyPublic && (
-          <p className="text-xs text-texto-suave">
-            {tHistorico("avisoPrivado")}
-          </p>
-        )}
 
         {barras.length > 0 && (
           <div className="flex flex-col gap-3">
