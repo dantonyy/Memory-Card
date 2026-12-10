@@ -251,7 +251,7 @@ model User {
   activities          Activity[]           @relation("ActivityActor")
   targetedBy          Activity[]           @relation("ActivityTarget")
   externalAccounts    ExternalAccount[]
-
+  estatisticas        PerfilEstatistica[]
   @@map("user")
 }
 
@@ -456,4 +456,22 @@ model GachaItem {
 
   @@unique([game, nameKey])
   @@map("gacha_items")
+}
+
+// Guias da aba Estatísticas do perfil: os jogos que a pessoa escolheu mostrar.
+// "jogo" é um texto (GENSHIN, HSR, ZZZ, LOL...) validado no código, para novos
+// jogos (ex.: Riot) entrarem sem migration.
+model PerfilEstatistica {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  jogo      String
+  // Ordem das guias (menor primeiro)
+  posicao   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jogo])
+  @@index([userId, posicao])
+  @@map("perfil_estatisticas")
 }
