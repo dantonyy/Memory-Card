@@ -1,0 +1,72 @@
+import { cache } from "react";
+import { buscarItensPadrao } from "./gacha-catalogo";
+import {
+  calcularEstatisticasDoGenshin,
+  type ResumoDoBanner,
+} from "./gacha-estatisticas";
+import { buscarIconesDoCatalogo } from "./gacha-icones";
+import { prisma } from "./prisma";
+
+// Carrega e calcula as estatísticas de Genshin de uma conta.
+// O cache() do React faz vários cards na mesma página dividirem
+// uma única consulta ao banco (como um cache por requisição).
+export const carregarDadosDoGenshin = cache(async (contaId: number) => {
+  const [pulls, itensPadrao, icones] = await Promise.all([
+    prisma.gachaPull.findMany({
+      where: { accountId: contaId },
+      select: {
+        recordId: true,
+        bannerType: true,
+        itemId: true,
+        name: true,
+        itemType: true,
+        rarity: true,
+        pulledAt: true,
+      },
+    }),
+    buscarItensPadrao("GENSHIN"),
+    buscarIconesDoCatalogo("GENSHIN"),
+  ]);
+  if (pulls.length === 0) return null;
+
+  return {
+    estatisticas: calcularEstatisticasDoGenshin(pulls, itensPadrao),
+    icones,
+  };
+});
+
+// 50/50 do banner de personagem (o de arma tem outra regra)
+export function resumirCinquenta(personagem: ResumoDoBanner | undefined) {
+  const ganhos = personagem?.ganhos5050 ?? 0;
+  const perdidos = personagem?.perdidos5050 ?? 0;
+  const decididos = ganhos + perdidos;
+  const taxa = decididos === 0 ? null : Math.round((ganhos / decididos) * 100);
+  return { ganhos, perdidos, taxa };
+}
+
+// "Sua sorte": médias do banner de personagem.
+// O contador em andamento (pity atual) fica de fora, porque ainda não terminou.
+export function calcularSorte(
+  personagem: ResumoDoBanner | undefined,
+): { media: number; destaque: number | null } | null {
+  if (!personagem || personagem.mediaPorCinco === null) return null;
+
+  const cincos = [...personagem.cincoEstrelas].sort(
+    (a, b) => a.pulledAt.getTime() - b.pulledAt.getTime(),
+  );
+  let acumulado = 0;
+  let destaques = 0;
+  let desejosDosDestaques = 0;
+  for (const cinco of cincos) {
+    acumulado += cinco.pity;
+    // Perdeu o 50/50: o contador segue até o destaque vir
+    if (cinco.resultado === "perdeu") continue;
+    destaques += 1;
+    desejosDosDestaques += acumulado;
+    acumulado = 0;
+  }
+  return {
+    media: personagem.mediaPorCinco,
+    destaque: destaques > 0 ? desejosDosDestaques / destaques : null,
+  };
+}

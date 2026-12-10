@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
-import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import {
-  calcularEstatisticasDoGenshin,
   type ResultadoDoCinco,
   type ResumoDoBanner,
 } from "@/lib/gacha-estatisticas";
-import { buscarIconesDoCatalogo } from "@/lib/gacha-icones";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import {
+  calcularSorte,
+  carregarDadosDoGenshin,
+  resumirCinquenta,
+} from "@/lib/gacha-resumo-genshin";
 import { chaveDoNome } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
@@ -54,25 +56,9 @@ export async function ResumoGacha({
   // Visitante só vê se o dono tornou o histórico público
   if (!conta || (!souEu && !conta.historyPublic)) return null;
 
-  const [pulls, itensPadrao, icones] = await Promise.all([
-    prisma.gachaPull.findMany({
-      where: { accountId: conta.id },
-      select: {
-        recordId: true,
-        bannerType: true,
-        itemId: true,
-        name: true,
-        itemType: true,
-        rarity: true,
-        pulledAt: true,
-      },
-    }),
-    buscarItensPadrao("GENSHIN"),
-    buscarIconesDoCatalogo("GENSHIN"),
-  ]);
-  if (pulls.length === 0) return null;
-
-  const e = calcularEstatisticasDoGenshin(pulls, itensPadrao);
+  const resumo = await carregarDadosDoGenshin(conta.id);
+  if (!resumo) return null;
+  const { estatisticas: e, icones } = resumo;
 
   function nomeDoBanner(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
@@ -169,36 +155,10 @@ export async function ResumoGacha({
     );
   }
 
-  // 50/50 do banner de personagem (o de arma tem outra regra)
   const personagem = e.porBanner.find((b) => b.tipo === "personagem");
-  const ganhos = personagem?.ganhos5050 ?? 0;
-  const perdidos = personagem?.perdidos5050 ?? 0;
-  const decididos = ganhos + perdidos;
-  const taxa = decididos === 0 ? null : Math.round((ganhos / decididos) * 100);
-
-  // "Sua sorte" (só o dono vê): médias do banner de personagem.
-  // O contador em andamento (pity atual) fica de fora, porque ainda não terminou.
-  let sorte: { media: number; destaque: number | null } | null = null;
-  if (souEu && personagem && personagem.mediaPorCinco !== null) {
-    const cincos = [...personagem.cincoEstrelas].sort(
-      (a, b) => a.pulledAt.getTime() - b.pulledAt.getTime(),
-    );
-    let acumulado = 0;
-    let destaques = 0;
-    let desejosDosDestaques = 0;
-    for (const cinco of cincos) {
-      acumulado += cinco.pity;
-      // Perdeu o 50/50: o contador segue até o destaque vir
-      if (cinco.resultado === "perdeu") continue;
-      destaques += 1;
-      desejosDosDestaques += acumulado;
-      acumulado = 0;
-    }
-    sorte = {
-      media: personagem.mediaPorCinco,
-      destaque: destaques > 0 ? desejosDosDestaques / destaques : null,
-    };
-  }
+  const { ganhos, perdidos, taxa } = resumirCinquenta(personagem);
+  // "Sua sorte" é só do dono
+  const sorte = souEu ? calcularSorte(personagem) : null;
   const formatarNumero = (valor: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(valor);
 
