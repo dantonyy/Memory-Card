@@ -252,6 +252,7 @@ model User {
   targetedBy          Activity[]           @relation("ActivityTarget")
   externalAccounts    ExternalAccount[]
   estatisticas        PerfilEstatistica[]
+  destaques           PerfilDestaque[]
   @@map("user")
 }
 
@@ -474,4 +475,24 @@ model PerfilEstatistica {
   @@unique([userId, jogo])
   @@index([userId, posicao])
   @@map("perfil_estatisticas")
+}
+
+// Cards fixados na Visão geral do perfil ("Destaques"). "tipo" é um texto
+// (SORTE_GENSHIN, PITY_GENSHIN, CINQUENTA_GENSHIN, NUMEROS_BIBLIOTECA)
+// validado no código, para novos cards entrarem sem migration.
+model PerfilDestaque {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  tipo      String
+  // Ordem dos cards (menor primeiro)
+  posicao   Int      @default(0)
+  // Se os visitantes veem este card (o dono sempre vê)
+  publico   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tipo])
+  @@index([userId, posicao])
+  @@map("perfil_destaques")
 }
