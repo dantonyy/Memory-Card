@@ -647,22 +647,22 @@
     "historicoPrivado": "Your Genshin history is private, so visitors don't see this card.",
     "privacidadeCard": "Highlight card",
     "tipos": {
-      "NUMEROS_BIBLIOTECA": {
-        "titulo": "Library numbers",
-        "descricao": "How many games you have in each status."
-      },
       "PITY_GENSHIN": {
         "titulo": "Pity summary",
-        "descricao": "Your current pity on each Genshin Impact banner."
+        "descricao": "Your current pity on each Genshin Impact banner.",
+        "rotulo": "pity · Genshin"
       },
       "CINQUENTA_GENSHIN": {
         "titulo": "50/50",
-        "descricao": "How many 50/50s you won and lost in Genshin Impact."
+        "descricao": "How many 50/50s you won and lost in Genshin Impact.",
+        "rotulo": "50/50 · Genshin"
       },
       "SORTE_GENSHIN": {
         "titulo": "Your luck",
-        "descricao": "Your average pulls per 5★ in Genshin Impact."
+        "descricao": "Your average pulls per 5★ in Genshin Impact.",
+        "rotulo": "pulls per 5★ · Genshin"
       }
-    }
+    },
+    "cardPrivado": "Only you can see this highlight."
   }
 }

@@ -647,22 +647,22 @@
     "historicoPrivado": "O histórico de Genshin está privado, então visitantes não veem este card.",
     "privacidadeCard": "Card de destaque",
     "tipos": {
-      "NUMEROS_BIBLIOTECA": {
-        "titulo": "Números da biblioteca",
-        "descricao": "Quantos jogos você tem em cada status."
-      },
       "PITY_GENSHIN": {
         "titulo": "Resumo de pity",
-        "descricao": "Seu pity atual em cada banner de Genshin Impact."
+        "descricao": "Seu pity atual em cada banner de Genshin Impact.",
+        "rotulo": "pity · Genshin"
       },
       "CINQUENTA_GENSHIN": {
         "titulo": "50/50",
-        "descricao": "Quantos 50/50 você ganhou e perdeu em Genshin Impact."
+        "descricao": "Quantos 50/50 você ganhou e perdeu em Genshin Impact.",
+        "rotulo": "50/50 · Genshin"
       },
       "SORTE_GENSHIN": {
         "titulo": "Sua sorte",
-        "descricao": "Sua média de desejos por 5★ em Genshin Impact."
+        "descricao": "Sua média de desejos por 5★ em Genshin Impact.",
+        "rotulo": "desejos por 5★ · Genshin"
       }
-    }
+    },
+    "cardPrivado": "Só você vê este destaque."
   }
 }

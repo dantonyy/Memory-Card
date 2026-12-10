@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BotaoSeguir } from "@/components/BotaoSeguir";
 import { ConexoesDoPerfil } from "@/components/ConexoesDoPerfil";
+import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
 import { NumerosDaBiblioteca } from "@/components/NumerosDaBiblioteca";
 import { Link } from "@/i18n/navigation";
@@ -166,21 +167,26 @@ export async function CabecalhoDoPerfil({
           )
         )}
 
-        {/* Três números da biblioteca */}
-        <Suspense
-          fallback={
-            <div
-              aria-hidden="true"
-              className="grid grid-cols-3 gap-3 md:flex md:flex-wrap"
-            >
-              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-              <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-            </div>
-          }
-        >
-          <NumerosDaBiblioteca pessoaId={pessoa.id} />
-        </Suspense>
+        {/* Números da biblioteca + destaques fixados (quadradinhos) */}
+        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="grid grid-cols-3 gap-3 md:flex md:flex-wrap"
+              >
+                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+              </div>
+            }
+          >
+            <NumerosDaBiblioteca pessoaId={pessoa.id} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <DestaquesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
+          </Suspense>
+        </div>
       </div>
 
       <Suspense fallback={null}>
