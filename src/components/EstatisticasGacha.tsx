@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlternarPrivacidadeHistorico } from "@/components/AlternarPrivacidadeHistorico";
+import { CadeadoDePrivacidade } from "@/components/CadeadoDePrivacidade";
 import { IconeDoItem } from "@/components/IconeDoItem";
 import { ListaComModal } from "@/components/ListaComModal";
 import { Link } from "@/i18n/navigation";
+import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import { chaveDoNome } from "@/lib/gacha-regras";
 import {
@@ -210,9 +211,10 @@ export async function EstatisticasGacha({
           <p className="text-xs text-texto-suave">
             {conta.historyPublic ? t("avisoPublico") : t("avisoPrivado")}
           </p>
-          <AlternarPrivacidadeHistorico
-            contaId={conta.id}
+          <CadeadoDePrivacidade
             publico={conta.historyPublic}
+            acao={definirPrivacidadeDoHistorico.bind(null, conta.id)}
+            rotulo={NOME_DO_JOGO.GENSHIN}
           />
         </>
       )}
