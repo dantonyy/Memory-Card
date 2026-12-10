@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarListaDePessoas, type TipoDeLista } from "@/lib/lista-de-pessoas";
 import { obterSessao } from "@/lib/sessao";
+import { Avatar } from "./Avatar";
 import { BotaoSeguir } from "./BotaoSeguir";
 
 export async function ListaDePessoas({
@@ -51,20 +52,12 @@ export async function ListaDePessoas({
           {pessoas.map((pessoa) => {
             const arroba = pessoa.displayUsername ?? pessoa.username;
 
-            const avatar = pessoa.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={pessoa.image}
-                alt=""
-                className="size-12 shrink-0 rounded-xl object-cover"
+            const avatar = (
+              <Avatar
+                image={pessoa.image}
+                nome={pessoa.name}
+                borda={pessoa.bordaDoAvatar}
               />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primaria font-display text-xl font-bold text-sobre-primaria"
-              >
-                {pessoa.name.trim().charAt(0).toUpperCase()}
-              </span>
             );
 
             const identidade = (

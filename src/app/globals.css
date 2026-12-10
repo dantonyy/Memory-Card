@@ -169,3 +169,86 @@ body {
     animation-delay: 0s !important;
   }
 }
+
+/*
+  BORDAS DE AVATAR (escolhidas em Editar perfil).
+  Só box-shadow: acompanha o arredondamento da foto e não muda o tamanho dela.
+  Quem pediu "reduzir movimento" vê a versão parada.
+*/
+.borda-avatar-violeta {
+  box-shadow: 0 0 0 3px #8b5cf6;
+}
+.borda-avatar-ciano {
+  box-shadow: 0 0 0 3px #22d3ee;
+}
+.borda-avatar-ouro {
+  box-shadow:
+    0 0 0 3px #f5c542,
+    0 0 14px rgba(245, 197, 66, 0.55);
+}
+.borda-avatar-duplo {
+  box-shadow:
+    0 0 0 2px var(--cartao),
+    0 0 0 5px #a78bfa;
+}
+.borda-avatar-neon {
+  box-shadow:
+    0 0 0 2px #a78bfa,
+    0 0 10px 2px #8b5cf6,
+    0 0 22px 4px rgba(139, 92, 246, 0.55);
+  animation: borda-avatar-pulsa 2.4s ease-in-out infinite;
+}
+.borda-avatar-arco-iris {
+  box-shadow: 0 0 0 3px #ff4d6d;
+  animation: borda-avatar-arco-iris 6s linear infinite;
+}
+
+@keyframes borda-avatar-pulsa {
+  50% {
+    box-shadow:
+      0 0 0 2px #c4b5fd,
+      0 0 6px 1px #8b5cf6,
+      0 0 14px 2px rgba(139, 92, 246, 0.35);
+  }
+}
+
+@keyframes borda-avatar-arco-iris {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #ff4d6d,
+      0 0 12px rgba(255, 77, 109, 0.5);
+  }
+  17% {
+    box-shadow:
+      0 0 0 3px #ffd84d,
+      0 0 12px rgba(255, 216, 77, 0.5);
+  }
+  34% {
+    box-shadow:
+      0 0 0 3px #2fd3a0,
+      0 0 12px rgba(47, 211, 160, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #22d3ee,
+      0 0 12px rgba(34, 211, 238, 0.5);
+  }
+  67% {
+    box-shadow:
+      0 0 0 3px #8b5cf6,
+      0 0 12px rgba(139, 92, 246, 0.5);
+  }
+  84% {
+    box-shadow:
+      0 0 0 3px #ec4899,
+      0 0 12px rgba(236, 72, 153, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .borda-avatar-neon,
+  .borda-avatar-arco-iris {
+    animation: none;
+  }
+}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
-import Image from "next/image";
+import { Avatar } from "@/components/Avatar";
 
 const itens = [
   {
@@ -113,7 +113,6 @@ export function MenuUsuario() {
   }
 
   const nome = sessao.user.name;
-  const inicial = nome.charAt(0).toUpperCase();
   const identificacao = sessao.user.username
     ? `@${sessao.user.username}`
     : sessao.user.email;
@@ -126,19 +125,14 @@ export function MenuUsuario() {
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}
-        className="caixa-pixel flex size-10 items-center justify-center overflow-hidden bg-amarelo font-display text-xl font-bold text-tinta"
+        className="flex size-10 items-center justify-center"
       >
-        {sessao.user.image ? (
-          <Image
-            src={sessao.user.image}
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 object-cover"
-          />
-        ) : (
-          inicial
-        )}
+        <Avatar
+          image={sessao.user.image}
+          nome={nome}
+          borda={sessao.user.bordaDoAvatar}
+          tamanho="pequeno"
+        />
       </button>
 
       {aberto && (

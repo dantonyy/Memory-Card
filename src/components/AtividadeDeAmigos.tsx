@@ -1,13 +1,10 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarAtividadeDeQuemSegue } from "@/lib/biblioteca";
 import { obterSessao } from "@/lib/sessao";
+import { Avatar } from "./Avatar";
 import { ChipNota } from "./ChipNota";
-
-// Cor do avatar de quem não tem foto (classes do tema)
-const CORES = ["bg-menta", "bg-destaque", "bg-amarelo"];
 
 export async function AtividadeDeAmigos() {
   const t = await getTranslations("Inicio");
@@ -27,7 +24,7 @@ export async function AtividadeDeAmigos() {
 
       {atividades.length > 0 ? (
         <ul className="mt-3 divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
-          {atividades.map((item, indice) => {
+          {atividades.map((item) => {
             const primeiroNome = item.actor.name.split(" ")[0];
 
             // Tags usadas nas frases das mensagens: <n> nome em negrito (com link
@@ -87,22 +84,12 @@ export async function AtividadeDeAmigos() {
 
             return (
               <li key={item.id} className="flex items-center gap-3 p-4">
-                {item.actor.image ? (
-                  <Image
-                    src={item.actor.image}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="caixa-pixel size-10 shrink-0 object-cover"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className={`caixa-pixel flex size-10 shrink-0 items-center justify-center font-display text-xl text-tinta ${CORES[indice % CORES.length]}`}
-                  >
-                    {primeiroNome.charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <Avatar
+                  image={item.actor.image}
+                  nome={item.actor.name}
+                  borda={item.actor.bordaDoAvatar}
+                  tamanho="pequeno"
+                />
 
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-texto-suave">{frase}</p>

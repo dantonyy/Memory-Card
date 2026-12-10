@@ -13,6 +13,7 @@ const PESSOA = {
   username: true,
   displayUsername: true,
   image: true,
+  bordaDoAvatar: true,
 } as const;
 
 // Quem segue a pessoa do perfil (seguidores) ou quem ela segue (seguindo).

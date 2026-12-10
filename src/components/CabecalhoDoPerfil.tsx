@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Avatar } from "@/components/Avatar";
 import { BotaoSeguir } from "@/components/BotaoSeguir";
 import { ConexoesDoPerfil } from "@/components/ConexoesDoPerfil";
 import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
@@ -32,6 +33,7 @@ export async function CabecalhoDoPerfil({
       username: true,
       displayUsername: true,
       image: true,
+      bordaDoAvatar: true,
       bio: true,
       createdAt: true,
       _count: { select: { followers: true, following: true } },
@@ -55,7 +57,6 @@ export async function CabecalhoDoPerfil({
       : false;
 
   const arroba = pessoa.displayUsername ?? pessoa.username;
-  const inicial = pessoa.name.trim().charAt(0).toUpperCase();
   const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
 
   return (
@@ -65,21 +66,12 @@ export async function CabecalhoDoPerfil({
       <div className="flex flex-1 flex-col gap-5">
         {/* Linha de cima: foto + nome, @, seguidores e botão */}
         <div className="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-left">
-          {pessoa.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={pessoa.image}
-              alt=""
-              className="h-24 w-24 shrink-0 rounded-2xl object-cover"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-primaria font-display text-4xl font-bold text-sobre-primaria"
-            >
-              {inicial}
-            </div>
-          )}
+          <Avatar
+            image={pessoa.image}
+            nome={pessoa.name}
+            borda={pessoa.bordaDoAvatar}
+            tamanho="grande"
+          />
 
           <div className="flex flex-col gap-1 md:pt-2">
             <h1 className="font-display text-3xl font-bold">{pessoa.name}</h1>
