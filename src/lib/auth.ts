@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins";
 import { prisma } from "./prisma";
+import { enviarEmail } from "./email";
+import { montarEmailDeRecuperarSenha } from "./emails-do-app";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -9,6 +11,21 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    // Recuperar senha. O envio NÃO leva await de propósito: assim o tempo de resposta
+    // não revela se o e-mail existe (e não segura a requisição esperando o Resend).
+    sendResetPassword: async ({ user, url }) => {
+      const email = montarEmailDeRecuperarSenha({
+        nome: user.name,
+        idioma: (user as { idioma?: string | null }).idioma,
+        url,
+      });
+      void enviarEmail({
+        para: user.email,
+        assunto: email.assunto,
+        texto: email.texto,
+        html: email.html,
+      });
+    },
   },
   socialProviders: {
     discord: {
