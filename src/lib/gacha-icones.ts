@@ -22,7 +22,11 @@ export async function buscarIconesDoCatalogo(
     if (!item.iconPath) continue;
     mapa.set(item.nameKey, {
       iconPath: item.iconPath,
-      itemType: item.itemType === "Weapon" ? "Weapon" : "Character",
+      // "Weapon" (Genshin) e "Light Cone" (HSR) usam o mesmo formato de imagem
+      itemType:
+        item.itemType === "Weapon" || item.itemType === "Light Cone"
+          ? "Weapon"
+          : "Character",
     });
   }
   return mapa;
