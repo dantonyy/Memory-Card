@@ -842,5 +842,23 @@
     "entrarParaVer": "Sign in to see your notifications.",
     "pedidos": "{total, plural, one {# follow request} other {# follow requests}}",
     "ver": "View"
+  },
+  "FotoDoPerfil": {
+    "titulo": "Profile photo",
+    "ajuda": "Upload a JPG, PNG or WebP photo up to 2 MB (square works best). The photo is public: anyone with the link can see it.",
+    "escolher": "Choose photo",
+    "trocar": "Change photo",
+    "remover": "Remove photo",
+    "enviando": "Uploading photo...",
+    "removendo": "Removing photo...",
+    "avisoSalva": "Photo updated.",
+    "avisoRemovida": "Photo removed.",
+    "erroTipo": "Use a JPG, PNG or WebP image.",
+    "erroTamanho": "The photo must be up to 2 MB.",
+    "erroGeral": "Could not finish. Try again.",
+    "removerTitulo": "Remove the photo?",
+    "removerTexto": "Your profile goes back to showing the initial of your name. You can upload another photo whenever you want.",
+    "cancelar": "Cancel",
+    "confirmarRemover": "Remove"
   }
 }

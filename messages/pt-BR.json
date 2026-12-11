@@ -842,5 +842,23 @@
     "entrarParaVer": "Entre na sua conta para ver as notificações.",
     "pedidos": "{total, plural, one {# pedido para seguir} other {# pedidos para seguir}}",
     "ver": "Ver"
+  },
+  "FotoDoPerfil": {
+    "titulo": "Foto do perfil",
+    "ajuda": "Envie uma foto JPG, PNG ou WebP de até 2 MB (quadrada fica melhor). A foto é pública: qualquer pessoa com o link consegue vê-la.",
+    "escolher": "Escolher foto",
+    "trocar": "Trocar foto",
+    "remover": "Remover foto",
+    "enviando": "Enviando foto...",
+    "removendo": "Removendo foto...",
+    "avisoSalva": "Foto atualizada.",
+    "avisoRemovida": "Foto removida.",
+    "erroTipo": "Use uma imagem JPG, PNG ou WebP.",
+    "erroTamanho": "A foto precisa ter até 2 MB.",
+    "erroGeral": "Não foi possível concluir. Tente de novo.",
+    "removerTitulo": "Remover a foto?",
+    "removerTexto": "O seu perfil volta a mostrar a inicial do seu nome. Você pode enviar outra foto quando quiser.",
+    "cancelar": "Cancelar",
+    "confirmarRemover": "Remover"
   }
 }

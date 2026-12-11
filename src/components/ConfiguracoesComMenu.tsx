@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Aparencia } from "./Aparencia";
 import { EscolherBordaDoAvatar } from "./EscolherBordaDoAvatar";
+import { EscolherFotoDoPerfil } from "./EscolherFotoDoPerfil";
 import { EscolherCapaDoPerfil } from "./EscolherCapaDoPerfil";
 import { FormularioPerfil } from "./FormularioPerfil";
 import { MeusSeguidores } from "./MeusSeguidores";
@@ -90,6 +91,7 @@ export async function ConfiguracoesComMenu({
               </h2>
               <FormularioPerfil />
             </section>
+            <EscolherFotoDoPerfil />
             <EscolherBordaDoAvatar />
             <EscolherCapaDoPerfil />
           </>
