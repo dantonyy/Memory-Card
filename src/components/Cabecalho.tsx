@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { CampoBusca } from "./CampoBusca";
 import { IconePixel } from "./IconePixel";
 import { MenuUsuario } from "./MenuUsuario";
+import { Notificacoes } from "./Notificacoes";
 import { Saudacao } from "./Saudacao";
 
 // Páginas que a busca do topo sabe achar (o Perfil entra quando a página existir)
@@ -15,7 +16,6 @@ const DESTINOS_DA_BUSCA = [
 ] as const;
 
 export async function Cabecalho() {
-  const t = await getTranslations("Topo");
   const tBusca = await getTranslations("BuscaGlobal");
 
   // Rótulos e palavras-chave já traduzidos: o filtro roda no navegador
@@ -42,14 +42,8 @@ export async function Cabecalho() {
 
       {/* Controles: no celular ficam na primeira linha; no desktop, à direita.
           Idioma e tema ficam em Configurações > Aparência. */}
-      <div className="order-2 ml-auto flex items-center gap-2 md:order-3">
-        <button
-          type="button"
-          aria-label={t("notificacoes")}
-          className="flex size-10 items-center justify-center rounded-full bg-cartao text-texto shadow-suave"
-        >
-          <IconePixel nome="sino" tamanho={20} />
-        </button>
+      <div className="order-2 ml-auto flex items-center gap-4 md:order-3 md:gap-5">
+        <Notificacoes />
         <MenuUsuario />
       </div>
 

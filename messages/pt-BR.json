@@ -833,5 +833,14 @@
     "avisoRecusado": "Pedido de {nome} recusado.",
     "avisoRemovido": "{nome} foi removido dos seus seguidores.",
     "erro": "Não foi possível concluir. Tente de novo."
+  },
+  "Notificacoes": {
+    "titulo": "Notificações",
+    "abrir": "Abrir notificações",
+    "abrirComNovas": "Abrir notificações ({total, plural, one {# nova} other {# novas}})",
+    "semNovidades": "Nada novo por aqui.",
+    "entrarParaVer": "Entre na sua conta para ver as notificações.",
+    "pedidos": "{total, plural, one {# pedido para seguir} other {# pedidos para seguir}}",
+    "ver": "Ver"
   }
 }

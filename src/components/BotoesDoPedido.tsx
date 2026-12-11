@@ -25,6 +25,8 @@ export function BotoesDoPedido({
         toast.error(t("erro"), { id: idDoAviso });
         return;
       }
+      // Avisa o sino do topo para recontar os pedidos
+      window.dispatchEvent(new Event("pedidos-mudaram"));
       toast.success(
         aceitar ? t("avisoAceito", { nome }) : t("avisoRecusado", { nome }),
         { id: idDoAviso },

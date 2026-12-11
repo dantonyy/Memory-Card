@@ -833,5 +833,14 @@
     "avisoRecusado": "Request from {nome} declined.",
     "avisoRemovido": "{nome} was removed from your followers.",
     "erro": "Could not finish. Try again."
+  },
+  "Notificacoes": {
+    "titulo": "Notifications",
+    "abrir": "Open notifications",
+    "abrirComNovas": "Open notifications ({total, plural, one {# new} other {# new}})",
+    "semNovidades": "Nothing new here.",
+    "entrarParaVer": "Sign in to see your notifications.",
+    "pedidos": "{total, plural, one {# follow request} other {# follow requests}}",
+    "ver": "View"
   }
 }

@@ -75,3 +75,12 @@ export async function removerSeguidor(
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+// Quantos pedidos para seguir esperam a minha resposta (número do sino no topo)
+export async function contarPedidosPendentes(): Promise<number> {
+  const sessao = await obterSessao();
+  if (!sessao) return 0;
+  return prisma.follow.count({
+    where: { followingId: sessao.user.id, status: "PENDING" },
+  });
+}
