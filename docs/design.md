@@ -180,6 +180,26 @@ cores do tema).
 - A ideia de bordas mais elaboradas (formas e molduras, talvez desbloqueáveis) ficou para
   depois.
 
+## Capa do perfil
+
+- A capa é o **fundo da página inteira** do perfil (a janela toda, de ponta a ponta, desde
+  a barra do topo, atrás do menu lateral e dos cartões), e **não** uma faixa dentro do
+  cartão do perfil nem limitada à coluna central. Fica parada ao rolar.
+- A pessoa escolhe em **Configurações > Capa do perfil**; salva na hora. Três fontes:
+  - **Gradiente** pronto (aurora, pôr do sol, oceano, neon, floresta, noite). Aurora é o
+    padrão de quem não escolheu nada.
+  - **Arte oficial do jogo** (imagem larga ou print do IGDB), mostrada nítida.
+  - **Capa vertical do jogo**, aberta e desfocada (alternativa quando o jogo não tem arte).
+- Só se escolhe entre jogos da **própria biblioteca**. As artes não ficam no banco: são
+  buscadas no IGDB na hora da escolha (ação `buscarArtesDoJogo`), sem reimportar o catálogo.
+- Formato do campo `User.capa` (texto, validado em `src/lib/capa-do-perfil.ts`):
+  `grad:<chave>`, `arte:<id da imagem no IGDB>` ou `jogo:<id do jogo>`. Vazio = padrão.
+- Implementação: `CapaDoPerfil` (servidor) lê a capa e entrega para `FundoDaPagina`
+  (cliente), que desenha a camada `fixed` direto no `<body>` (portal). Não pode ficar
+  dentro da página porque a animação de troca de página (`ViewTransition`) prende
+  elementos `fixed` dentro da coluna. Opacidade 55% mais um degradê para a cor do fundo,
+  para os cartões continuarem legíveis.
+
 ## Status da biblioteca (selos)
 
 Cada status tem a sua cara, só com cores do tema:

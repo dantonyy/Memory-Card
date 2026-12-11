@@ -11,7 +11,7 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 1. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
    Estatísticas (hoje mostram "em breve")
 2. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
-3. Bloco de capa do perfil e bordas de avatar mais elaboradas
+3. Bordas de avatar mais elaboradas
 4. Posts e comunidade (fórum por jogo)
 5. Depois: retrospectiva, compatibilidade e demais integrações
 
@@ -86,8 +86,7 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Ícones dos **jogos** (capa do IGDB com emblema de reserva) nos cartões de conta:
       `IconeDoJogo.tsx` e `gacha-capas.ts` estão prontos, mas sem uso e fora do Git.
       Decidir: usar ou apagar
-- [ ] Detalhes de personagem e montador de equipes (Enka); capa de perfil personalizável
-      com arte dos jogos
+- [ ] Detalhes de personagem e montador de equipes (Enka)
 - [ ] Cards compartilháveis para o Instagram com layouts prontos
 
 ## Atividade e Início
@@ -104,7 +103,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Perfil e pessoas
 
-- [ ] Bloco de **capa** do perfil (arte dos jogos); capa personalizável
+- [ ] Capa do perfil: opção de **enviar uma imagem própria** (precisa decidir onde guardar
+      os arquivos); a capa de hoje é gradiente ou arte de jogo da biblioteca (feito)
 - [ ] Bordas de avatar mais elaboradas (formas, molduras, talvez desbloqueáveis)
 - [ ] Mais tipos de Destaque (hoje: pity, 50/50 e sorte do Genshin); quando houver outros
       jogos, criar os equivalentes em `src/lib/destaques.ts`
