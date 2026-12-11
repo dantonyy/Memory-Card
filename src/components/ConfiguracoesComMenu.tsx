@@ -5,6 +5,7 @@ import { EscolherBordaDoAvatar } from "./EscolherBordaDoAvatar";
 import { EscolherCapaDoPerfil } from "./EscolherCapaDoPerfil";
 import { FormularioPerfil } from "./FormularioPerfil";
 import { PrivacidadeDaConta } from "./PrivacidadeDaConta";
+import { SegurancaDaConta } from "./SegurancaDaConta";
 
 const SECOES = ["geral", "avatar", "capa", "personalizacao"] as const;
 type Secao = (typeof SECOES)[number];
@@ -65,6 +66,7 @@ export async function ConfiguracoesComMenu({
         {ativa === "geral" && (
           <>
             <FormularioPerfil />
+            <SegurancaDaConta />
             <PrivacidadeDaConta />
           </>
         )}

@@ -770,5 +770,24 @@
     "fechando": "Opening the site...",
     "avisoSucesso": "Username saved: @{usuario}",
     "prontoTitulo": "All set!"
+  },
+  "SegurancaDaConta": {
+    "titulo": "Account access",
+    "email": "Email",
+    "emailAjuda": "The email can't be changed for now: that needs email sending, which we don't have yet.",
+    "criarSenha": "Create password",
+    "trocarSenha": "Change password",
+    "semSenhaAjuda": "You sign in with Discord. Create a password to also sign in with your email or username.",
+    "senhaAtual": "Current password",
+    "novaSenha": "New password",
+    "confirmarSenha": "Confirm new password",
+    "dicaSenha": "At least 8 characters.",
+    "salvando": "Saving...",
+    "senhaCurta": "Use at least 8 characters.",
+    "senhasDiferentes": "The two passwords don't match.",
+    "senhaAtualErrada": "The current password is wrong.",
+    "erroGenerico": "Could not save the password. Please try again.",
+    "avisoCriada": "Password created. You can now also sign in with email and password.",
+    "avisoTrocada": "Password changed. Your other devices were signed out."
   }
 }

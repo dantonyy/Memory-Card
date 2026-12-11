@@ -770,5 +770,24 @@
     "fechando": "Abrindo o site...",
     "avisoSucesso": "Nome de usuário salvo: @{usuario}",
     "prontoTitulo": "Tudo certo!"
+  },
+  "SegurancaDaConta": {
+    "titulo": "Acesso à conta",
+    "email": "E-mail",
+    "emailAjuda": "Por enquanto o e-mail não pode ser alterado: isso precisa do envio de e-mails, que ainda não temos.",
+    "criarSenha": "Criar senha",
+    "trocarSenha": "Trocar senha",
+    "semSenhaAjuda": "Você entra pelo Discord. Crie uma senha para também poder entrar com o seu e-mail ou nome de usuário.",
+    "senhaAtual": "Senha atual",
+    "novaSenha": "Nova senha",
+    "confirmarSenha": "Confirmar nova senha",
+    "dicaSenha": "Mínimo de 8 caracteres.",
+    "salvando": "Salvando...",
+    "senhaCurta": "Use pelo menos 8 caracteres.",
+    "senhasDiferentes": "As duas senhas não são iguais.",
+    "senhaAtualErrada": "A senha atual está incorreta.",
+    "erroGenerico": "Não foi possível salvar a senha. Tente de novo.",
+    "avisoCriada": "Senha criada. Agora você também pode entrar com e-mail e senha.",
+    "avisoTrocada": "Senha alterada. Os outros aparelhos foram desconectados."
   }
 }
