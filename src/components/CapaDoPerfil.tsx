@@ -3,6 +3,7 @@ import {
   FUNDO_DOS_GRADIENTES,
   GRADIENTE_PADRAO,
   lerCapa,
+  urlDaImagemIgdb,
 } from "@/lib/capa-do-perfil";
 import { prisma } from "@/lib/prisma";
 import { FundoDaPagina } from "./FundoDaPagina";
@@ -23,6 +24,17 @@ export async function CapaDoPerfil({
   if (!pessoa) return null;
 
   const lida = lerCapa(pessoa.capa);
+
+  // Arte oficial do jogo: imagem larga, mostrada nítida
+  if (lida?.tipo === "arte") {
+    return (
+      <FundoDaPagina
+        imagem={urlDaImagemIgdb(lida.imagemId, "t_1080p")}
+        nitida
+      />
+    );
+  }
+
   const jogo =
     lida?.tipo === "jogo"
       ? await prisma.game.findUnique({

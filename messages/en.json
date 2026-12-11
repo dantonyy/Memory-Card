@@ -683,7 +683,7 @@
   },
   "CapaDoPerfil": {
     "titulo": "Profile cover",
-    "ajuda": "It is the background of your profile page, edge to edge. Pick a gradient or the art of a game from your library. Changes are saved right away.",
+    "ajuda": "It is the background of your profile page, edge to edge. Pick a gradient or art from a game in your library. Changes are saved right away.",
     "gradientes": "Gradients",
     "aurora": "Aurora",
     "porDoSol": "Sunset",
@@ -695,6 +695,15 @@
     "arteAtual": "Current art: {titulo}",
     "buscar": "Search my library…",
     "semResultados": "No games found in your library.",
-    "erro": "Could not save the cover. Please try again."
+    "erro": "Could not save the cover. Please try again.",
+    "artesDe": "Art from {titulo}",
+    "carregandoArtes": "Loading art…",
+    "semArtes": "This game has no art on IGDB. You can use its cover instead.",
+    "usarCapa": "Use the game cover (blurred)",
+    "tipoArte": "Official art",
+    "tipoPrint": "Game screenshot",
+    "artesAjuda": "Pick an image for the background:",
+    "arteAtualPrevia": "Current cover: game art",
+    "fechar": "Close"
   }
 }

@@ -2,10 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { buscarMinhaCapa, definirCapaDoPerfil } from "@/lib/acoes-perfil";
+import {
+  buscarArtesDoJogo,
+  buscarMinhaCapa,
+  definirCapaDoPerfil,
+} from "@/lib/acoes-perfil";
 import {
   FUNDO_DOS_GRADIENTES,
   GRADIENTES_DA_CAPA,
+  urlDaImagemIgdb,
   type GradienteDaCapa,
 } from "@/lib/capa-do-perfil";
 
@@ -15,14 +20,10 @@ type JogoDaBiblioteca = {
   coverImageId: string | null;
 };
 
-// Endereço da arte no IGDB (não importamos lib/jogos aqui: ela usa o banco,
-// que só existe no servidor)
-function urlDaArte(coverImageId: string, tamanho: string) {
-  return `https://images.igdb.com/igdb/image/upload/${tamanho}/${coverImageId}.jpg`;
-}
+type ArteDoJogo = { id: string; tipo: "arte" | "print" };
 
-// Escolha da capa do perfil (em Configurações): um gradiente pronto ou a arte
-// de um jogo da própria biblioteca. A mudança é salva na hora.
+// Escolha da capa do perfil (em Configurações): um gradiente pronto ou uma arte
+// oficial de um jogo da própria biblioteca. A mudança é salva na hora.
 export function EscolherCapaDoPerfil() {
   const t = useTranslations("CapaDoPerfil");
   // Texto guardado no banco ("grad:aurora", "jogo:12") ou null = padrão
@@ -37,6 +38,11 @@ export function EscolherCapaDoPerfil() {
   const [resultados, setResultados] = useState<JogoDaBiblioteca[] | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
   const numeroDaBusca = useRef(0);
+
+  // Jogo aberto para escolher uma das artes dele
+  const [jogoAberto, setJogoAberto] = useState<JogoDaBiblioteca | null>(null);
+  const [artes, setArtes] = useState<ArteDoJogo[] | null>(null);
+  const jogoDasArtes = useRef(0);
 
   useEffect(() => {
     let ativo = true;
@@ -72,6 +78,16 @@ export function EscolherCapaDoPerfil() {
     if (espera.current) clearTimeout(espera.current);
     // Espera a pessoa parar de digitar para não buscar a cada letra
     espera.current = setTimeout(() => buscar(valor.trim()), 300);
+  }
+
+  async function abrirJogo(jogo: JogoDaBiblioteca) {
+    setJogoAberto(jogo);
+    setArtes(null);
+    jogoDasArtes.current = jogo.id;
+    const lista = await buscarArtesDoJogo(jogo.id);
+    // Ignora se a pessoa já abriu outro jogo enquanto carregava
+    if (jogoDasArtes.current !== jogo.id) return;
+    setArtes(lista);
   }
 
   function escolher(novaCapa: string, jogo: JogoDaBiblioteca | null) {
@@ -153,6 +169,18 @@ export function EscolherCapaDoPerfil() {
           </p>
         )}
 
+        {capaAtiva.startsWith("arte:") && (
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={urlDaImagemIgdb(capaAtiva.slice(5), "t_screenshot_med")}
+              alt=""
+              className="aspect-video w-24 rounded-lg object-cover"
+            />
+            <p className="text-xs text-texto">{t("arteAtualPrevia")}</p>
+          </div>
+        )}
+
         <input
           type="search"
           value={texto}
@@ -173,13 +201,13 @@ export function EscolherCapaDoPerfil() {
         {resultados !== null && resultados.length > 0 && (
           <ul className="grid grid-cols-4 gap-3">
             {resultados.map((jogo) => {
-              const ativa = capaAtiva === `jogo:${jogo.id}`;
+              const ativa = jogoAberto?.id === jogo.id;
               return (
                 <li key={jogo.id}>
                   <button
                     type="button"
-                    onClick={() => escolher(`jogo:${jogo.id}`, jogo)}
-                    disabled={pendente || !jogo.coverImageId}
+                    onClick={() => abrirJogo(jogo)}
+                    disabled={pendente}
                     aria-pressed={ativa}
                     title={jogo.title}
                     className={`block w-full overflow-hidden rounded-lg border-2 disabled:opacity-40 ${
@@ -189,7 +217,7 @@ export function EscolherCapaDoPerfil() {
                     {jogo.coverImageId ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={urlDaArte(jogo.coverImageId, "t_cover_small")}
+                        src={urlDaImagemIgdb(jogo.coverImageId, "t_cover_small")}
                         alt={jogo.title}
                         className="aspect-[3/4] w-full object-cover"
                       />
@@ -205,6 +233,84 @@ export function EscolherCapaDoPerfil() {
           </ul>
         )}
       </div>
+
+      {jogoAberto && (
+        <div className="flex flex-col gap-3 rounded-xl border border-borda bg-cartao p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold">
+              {t("artesDe", { titulo: jogoAberto.title })}
+            </h4>
+            <button
+              type="button"
+              onClick={() => {
+                jogoDasArtes.current = 0;
+                setJogoAberto(null);
+                setArtes(null);
+              }}
+              className="min-h-11 px-2 text-xs font-semibold text-texto-suave"
+            >
+              {t("fechar")}
+            </button>
+          </div>
+
+          {artes === null && (
+            <p className="text-xs text-texto-suave">{t("carregandoArtes")}</p>
+          )}
+
+          {artes !== null && artes.length === 0 && (
+            <p className="text-xs text-texto-suave">{t("semArtes")}</p>
+          )}
+
+          {artes !== null && artes.length > 0 && (
+            <>
+              <p className="text-xs text-texto-suave">{t("artesAjuda")}</p>
+              <ul className="grid grid-cols-2 gap-3">
+                {artes.map((arte) => {
+                  const ativa = capaAtiva === `arte:${arte.id}`;
+                  return (
+                    <li key={arte.id}>
+                      <button
+                        type="button"
+                        onClick={() => escolher(`arte:${arte.id}`, null)}
+                        disabled={pendente}
+                        aria-pressed={ativa}
+                        title={arte.tipo === "arte" ? t("tipoArte") : t("tipoPrint")}
+                        className={`block w-full overflow-hidden rounded-lg border-2 disabled:opacity-60 ${
+                          ativa ? "border-primaria" : "border-transparent"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={urlDaImagemIgdb(arte.id, "t_screenshot_med")}
+                          alt={`${jogoAberto.title} (${arte.tipo === "arte" ? t("tipoArte") : t("tipoPrint")})`}
+                          loading="lazy"
+                          className="aspect-video w-full object-cover"
+                        />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+
+          {artes !== null && jogoAberto.coverImageId && (
+            <button
+              type="button"
+              onClick={() => escolher(`jogo:${jogoAberto.id}`, jogoAberto)}
+              disabled={pendente}
+              aria-pressed={capaAtiva === `jogo:${jogoAberto.id}`}
+              className={`min-h-11 rounded-xl border px-4 text-xs font-semibold disabled:opacity-60 ${
+                capaAtiva === `jogo:${jogoAberto.id}`
+                  ? "border-primaria bg-primaria/15 text-texto"
+                  : "border-borda text-texto-suave"
+              }`}
+            >
+              {t("usarCapa")}
+            </button>
+          )}
+        </div>
+      )}
 
       {erro && (
         <p role="alert" className="text-xs font-semibold text-destaque">

@@ -2,6 +2,7 @@
 
 import { lerBordaDeAvatar } from "@/lib/bordas-de-avatar";
 import { lerCapa, textoDaCapa } from "@/lib/capa-do-perfil";
+import { consultarIgdb } from "@/lib/igdb";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 
@@ -77,7 +78,8 @@ export async function buscarMinhaCapa(): Promise<{
   const lida = lerCapa(usuario?.capa);
   if (!lida) return { capa: null, jogo: null };
 
-  if (lida.tipo === "gradiente") return { capa: textoDaCapa(lida), jogo: null };
+  // Gradiente e arte oficial não têm jogo para buscar no banco
+  if (lida.tipo !== "jogo") return { capa: textoDaCapa(lida), jogo: null };
 
   const jogo = await prisma.game.findUnique({
     where: { id: lida.jogoId },
@@ -112,4 +114,45 @@ export async function definirCapaDoPerfil(
   });
 
   return { ok: true };
+}
+
+// Artes oficiais e prints de um jogo da biblioteca da própria pessoa, vindos do IGDB.
+// O banco não guarda essas imagens, então a busca é feita só na hora de escolher.
+export async function buscarArtesDoJogo(
+  jogoId: number,
+): Promise<{ id: string; tipo: "arte" | "print" }[]> {
+  const sessao = await obterSessao();
+  if (!sessao || !Number.isInteger(jogoId)) return [];
+
+  // Só jogos da própria biblioteca (também evita gastar a cota do IGDB à toa)
+  const entrada = await prisma.libraryEntry.findFirst({
+    where: { userId: sessao.user.id, gameId: jogoId },
+    select: { game: { select: { igdbId: true } } },
+  });
+  if (!entrada) return [];
+
+  try {
+    const [jogo] = await consultarIgdb<
+      {
+        artworks?: { image_id: string }[];
+        screenshots?: { image_id: string }[];
+      }[]
+    >(
+      "games",
+      `fields artworks.image_id, screenshots.image_id; where id = ${entrada.game.igdbId};`,
+    );
+
+    return [
+      ...(jogo?.artworks ?? []).slice(0, 12).map((a) => ({
+        id: a.image_id,
+        tipo: "arte" as const,
+      })),
+      ...(jogo?.screenshots ?? []).slice(0, 12).map((a) => ({
+        id: a.image_id,
+        tipo: "print" as const,
+      })),
+    ];
+  } catch {
+    return [];
+  }
 }

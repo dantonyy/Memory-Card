@@ -1,7 +1,14 @@
-// Capa do perfil: a faixa atrás do cabeçalho. O banco guarda um texto curto em
-// User.capa: "grad:<chave>" (gradiente pronto) ou "jogo:<id>" (arte de um jogo da
-// biblioteca). Vazio = capa padrão. O texto sempre é validado aqui, nunca confiamos
-// no que vem do navegador.
+// Capa do perfil: o fundo da página inteira do perfil. O banco guarda um texto
+// curto em User.capa: "grad:<chave>" (gradiente pronto), "arte:<id>" (arte oficial
+// de um jogo, uma imagem larga do IGDB) ou "jogo:<id>" (a capa vertical de um jogo
+// da biblioteca, desfocada). Vazio = capa padrão. O texto sempre é validado aqui,
+// nunca confiamos no que vem do navegador.
+
+// Endereço de uma imagem do IGDB (artes, prints e capas). Fica aqui, sem banco,
+// para o navegador também poder usar.
+export function urlDaImagemIgdb(imagemId: string, tamanho: string) {
+  return `https://images.igdb.com/igdb/image/upload/${tamanho}/${imagemId}.jpg`;
+}
 
 export const GRADIENTES_DA_CAPA = [
   "aurora",
@@ -29,6 +36,7 @@ export const FUNDO_DOS_GRADIENTES: Record<GradienteDaCapa, string> = {
 
 export type CapaDoPerfil =
   | { tipo: "gradiente"; chave: GradienteDaCapa }
+  | { tipo: "arte"; imagemId: string }
   | { tipo: "jogo"; jogoId: number };
 
 export function lerGradienteDaCapa(valor: unknown): GradienteDaCapa | null {
@@ -44,6 +52,14 @@ export function lerCapa(valor: unknown): CapaDoPerfil | null {
     return chave ? { tipo: "gradiente", chave } : null;
   }
 
+  if (valor.startsWith("arte:")) {
+    // Artes ("ar...") e prints ("sc...") do IGDB: letras minúsculas e números
+    const imagemId = valor.slice(5);
+    return /^(ar|sc)[a-z0-9]{2,30}$/.test(imagemId)
+      ? { tipo: "arte", imagemId }
+      : null;
+  }
+
   if (valor.startsWith("jogo:")) {
     const texto = valor.slice(5);
     if (!/^\d{1,9}$/.test(texto)) return null;
@@ -56,5 +72,7 @@ export function lerCapa(valor: unknown): CapaDoPerfil | null {
 
 // Volta para o texto que vai para o banco
 export function textoDaCapa(capa: CapaDoPerfil): string {
-  return capa.tipo === "gradiente" ? `grad:${capa.chave}` : `jogo:${capa.jogoId}`;
+  if (capa.tipo === "gradiente") return `grad:${capa.chave}`;
+  if (capa.tipo === "arte") return `arte:${capa.imagemId}`;
+  return `jogo:${capa.jogoId}`;
 }

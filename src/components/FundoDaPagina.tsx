@@ -11,11 +11,14 @@ const semAssinatura = () => () => {};
 export function FundoDaPagina({
   gradiente,
   imagem,
+  nitida = false,
 }: {
   // CSS de um gradiente pronto (quando a capa é um gradiente)
   gradiente?: string;
   // Endereço da arte do jogo (quando a capa é de um jogo)
   imagem?: string;
+  // true = arte larga, nítida (arte oficial); false = capa vertical, aberta e desfocada
+  nitida?: boolean;
 }) {
   // false no servidor e na primeira pintura; true no navegador
   const noNavegador = useSyncExternalStore(
@@ -36,7 +39,11 @@ export function FundoDaPagina({
         <img
           src={imagem}
           alt=""
-          className="absolute inset-0 size-full scale-125 object-cover opacity-55 blur-2xl"
+          className={
+            nitida
+              ? "absolute inset-0 size-full object-cover opacity-50"
+              : "absolute inset-0 size-full scale-125 object-cover opacity-55 blur-2xl"
+          }
         />
       ) : (
         <div

@@ -683,7 +683,7 @@
   },
   "CapaDoPerfil": {
     "titulo": "Capa do perfil",
-    "ajuda": "É o fundo da página do seu perfil, de ponta a ponta. Escolha um gradiente ou a arte de um jogo da sua biblioteca. A mudança é salva na hora.",
+    "ajuda": "É o fundo da página do seu perfil, de ponta a ponta. Escolha um gradiente ou uma arte de um jogo da sua biblioteca. A mudança é salva na hora.",
     "gradientes": "Gradientes",
     "aurora": "Aurora",
     "porDoSol": "Pôr do sol",
@@ -695,6 +695,15 @@
     "arteAtual": "Arte atual: {titulo}",
     "buscar": "Buscar na minha biblioteca…",
     "semResultados": "Nenhum jogo encontrado na sua biblioteca.",
-    "erro": "Não foi possível salvar a capa. Tente de novo."
+    "erro": "Não foi possível salvar a capa. Tente de novo.",
+    "artesDe": "Artes de {titulo}",
+    "carregandoArtes": "Buscando as artes…",
+    "semArtes": "Este jogo não tem artes no IGDB. Dá para usar a capa dele.",
+    "usarCapa": "Usar a capa do jogo (desfocada)",
+    "tipoArte": "Arte oficial",
+    "tipoPrint": "Print do jogo",
+    "artesAjuda": "Escolha uma imagem para o fundo:",
+    "arteAtualPrevia": "Capa atual: arte de um jogo",
+    "fechar": "Fechar"
   }
 }
