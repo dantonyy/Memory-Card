@@ -243,9 +243,15 @@ model User {
   bio                  String?
   // Borda da foto de perfil (chave de uma lista fixa no código; nulo = sem borda)
   bordaDoAvatar        String?
-  // Capa do perfil: "grad:<chave>" (gradiente) ou "jogo:<id>" (arte de um jogo da biblioteca);
-  // validada no código. Nulo = capa padrão.
+  // Capa do perfil: "grad:<chave>" (gradiente), "arte:<id>" (arte oficial do IGDB) ou
+  // "jogo:<id>" (capa de um jogo da biblioteca); validada no código. Nulo = capa padrão.
   capa                 String?
+  // Privacidade do perfil (as conexões, o histórico do gacha e cada Destaque têm o seu
+  // próprio controle). O dono sempre vê tudo.
+  // Se quem me segue vê a minha atividade no feed (adicionei, zerei, dei nota...)
+  activityPublic       Boolean              @default(true)
+  // Se os visitantes veem a minha biblioteca (aba Biblioteca e os números do cabeçalho)
+  libraryPublic        Boolean              @default(true)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   sessions            Session[]
