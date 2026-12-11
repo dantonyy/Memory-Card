@@ -712,7 +712,14 @@
     "avisoGuiaAdicionada": "{jogo} adicionado às Estatísticas.",
     "avisoGuiaRemovida": "{jogo} removido das Estatísticas.",
     "salvandoAviso": "Salvando...",
-    "salvando": "Salvando..."
+    "salvando": "Salvando...",
+    "buscaRotulo": "Buscar jogo",
+    "buscaPlaceholder": "Buscar um jogo",
+    "buscando": "Buscando…",
+    "buscaVazio": "Nenhum jogo encontrado.",
+    "buscaErro": "Não foi possível buscar agora. Tente de novo.",
+    "semEstatisticas": "Ainda sem estatísticas",
+    "buscaAjuda": "Só jogos com estatísticas disponíveis podem ser adicionados. Os outros entram conforme criarmos os importadores."
   },
   "Destaques": {
     "secao": "Destaques",

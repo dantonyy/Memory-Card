@@ -712,7 +712,14 @@
     "avisoGuiaAdicionada": "{jogo} added to Stats.",
     "avisoGuiaRemovida": "{jogo} removed from Stats.",
     "salvandoAviso": "Saving...",
-    "salvando": "Saving..."
+    "salvando": "Saving...",
+    "buscaRotulo": "Search for a game",
+    "buscaPlaceholder": "Search for a game",
+    "buscando": "Searching…",
+    "buscaVazio": "No games found.",
+    "buscaErro": "Couldn't search right now. Try again.",
+    "semEstatisticas": "No statistics yet",
+    "buscaAjuda": "Only games with statistics available can be added. The others will arrive as we build their importers."
   },
   "Destaques": {
     "secao": "Highlights",

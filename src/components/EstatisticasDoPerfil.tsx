@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
-import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
+import { buscarJogosGachaDaBiblioteca, SLUG_DO_JOGO } from "@/lib/gacha-jogos";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import {
   JOGOS_COM_PAINEL,
@@ -91,6 +91,7 @@ export async function EstatisticasDoPerfil({
   // próximo passo (biblioteca, conta ou guia)
   const jogosDoModal = JOGOS_DE_ESTATISTICAS.map((jogo) => ({
     jogo,
+    slug: SLUG_DO_JOGO[jogo],
     nome: NOME_DO_JOGO[jogo],
     ativo: linhas.some((linha) => linha.jogo === jogo),
     comPainel: JOGOS_COM_PAINEL.includes(jogo),
