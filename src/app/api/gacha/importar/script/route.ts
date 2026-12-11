@@ -1,4 +1,5 @@
-// Entrega o script do PowerShell que a pessoa executa colando o comando do site.
+// Entrega o script do PowerShell que a pessoa executa colando o comando do site
+// (?jogo=GENSHIN ou ?jogo=HSR; só muda o trecho que procura o link no computador).
 // O script roda só na memória (irm + scriptblock) e nunca mostra o link nem a chave.
 // Escrito sem crases e sem "${" para caber dentro de um template do TypeScript.
 
@@ -20,54 +21,24 @@ function Finalizar {
 
 function Explicar($codigoDoErro) {
   switch ($codigoDoErro) {
-    'chave-expirada'  { 'A chave do jogo venceu (ela dura 24 horas). Abra Desejos > Histórico no jogo e gere um comando novo no site.' }
-    'chave-invalida'  { 'A HoYoverse não aceitou a chave. Abra Desejos > Histórico no jogo de novo e gere um comando novo no site.' }
+    'chave-expirada'  { 'A chave do jogo venceu (ela dura 24 horas). Abra __ONDE__ no jogo e gere um comando novo no site.' }
+    'chave-invalida'  { 'A HoYoverse não aceitou a chave. Abra __ONDE__ no jogo de novo e gere um comando novo no site.' }
     'limite'          { 'A HoYoverse limitou as consultas. Espere alguns minutos e gere um comando novo no site.' }
     'indisponivel'    { 'Não consegui falar com a HoYoverse agora. Tente de novo em alguns minutos com um comando novo.' }
     'resposta-invalida' { 'A HoYoverse respondeu algo inesperado. Tente de novo com um comando novo.' }
     'sem-pulls'       { 'Não encontrei nenhum desejo no histórico dessa conta.' }
-    'link-invalido'   { 'O link encontrado no jogo não parece ser do histórico de desejos do Genshin (servidor global).' }
+    'link-invalido'   { 'O link encontrado no jogo não parece ser do histórico de desejos de __JOGO_NOME__ (servidor global).' }
     'uid-diferente'   { 'O UID do jogo aberto é diferente do UID da conta escolhida no Memory Card. Escolha a conta certa no site.' }
     default           { 'Algo deu errado do nosso lado. Gere um comando novo no site e tente de novo.' }
   }
 }
 
 Write-Host ''
-Dizer '=== Memory Card: importar histórico de desejos (Genshin Impact) ===' 'Cyan'
+Dizer '=== Memory Card: importar histórico de desejos (__JOGO_NOME__) ===' 'Cyan'
 Dizer 'Este comando só lê o link do histórico que o jogo guarda neste computador e o envia ao Memory Card. Ele não usa senha.' 'Gray'
 Write-Host ''
 
-# 1) Procura o link no registro do jogo
-$caminho = Join-Path $env:USERPROFILE 'AppData\LocalLow\miHoYo\Genshin Impact\output_log.txt'
-if (-not (Test-Path -LiteralPath $caminho)) {
-  Dizer 'Não encontrei o registro do Genshin Impact (servidor global) neste computador.' 'Red'
-  Finalizar
-  return
-}
-
-$texto = $null
-try {
-  $fluxo = [IO.File]::Open($caminho, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
-  try {
-    $leitor = New-Object IO.StreamReader($fluxo)
-    $texto = $leitor.ReadToEnd()
-  } finally {
-    $fluxo.Dispose()
-  }
-} catch {
-  Dizer 'Não consegui ler o registro do jogo.' 'Red'
-  Finalizar
-  return
-}
-
-$achados = [regex]::Matches($texto, 'https://[^\s"''<>]*authkey=[^\s"''<>]*')
-if ($achados.Count -eq 0) {
-  Dizer 'Não achei o link do histórico.' 'Yellow'
-  Dizer 'Abra o Genshin, entre em Desejos > Histórico, espere carregar e rode o comando de novo.' 'Yellow'
-  Finalizar
-  return
-}
-$link = $achados[$achados.Count - 1].Value
+__BUSCA__
 Dizer '1/3 Link do histórico encontrado.' 'Green'
 
 # 2) Envia ao Memory Card
@@ -130,9 +101,138 @@ if (-not $terminou) {
 Finalizar
 `;
 
+const BUSCA_GENSHIN = String.raw`# 1) Procura o link no registro do jogo
+$caminho = Join-Path $env:USERPROFILE 'AppData\LocalLow\miHoYo\Genshin Impact\output_log.txt'
+if (-not (Test-Path -LiteralPath $caminho)) {
+  Dizer 'Não encontrei o registro do Genshin Impact (servidor global) neste computador.' 'Red'
+  Finalizar
+  return
+}
+
+$texto = $null
+try {
+  $fluxo = [IO.File]::Open($caminho, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+  try {
+    $leitor = New-Object IO.StreamReader($fluxo)
+    $texto = $leitor.ReadToEnd()
+  } finally {
+    $fluxo.Dispose()
+  }
+} catch {
+  Dizer 'Não consegui ler o registro do jogo.' 'Red'
+  Finalizar
+  return
+}
+
+$achados = [regex]::Matches($texto, 'https://[^\s"''<>]*authkey=[^\s"''<>]*')
+if ($achados.Count -eq 0) {
+  Dizer 'Não achei o link do histórico.' 'Yellow'
+  Dizer 'Abra o Genshin, entre em Desejos > Histórico, espere carregar e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+$link = $achados[$achados.Count - 1].Value
+`;
+
+const BUSCA_HSR = String.raw`# 1) Procura o link no cache do jogo (o jogo precisa estar fechado: ele trava o arquivo)
+$dados = $null
+foreach ($nome in @('Player.log', 'Player-prev.log')) {
+  $registro = Join-Path $env:USERPROFILE ('AppData\LocalLow\Cognosphere\Star Rail\' + $nome)
+  if (-not (Test-Path -LiteralPath $registro)) { continue }
+  $conteudoDoRegistro = $null
+  try {
+    $fluxo = [IO.File]::Open($registro, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    try {
+      $leitor = New-Object IO.StreamReader($fluxo)
+      $conteudoDoRegistro = $leitor.ReadToEnd()
+    } finally {
+      $fluxo.Dispose()
+    }
+  } catch {
+    continue
+  }
+  $achou = [regex]::Match($conteudoDoRegistro, '[A-Za-z]:[\\/][^"\r\n]*?StarRail_Data')
+  if ($achou.Success) {
+    $dados = $achou.Value -replace '/', '\'
+    break
+  }
+}
+if (-not $dados) {
+  Dizer 'Não encontrei o Honkai: Star Rail (servidor global) neste computador.' 'Red'
+  Finalizar
+  return
+}
+
+$cache = $null
+try {
+  $cache = Get-ChildItem -LiteralPath (Join-Path $dados 'webCaches') -Recurse -Filter 'data_2' -ErrorAction Stop |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+} catch {}
+if (-not $cache) {
+  Dizer 'Não achei o histórico guardado pelo jogo.' 'Yellow'
+  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar, feche o jogo e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+
+$bytes = $null
+try {
+  $fluxo = [IO.File]::Open($cache.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+  try {
+    $bytes = New-Object byte[] $fluxo.Length
+    $lidos = 0
+    while ($lidos -lt $bytes.Length) {
+      $parte = $fluxo.Read($bytes, $lidos, $bytes.Length - $lidos)
+      if ($parte -le 0) { break }
+      $lidos += $parte
+    }
+  } finally {
+    $fluxo.Dispose()
+  }
+} catch {
+  Dizer 'O jogo ainda está aberto e trava o arquivo do histórico.' 'Yellow'
+  Dizer 'Feche o Honkai: Star Rail por completo (confira no Gerenciador de Tarefas) e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+
+$conteudo = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
+$achados = [regex]::Matches($conteudo, 'https://public-operation-hkrpg-sg\.hoyoverse\.com/common/hkrpg_gacha_record/api/getGachaLog\?[A-Za-z0-9_%+/=&.\-]+')
+if ($achados.Count -eq 0) {
+  Dizer 'Não achei o link do histórico.' 'Yellow'
+  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar, feche o jogo e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+$link = $achados[$achados.Count - 1].Value
+`;
+
+const JOGOS = {
+  GENSHIN: {
+    nome: "Genshin Impact",
+    onde: "Desejos > Histórico",
+    busca: BUSCA_GENSHIN,
+  },
+  HSR: {
+    nome: "Honkai: Star Rail",
+    onde: "Warp > Histórico",
+    busca: BUSCA_HSR,
+  },
+} as const;
+
 export async function GET(request: Request) {
-  const servidor = new URL(request.url).origin;
-  return new Response(SCRIPT.replace("__SERVIDOR__", servidor), {
+  const url = new URL(request.url);
+  // Só os jogos da lista: qualquer outro valor vira Genshin
+  const jogo = url.searchParams.get("jogo") === "HSR" ? "HSR" : "GENSHIN";
+  const config = JOGOS[jogo];
+
+  // Função no replace: um texto com "$" seria interpretado como padrão de troca
+  const script = SCRIPT.replace("__BUSCA__", () => config.busca)
+    .replaceAll("__JOGO_NOME__", config.nome)
+    .replaceAll("__ONDE__", config.onde)
+    .replace("__SERVIDOR__", url.origin);
+
+  return new Response(script, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",

@@ -561,18 +561,19 @@
     "importarFechar": "Close",
     "importarErroGeral": "Could not generate the command. Try again.",
     "importarErroLimiteSessoes": "You generated too many commands in the last hour. Wait a bit and try again.",
-    "importarErroChaveExpirada": "The game key expired (it lasts 24 hours). Open Wish > History in the game and generate a new command.",
-    "importarErroChaveInvalida": "HoYoverse did not accept the key. Open Wish > History in the game again and generate a new command.",
+    "importarErroChaveExpirada": "The game key has expired (it lasts 24 hours). Open the wish history in the game and generate a new command.",
+    "importarErroChaveInvalida": "HoYoverse didn't accept the key. Open the wish history in the game again and generate a new command.",
     "importarErroLimiteHoyo": "HoYoverse rate-limited the requests. Wait a few minutes and generate a new command.",
     "importarErroIndisponivel": "Could not reach HoYoverse right now. Try again in a few minutes with a new command.",
     "importarErroRespostaInvalida": "HoYoverse replied with something unexpected. Try again with a new command.",
     "importarErroSemPulls": "I found no wishes in this account's history.",
-    "importarErroLinkInvalido": "The link found in the game does not look like the Genshin wish history (global server).",
+    "importarErroLinkInvalido": "The link found in the game doesn't look like this game's wish history (global server).",
     "importarErroUidDiferente": "The UID of the open game differs from this account's UID in Memory Card. Open the game on the right account.",
     "importarErroInterno": "Something went wrong on our side. Generate a new command and try again.",
     "avisoSalvando": "Saving your account...",
     "avisoConsultando": "Looking up your in-game account. This may take a few seconds...",
-    "avisoFalha": "Something went wrong. Please try again in a moment."
+    "avisoFalha": "Something went wrong. Please try again in a moment.",
+    "importarPasso1Hsr": "Open Honkai: Star Rail, go to Warp > History, wait for it to load and close the game completely."
   },
   "GachaEstatisticas": {
     "titulo": "Wish history",

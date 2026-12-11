@@ -561,18 +561,19 @@
     "importarFechar": "Fechar",
     "importarErroGeral": "Não foi possível gerar o comando. Tente de novo.",
     "importarErroLimiteSessoes": "Você gerou muitos comandos na última hora. Espere um pouco e tente de novo.",
-    "importarErroChaveExpirada": "A chave do jogo venceu (ela dura 24 horas). Abra Desejos > Histórico no jogo e gere um comando novo.",
-    "importarErroChaveInvalida": "A HoYoverse não aceitou a chave. Abra Desejos > Histórico no jogo de novo e gere um comando novo.",
+    "importarErroChaveExpirada": "A chave do jogo venceu (ela dura 24 horas). Abra o histórico de desejos no jogo e gere um comando novo.",
+    "importarErroChaveInvalida": "A HoYoverse não aceitou a chave. Abra o histórico de desejos no jogo de novo e gere um comando novo.",
     "importarErroLimiteHoyo": "A HoYoverse limitou as consultas. Espere alguns minutos e gere um comando novo.",
     "importarErroIndisponivel": "Não consegui falar com a HoYoverse agora. Tente de novo em alguns minutos com um comando novo.",
     "importarErroRespostaInvalida": "A HoYoverse respondeu algo inesperado. Tente de novo com um comando novo.",
     "importarErroSemPulls": "Não encontrei nenhum desejo no histórico dessa conta.",
-    "importarErroLinkInvalido": "O link encontrado no jogo não parece ser do histórico de desejos do Genshin (servidor global).",
+    "importarErroLinkInvalido": "O link encontrado no jogo não parece ser do histórico de desejos deste jogo (servidor global).",
     "importarErroUidDiferente": "O UID do jogo aberto é diferente do UID desta conta no Memory Card. Abra o jogo da conta certa.",
     "importarErroInterno": "Algo deu errado do nosso lado. Gere um comando novo e tente de novo.",
     "avisoSalvando": "Salvando a sua conta...",
     "avisoConsultando": "Buscando a sua conta no jogo. Pode levar alguns segundos...",
-    "avisoFalha": "Algo deu errado. Tente de novo em instantes."
+    "avisoFalha": "Algo deu errado. Tente de novo em instantes.",
+    "importarPasso1Hsr": "Abra o Honkai: Star Rail, entre em Warp > Histórico, espere carregar e feche o jogo por completo."
   },
   "GachaEstatisticas": {
     "titulo": "Histórico de desejos",
