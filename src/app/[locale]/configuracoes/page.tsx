@@ -1,34 +1,31 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { Aparencia } from "@/components/Aparencia";
-import { EscolherBordaDoAvatar } from "@/components/EscolherBordaDoAvatar";
-import { EscolherCapaDoPerfil } from "@/components/EscolherCapaDoPerfil";
-import { FormularioPerfil } from "@/components/FormularioPerfil";
-import { PrivacidadeDaConta } from "@/components/PrivacidadeDaConta";
+import { ConfiguracoesComMenu } from "@/components/ConfiguracoesComMenu";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
-export default async function ConfiguracoesPage() {
+export default async function ConfiguracoesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ secao?: string }>;
+}) {
   const t = await getTranslations("Configuracoes");
 
   return (
     <TransicaoPagina>
-      <main className="mx-auto flex w-full max-w-md flex-col gap-8 p-6">
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
         <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
 
-        <section
-          aria-labelledby="perfil-titulo"
-          className="flex flex-col gap-4"
+        {/* A seção aberta vem da URL (?secao=...), então fica em <Suspense> */}
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-64 animate-pulse rounded-cartao bg-cartao"
+            />
+          }
         >
-          <h2 id="perfil-titulo" className="font-display text-xl font-semibold">
-            {t("perfil")}
-          </h2>
-          <EscolherBordaDoAvatar />
-          <EscolherCapaDoPerfil />
-          <FormularioPerfil />
-        </section>
-
-        <PrivacidadeDaConta />
-
-        <Aparencia />
+          <ConfiguracoesComMenu searchParams={searchParams} />
+        </Suspense>
       </main>
     </TransicaoPagina>
   );

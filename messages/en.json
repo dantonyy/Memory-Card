@@ -176,7 +176,12 @@
     "sobreMim": "About me",
     "dicaSobreMim": "A short phrase, quote or description shown on your profile.",
     "placeholderSobreMim": "E.g. I play everything, but RPGs have my heart.",
-    "erroSobreMim": "Could not save About me. Please try again."
+    "erroSobreMim": "Could not save About me. Please try again.",
+    "menuDasSecoes": "Settings sections",
+    "secaoGeral": "General and privacy",
+    "secaoAvatar": "Avatar",
+    "secaoCapa": "Profile cover",
+    "secaoPersonalizacao": "Personalization"
   },
   "Conexoes": {
     "titulo": "Connections",

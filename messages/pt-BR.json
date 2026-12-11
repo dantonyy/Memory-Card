@@ -176,7 +176,12 @@
     "sobreMim": "Sobre mim",
     "dicaSobreMim": "Uma frase, citação ou descrição curta que aparece no seu perfil.",
     "placeholderSobreMim": "Ex.: Jogo de tudo, mas RPG tem meu coração.",
-    "erroSobreMim": "Não foi possível salvar o Sobre mim. Tente de novo."
+    "erroSobreMim": "Não foi possível salvar o Sobre mim. Tente de novo.",
+    "menuDasSecoes": "Seções das configurações",
+    "secaoGeral": "Geral e privacidade",
+    "secaoAvatar": "Avatar",
+    "secaoCapa": "Capa do perfil",
+    "secaoPersonalizacao": "Personalização"
   },
   "Conexoes": {
     "titulo": "Conexões",
