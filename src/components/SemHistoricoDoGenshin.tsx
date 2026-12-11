@@ -10,9 +10,13 @@ import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
 export function SemHistoricoDoGenshin({
   accountId,
   jogo,
+  codigoDoJogo = "GENSHIN",
 }: {
   accountId: number;
+  // Nome para mostrar na tela (ex.: "Honkai: Star Rail")
   jogo: string;
+  // Qual importador abrir
+  codigoDoJogo?: "GENSHIN" | "HSR";
 }) {
   const t = useTranslations("GuiasEstatisticas");
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -68,6 +72,7 @@ export function SemHistoricoDoGenshin({
 
             <ImportadorDeHistorico
               accountId={accountId}
+              jogo={codigoDoJogo}
               iniciarAberto
               aoFechar={() => setAberto(false)}
             />

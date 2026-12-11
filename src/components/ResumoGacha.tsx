@@ -9,10 +9,10 @@ import {
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import {
   calcularSorte,
-  carregarDadosDoGenshin,
+  carregarDadosGacha,
   resumirCinquenta,
 } from "@/lib/gacha-resumo-genshin";
-import { chaveDoNome } from "@/lib/gacha-regras";
+import { chaveDoNome, type JogoComHistorico } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
@@ -25,9 +25,14 @@ const classeDoRotulo =
 
 export async function ResumoGacha({
   params,
+  jogo = "GENSHIN",
 }: {
   params: Promise<{ usuario: string }>;
+  jogo?: JogoComHistorico;
 }) {
+  // No HSR mostramos só o pity: o 50/50 depende de saber o destaque de cada
+  // banner, e isso ainda não está no catálogo.
+  const comCinquenta = jogo === "GENSHIN";
   const { usuario } = await params;
   const [t, tHistorico, locale, sessao] = await Promise.all([
     getTranslations("PerfilGacha"),
@@ -47,7 +52,7 @@ export async function ResumoGacha({
 
   // Mesma escolha de conta da página de histórico
   const conta = await prisma.gachaAccount.findFirst({
-    where: { userId: dono.id, game: "GENSHIN" },
+    where: { userId: dono.id, game: jogo },
     orderBy: [
       { historyImportedAt: { sort: "desc", nulls: "last" } },
       { createdAt: "asc" },
@@ -57,11 +62,15 @@ export async function ResumoGacha({
   // Visitante só vê se o dono tornou o histórico público
   if (!conta || (!souEu && !conta.historyPublic)) return null;
 
-  const resumo = await carregarDadosDoGenshin(conta.id);
+  const resumo = await carregarDadosGacha(jogo, conta.id);
   if (!resumo) {
     // Conta conectada, mas sem histórico importado: o dono vê como importar
     return souEu ? (
-      <SemHistoricoDoGenshin accountId={conta.id} jogo={NOME_DO_JOGO.GENSHIN} />
+      <SemHistoricoDoGenshin
+        accountId={conta.id}
+        jogo={NOME_DO_JOGO[jogo]}
+        codigoDoJogo={jogo}
+      />
     ) : null;
   }
   const { estatisticas: e, icones } = resumo;
@@ -71,7 +80,9 @@ export async function ResumoGacha({
       case "personagem":
         return tHistorico("bannerPersonagem");
       case "arma":
-        return tHistorico("bannerArma");
+        return jogo === "HSR"
+          ? tHistorico("bannerConeDeLuz")
+          : tHistorico("bannerArma");
       case "padrao":
         return tHistorico("bannerPadrao");
       default:
@@ -130,7 +141,7 @@ export async function ResumoGacha({
     const relativo = new Intl.RelativeTimeFormat(locale, {
       numeric: "auto",
     }).format(-dias, "day");
-    const resultado = textoDoResultado(ultimo.resultado);
+    const resultado = comCinquenta ? textoDoResultado(ultimo.resultado) : null;
 
     blocoDoUltimo = (
       <div className="flex items-center gap-3">
@@ -164,7 +175,12 @@ export async function ResumoGacha({
   const personagem = e.porBanner.find((b) => b.tipo === "personagem");
   const { ganhos, perdidos, taxa } = resumirCinquenta(personagem);
   // "Sua sorte" é só do dono
-  const sorte = souEu ? calcularSorte(personagem) : null;
+  const sorteCompleta = souEu ? calcularSorte(personagem) : null;
+  // Sem 50/50 não dá para calcular o gasto por destaque: fica só a média por 5★
+  const sorte =
+    sorteCompleta && !comCinquenta
+      ? { media: sorteCompleta.media, destaque: null }
+      : sorteCompleta;
   const formatarNumero = (valor: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(valor);
 
@@ -174,7 +190,7 @@ export async function ResumoGacha({
         <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-xl font-bold">
-              {t("sorteTituloJogo", { jogo: NOME_DO_JOGO.GENSHIN })}
+              {t("sorteTituloJogo", { jogo: NOME_DO_JOGO[jogo] })}
             </h3>
             <span className="flex items-center gap-1.5 text-xs text-texto-suave">
               <svg
@@ -217,18 +233,18 @@ export async function ResumoGacha({
       <div className="flex flex-col gap-5 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-display text-xl font-bold">
-            {NOME_DO_JOGO.GENSHIN}
+            {NOME_DO_JOGO[jogo]}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
             {souEu && (
               <CadeadoDePrivacidade
                 publico={conta.historyPublic}
                 acao={definirPrivacidadeDoHistorico.bind(null, conta.id)}
-                rotulo={NOME_DO_JOGO.GENSHIN}
+                rotulo={NOME_DO_JOGO[jogo]}
               />
             )}
             <Link
-              href={`/u/${usuario}/gacha/genshin`}
+              href={`/u/${usuario}/gacha/${jogo.toLowerCase()}`}
               className="text-sm font-semibold text-primaria"
             >
               {t("verHistorico")}
@@ -270,7 +286,7 @@ export async function ResumoGacha({
                 );
               })}
             </div>
-            {personagem?.garantidoAgora === true && (
+            {comCinquenta && personagem?.garantidoAgora === true && (
               <p className="text-xs font-semibold text-texto-suave">
                 {tHistorico("garantidoSim")}
               </p>
@@ -286,7 +302,7 @@ export async function ResumoGacha({
             )}
           </div>
 
-          {personagem && (
+          {comCinquenta && personagem && (
             <div className="flex flex-col gap-2">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-cartao-2 p-3">
@@ -342,7 +358,7 @@ export async function ResumoGacha({
             />
           }
         >
-          <DetalhesGachaGenshin contaId={conta.id} />
+          <DetalhesGachaGenshin contaId={conta.id} jogo={jogo} />
         </Suspense>
       </details>
     </section>

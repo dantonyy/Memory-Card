@@ -2,9 +2,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { IconeDoItem } from "@/components/IconeDoItem";
 import { ListaComModal } from "@/components/ListaComModal";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
-import { chaveDoNome } from "@/lib/gacha-regras";
 import {
-  calcularEstatisticasDoGenshin,
+  chaveDoNome,
+  TIPO_DO_ITEM_DA_ARMA,
+  type JogoComHistorico,
+} from "@/lib/gacha-regras";
+import {
+  calcularEstatisticas,
   type ResultadoDoCinco,
   type ResumoDoBanner,
 } from "@/lib/gacha-estatisticas";
@@ -70,9 +74,17 @@ function BarraDePity({
   );
 }
 
-// Corpo do histórico detalhado do Genshin (visão geral, banners, últimos 5★
-// e coleção). Quem chama já conferiu que a pessoa pode ver este histórico.
-export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
+// Corpo do histórico detalhado (visão geral, banners, últimos 5★ e coleção) do
+// Genshin ou do HSR. Quem chama já conferiu que a pessoa pode ver este histórico.
+// No HSR ficam só os números de pity: o 50/50 ainda não é calculado.
+export async function DetalhesGachaGenshin({
+  contaId,
+  jogo = "GENSHIN",
+}: {
+  contaId: number;
+  jogo?: JogoComHistorico;
+}) {
+  const ehHsr = jogo === "HSR";
   const [t, locale] = await Promise.all([
     getTranslations("GachaEstatisticas"),
     getLocale(),
@@ -91,8 +103,8 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
         pulledAt: true,
       },
     }),
-    buscarItensPadrao("GENSHIN"),
-    buscarIconesDoCatalogo("GENSHIN"),
+    buscarItensPadrao(jogo),
+    buscarIconesDoCatalogo(jogo),
   ]);
   if (pulls.length === 0) return null;
 
@@ -116,7 +128,10 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
         iconPath={dados?.iconPath ?? null}
         raridade={raridade}
         tipo={
-          dados?.itemType ?? (tipoPadrao === "Weapon" ? "Weapon" : "Character")
+          dados?.itemType ??
+          (tipoPadrao === "Weapon" || tipoPadrao === "Light Cone"
+            ? "Weapon"
+            : "Character")
         }
       />
     );
@@ -127,7 +142,7 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
       case "personagem":
         return t("bannerPersonagem");
       case "arma":
-        return t("bannerArma");
+        return ehHsr ? t("bannerConeDeLuz") : t("bannerArma");
       case "padrao":
         return t("bannerPadrao");
       case "cronicas":
@@ -152,7 +167,7 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
     }
   }
 
-  const e = calcularEstatisticasDoGenshin(pulls, itensPadrao);
+  const e = calcularEstatisticas(jogo, pulls, itensPadrao);
   const total = e.total;
   // Só 4★ e 5★ entram nas estatísticas: os 3★ são comuns demais
   const soma = (campo: "quatro" | "cinco") =>
@@ -163,12 +178,12 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
   // A API do jogo só devolve ~6 meses e nunca traz o banner de iniciante (100).
   // Se há desejos desse banner, o histórico veio completo (ex.: importação do
   // paimon.moe) e o primeiro trecho de pity é confiável.
-  const historicoCompleto = pulls.some((p) => p.bannerType === "100");
+  const historicoCompleto = ehHsr || pulls.some((p) => p.bannerType === "100");
 
   // A coleção também só considera 4★ e 5★ (senão as armas 3★ repetidas dominam)
   const colecao = e.colecao.filter((i) => i.rarity >= 4);
   const personagens = colecao.filter((i) => i.tipoDoItem === "Character");
-  const armas = colecao.filter((i) => i.tipoDoItem === "Weapon");
+  const armas = colecao.filter((i) => i.tipoDoItem === TIPO_DO_ITEM_DA_ARMA[jogo]);
   const maisConstelacoes = personagens[0]?.extras ? personagens[0] : null;
   const maisRefinamentos = armas[0]?.extras ? armas[0] : null;
   // Todos os itens repetidos: a lista mostra 5 e o modal mostra o resto
@@ -213,7 +228,7 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
               n: numero.format(cinco),
               p: porcento(cinco, total),
             })}
-            ajuda={t("ajudaCinco")}
+            ajuda={ehHsr ? t("ajudaCincoHsr") : t("ajudaCinco")}
           />
         </div>
       </section>
@@ -222,7 +237,7 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
         {e.porBanner.map((banner) => {
           const temPity = banner.tipo !== "iniciante";
           const disputa =
-            banner.tipo === "personagem" || banner.tipo === "arma";
+            !ehHsr && (banner.tipo === "personagem" || banner.tipo === "arma");
           const chance =
             banner.chanceDoDestaqueAgora === null
               ? null
@@ -416,12 +431,16 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
       </section>
 
       <section className={classeDoCartao}>
-        <h2 className="font-display text-xl font-bold">{t("colecao")}</h2>
-        <p className="text-xs text-texto-suave">{t("ajudaColecao")}</p>
+        <h2 className="font-display text-xl font-bold">
+          {ehHsr ? t("colecaoHsr") : t("colecao")}
+        </h2>
+        <p className="text-xs text-texto-suave">
+          {ehHsr ? t("ajudaColecaoHsr") : t("ajudaColecao")}
+        </p>
 
         {maisConstelacoes && (
           <p className="text-sm font-semibold">
-            {t("maisConstelacoes", {
+            {t(ehHsr ? "maisEidolons" : "maisConstelacoes", {
               nome: maisConstelacoes.nome ?? maisConstelacoes.itemId,
               n: Math.min(maisConstelacoes.extras, 6),
             })}
@@ -429,7 +448,7 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
         )}
         {maisRefinamentos && (
           <p className="text-sm font-semibold">
-            {t("maisRefinamentos", {
+            {t(ehHsr ? "maisSobreposicoes" : "maisRefinamentos", {
               nome: maisRefinamentos.nome ?? maisRefinamentos.itemId,
               n: Math.min(maisRefinamentos.copias, 5),
             })}
@@ -438,18 +457,21 @@ export async function DetalhesGachaGenshin({ contaId }: { contaId: number }) {
         <p className="text-sm">
           {t("totalPersonagens", { n: personagens.length })}
         </p>
-        <p className="text-sm">{t("totalArmas", { n: armas.length })}</p>
+        <p className="text-sm">
+          {t(ehHsr ? "totalConesDeLuz" : "totalArmas", { n: armas.length })}
+        </p>
 
         {repetidos.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("semRepetidos")}</p>
         ) : (
           <ListaComModal
-            titulo={t("colecao")}
+            titulo={ehHsr ? t("colecaoHsr") : t("colecao")}
             itens={repetidos.map((item) => {
+              // Genshin: constelação (C) e refinamento (R). HSR: eidolon (E) e sobreposição (S)
               const rotulo =
                 item.tipoDoItem === "Character"
-                  ? `C${Math.min(item.extras, 6)}`
-                  : `R${Math.min(item.copias, 5)}`;
+                  ? `${ehHsr ? "E" : "C"}${Math.min(item.extras, 6)}`
+                  : `${ehHsr ? "S" : "R"}${Math.min(item.copias, 5)}`;
               const nomeDoItem = item.nome ?? item.itemId;
               return (
                 <li

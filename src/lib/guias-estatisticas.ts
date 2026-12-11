@@ -5,7 +5,7 @@ export const JOGOS_DE_ESTATISTICAS = ["GENSHIN", "HSR", "ZZZ"] as const;
 export type JogoDeEstatisticas = (typeof JOGOS_DE_ESTATISTICAS)[number];
 
 // Jogos que já têm painel de estatísticas pronto. Os outros mostram "em breve".
-export const JOGOS_COM_PAINEL: readonly JogoDeEstatisticas[] = ["GENSHIN"];
+export const JOGOS_COM_PAINEL: readonly JogoDeEstatisticas[] = ["GENSHIN", "HSR"];
 
 // Valida um texto que veio do navegador (ou do banco)
 export function lerJogoDeEstatisticas(

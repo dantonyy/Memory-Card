@@ -1,16 +1,15 @@
 import { cache } from "react";
 import { buscarItensPadrao } from "./gacha-catalogo";
-import {
-  calcularEstatisticasDoGenshin,
-  type ResumoDoBanner,
-} from "./gacha-estatisticas";
+import { calcularEstatisticas, type ResumoDoBanner } from "./gacha-estatisticas";
+import type { JogoComHistorico } from "./gacha-regras";
 import { buscarIconesDoCatalogo } from "./gacha-icones";
 import { prisma } from "./prisma";
 
-// Carrega e calcula as estatísticas de Genshin de uma conta.
+// Carrega e calcula as estatísticas de uma conta (Genshin ou HSR).
 // O cache() do React faz vários cards na mesma página dividirem
 // uma única consulta ao banco (como um cache por requisição).
-export const carregarDadosDoGenshin = cache(async (contaId: number) => {
+export const carregarDadosGacha = cache(
+  async (jogo: JogoComHistorico, contaId: number) => {
   const [pulls, itensPadrao, icones] = await Promise.all([
     prisma.gachaPull.findMany({
       where: { accountId: contaId },
@@ -24,16 +23,22 @@ export const carregarDadosDoGenshin = cache(async (contaId: number) => {
         pulledAt: true,
       },
     }),
-    buscarItensPadrao("GENSHIN"),
-    buscarIconesDoCatalogo("GENSHIN"),
+    buscarItensPadrao(jogo),
+    buscarIconesDoCatalogo(jogo),
   ]);
   if (pulls.length === 0) return null;
 
   return {
-    estatisticas: calcularEstatisticasDoGenshin(pulls, itensPadrao),
+    estatisticas: calcularEstatisticas(jogo, pulls, itensPadrao),
     icones,
   };
-});
+  },
+);
+
+// Atalho para o Genshin (usado nos destaques do perfil)
+export function carregarDadosDoGenshin(contaId: number) {
+  return carregarDadosGacha("GENSHIN", contaId);
+}
 
 // 50/50 do banner de personagem (o de arma tem outra regra)
 export function resumirCinquenta(personagem: ResumoDoBanner | undefined) {

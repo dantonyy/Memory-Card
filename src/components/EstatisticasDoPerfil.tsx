@@ -54,8 +54,9 @@ export async function EstatisticasDoPerfil({
   ]);
 
   const conectados = new Set<string>(contas.map((c) => c.game));
-  const genshinPublico = contas.some(
-    (c) => c.game === "GENSHIN" && c.historyPublic,
+  // Jogos cujo histórico o dono tornou público
+  const historicoPublico = new Set<string>(
+    contas.filter((c) => c.historyPublic).map((c) => c.game),
   );
 
   // Jogos que estão na biblioteca (só o dono precisa, para o passo a passo do "+")
@@ -71,7 +72,9 @@ export async function EstatisticasDoPerfil({
     if (!jogo || !conectados.has(jogo) || guias.includes(jogo)) continue;
     if (!souEu) {
       if (!JOGOS_COM_PAINEL.includes(jogo)) continue;
-      if (jogo === "GENSHIN" && !genshinPublico) continue;
+      if ((jogo === "GENSHIN" || jogo === "HSR") && !historicoPublico.has(jogo)) {
+        continue;
+      }
     }
     guias.push(jogo);
   }
@@ -146,7 +149,7 @@ export async function EstatisticasDoPerfil({
       </nav>
 
       <div className="min-w-0 flex-1">
-        {ativo === "GENSHIN" && (
+        {(ativo === "GENSHIN" || ativo === "HSR") && (
           <Suspense
             fallback={
               <div
@@ -155,11 +158,11 @@ export async function EstatisticasDoPerfil({
               />
             }
           >
-            <ResumoGacha params={params} />
+            <ResumoGacha params={params} jogo={ativo} />
           </Suspense>
         )}
 
-        {ativo !== null && ativo !== "GENSHIN" && (
+        {ativo !== null && ativo !== "GENSHIN" && ativo !== "HSR" && (
           <div className="flex flex-col gap-2 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
             <h3 className="font-display text-xl font-bold">
               {NOME_DO_JOGO[ativo]}

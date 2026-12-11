@@ -645,7 +645,14 @@
     "totalArmas": "{n} different weapons (4★ and 5★)",
     "copias": "{n} copies",
     "verTodos": "View all ({n})",
-    "fechar": "Close"
+    "fechar": "Close",
+    "bannerConeDeLuz": "Light Cone event banner",
+    "ajudaCincoHsr": "The base chance of a 5★ is 0.6% per warp. It rises a lot close to the maximum pity, so the real average is higher.",
+    "colecaoHsr": "Eidolons and superimpositions",
+    "ajudaColecaoHsr": "Duplicate characters become eidolons (E1 to E6) and duplicate Light Cones become superimpositions (S2 to S5). Only 4★ and 5★ from imported warps count.",
+    "maisEidolons": "Most eidolons: {nome} (E{n})",
+    "maisSobreposicoes": "Most superimpositions: {nome} (S{n})",
+    "totalConesDeLuz": "{n} different Light Cones (4★ and 5★)"
   },
   "PerfilGacha": {
     "pityAtual": "Current pity",

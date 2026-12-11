@@ -15,8 +15,10 @@ export async function EstatisticasGacha({
   params: Promise<{ usuario: string; jogo: string }>;
 }) {
   const { usuario, jogo } = await params;
-  // Por enquanto só o Genshin tem importador e cálculos
-  if (jogo !== "genshin") notFound();
+  // Por enquanto só o Genshin e o HSR têm importador e cálculos
+  const codigoDoJogo =
+    jogo === "genshin" ? "GENSHIN" : jogo === "hsr" ? "HSR" : null;
+  if (!codigoDoJogo) notFound();
 
   const [t, sessao] = await Promise.all([
     getTranslations("GachaEstatisticas"),
@@ -35,9 +37,9 @@ export async function EstatisticasGacha({
 
   const souEu = sessao?.user.id === dono.id;
 
-  // A conta de Genshin com histórico mais recente (ou a mais antiga, se nenhuma tem)
+  // A conta do jogo com histórico mais recente (ou a mais antiga, se nenhuma tem)
   const conta = await prisma.gachaAccount.findFirst({
-    where: { userId: dono.id, game: "GENSHIN" },
+    where: { userId: dono.id, game: codigoDoJogo },
     orderBy: [
       { historyImportedAt: { sort: "desc", nulls: "last" } },
       { createdAt: "asc" },
@@ -69,7 +71,7 @@ export async function EstatisticasGacha({
       </h1>
       <p className="text-sm text-texto-suave">
         {t("subtitulo", {
-          jogo: NOME_DO_JOGO.GENSHIN,
+          jogo: NOME_DO_JOGO[codigoDoJogo],
           conta: conta.nickname ?? conta.uid,
         })}
       </p>
@@ -81,7 +83,7 @@ export async function EstatisticasGacha({
           <CadeadoDePrivacidade
             publico={conta.historyPublic}
             acao={definirPrivacidadeDoHistorico.bind(null, conta.id)}
-            rotulo={NOME_DO_JOGO.GENSHIN}
+            rotulo={NOME_DO_JOGO[codigoDoJogo]}
           />
         </>
       )}
@@ -104,7 +106,7 @@ export async function EstatisticasGacha({
   return (
     <div className="flex flex-col gap-8">
       {cabecalho}
-      <DetalhesGachaGenshin contaId={conta.id} />
+      <DetalhesGachaGenshin contaId={conta.id} jogo={codigoDoJogo} />
     </div>
   );
 }

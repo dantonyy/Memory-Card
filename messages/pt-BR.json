@@ -645,7 +645,14 @@
     "totalArmas": "{n} armas diferentes (4★ e 5★)",
     "copias": "{n} cópias",
     "verTodos": "Ver todos ({n})",
-    "fechar": "Fechar"
+    "fechar": "Fechar",
+    "bannerConeDeLuz": "Banner de cone de luz",
+    "ajudaCincoHsr": "A chance base de um 5★ é 0,6% por desejo. Ela sobe bastante perto do pity máximo, por isso a média real é maior.",
+    "colecaoHsr": "Eidolons e sobreposições",
+    "ajudaColecaoHsr": "Personagens repetidos viram eidolons (de E1 a E6) e cones de luz repetidos viram sobreposições (de S2 a S5). Só contam 4★ e 5★ vindos dos desejos importados.",
+    "maisEidolons": "Mais eidolons: {nome} (E{n})",
+    "maisSobreposicoes": "Mais sobreposições: {nome} (S{n})",
+    "totalConesDeLuz": "{n} cones de luz diferentes (4★ e 5★)"
   },
   "PerfilGacha": {
     "pityAtual": "Pity atual",
