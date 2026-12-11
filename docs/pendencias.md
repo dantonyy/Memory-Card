@@ -36,6 +36,9 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
   Estatísticas por jogo escolhido, cadeado público/privado, Destaques, bordas de avatar
   (ver `design.md`, seções "Perfil" e "Bordas de avatar")
 - Menu lateral escondível no desktop; uma só barra de busca (a do topo)
+- Capa do perfil (gradiente, arte oficial ou capa de jogo, fundo da página inteira) e tela de
+  Privacidade (atividade e biblioteca) em Configurações
+- **Site online** (Vercel + Neon) para amigos testarem; ver `deploy.md`
 
 ## Gacha
 
@@ -196,8 +199,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Aviso de CRLF do Git no Windows: avaliar um `.gitattributes`
 - [ ] Depois de `git pull` no notebook: `pnpm install`, `pnpm exec prisma migrate deploy
       --config prisma7.config.ts` (migrations novas: `perfil_estatisticas`,
-      `perfil_destaques`, `bordaDoAvatar`), `pnpm exec prisma generate --config
-      prisma7.config.ts` e reiniciar `pnpm dev`. Conferir se o segredo do Discord está no
+      `perfil_destaques`, `borda_do_avatar`, `capa_do_perfil`, `privacidade_do_perfil`),
+      `pnpm exec prisma generate --config prisma7.config.ts` e reiniciar `pnpm dev`. Conferir se o segredo do Discord está no
       `.env` de lá (nunca no Git)
 - [ ] O bloco "Histórico detalhado" (`<details>`) renderiza o conteúdo pesado mesmo
       fechado; otimizar (carregar só ao abrir)
