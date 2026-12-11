@@ -178,9 +178,6 @@
     "placeholderSobreMim": "E.g. I play everything, but RPGs have my heart.",
     "erroSobreMim": "Could not save About me. Please try again.",
     "menuDasSecoes": "Settings sections",
-    "secaoGeral": "General and privacy",
-    "secaoAvatar": "Avatar",
-    "secaoCapa": "Profile cover",
     "secaoPersonalizacao": "Personalization",
     "corDoSite": "Site color",
     "corDoSiteAjuda": "The accent color of buttons, tabs and details. It applies across the site and follows your account.",
@@ -190,7 +187,11 @@
     "corRosa": "Pink",
     "corLaranja": "Orange",
     "corSalva": "Site color saved: {cor}.",
-    "corErro": "Could not save the color. Please try again."
+    "corErro": "Could not save the color. Please try again.",
+    "secaoPerfil": "Profile",
+    "secaoConta": "Account and security",
+    "secaoPrivacidade": "Privacy",
+    "dadosDoPerfil": "Profile details"
   },
   "Conexoes": {
     "titulo": "Connections",

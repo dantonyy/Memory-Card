@@ -178,9 +178,6 @@
     "placeholderSobreMim": "Ex.: Jogo de tudo, mas RPG tem meu coração.",
     "erroSobreMim": "Não foi possível salvar o Sobre mim. Tente de novo.",
     "menuDasSecoes": "Seções das configurações",
-    "secaoGeral": "Geral e privacidade",
-    "secaoAvatar": "Avatar",
-    "secaoCapa": "Capa do perfil",
     "secaoPersonalizacao": "Personalização",
     "corDoSite": "Cor do site",
     "corDoSiteAjuda": "A cor de destaque dos botões, abas e detalhes. Ela vale em todo o site e acompanha a sua conta.",
@@ -190,7 +187,11 @@
     "corRosa": "Rosa",
     "corLaranja": "Laranja",
     "corSalva": "Cor do site salva: {cor}.",
-    "corErro": "Não foi possível salvar a cor. Tente de novo."
+    "corErro": "Não foi possível salvar a cor. Tente de novo.",
+    "secaoPerfil": "Perfil",
+    "secaoConta": "Conta e segurança",
+    "secaoPrivacidade": "Privacidade",
+    "dadosDoPerfil": "Dados do perfil"
   },
   "Conexoes": {
     "titulo": "Conexões",

@@ -7,15 +7,23 @@ import { FormularioPerfil } from "./FormularioPerfil";
 import { PrivacidadeDaConta } from "./PrivacidadeDaConta";
 import { SegurancaDaConta } from "./SegurancaDaConta";
 
-const SECOES = ["geral", "avatar", "capa", "personalizacao"] as const;
+const SECOES = ["perfil", "conta", "privacidade", "personalizacao"] as const;
 type Secao = (typeof SECOES)[number];
 
+// Links antigos (?secao=geral, avatar, capa) caem em "perfil"
+const SECOES_ANTIGAS: Record<string, Secao> = {
+  geral: "perfil",
+  avatar: "perfil",
+  capa: "perfil",
+};
+
 function lerSecao(valor?: string): Secao {
-  return SECOES.find((secao) => secao === valor) ?? "geral";
+  if (valor && SECOES_ANTIGAS[valor]) return SECOES_ANTIGAS[valor];
+  return SECOES.find((secao) => secao === valor) ?? "perfil";
 }
 
 // Configurações em seções, com menu na lateral (no celular vira uma faixa
-// no topo, que rola para o lado). A seção aberta fica na URL: ?secao=avatar
+// no topo, que rola para o lado). A seção aberta fica na URL: ?secao=privacidade
 export async function ConfiguracoesComMenu({
   searchParams,
 }: {
@@ -26,9 +34,9 @@ export async function ConfiguracoesComMenu({
   const ativa = lerSecao(secao);
 
   const titulos: Record<Secao, string> = {
-    geral: t("secaoGeral"),
-    avatar: t("secaoAvatar"),
-    capa: t("secaoCapa"),
+    perfil: t("secaoPerfil"),
+    conta: t("secaoConta"),
+    privacidade: t("secaoPrivacidade"),
     personalizacao: t("secaoPersonalizacao"),
   };
 
@@ -55,25 +63,38 @@ export async function ConfiguracoesComMenu({
         ))}
       </nav>
 
+      {/* Cada subseção tem o seu próprio título grande; o nome da seção aberta já
+          aparece destacado no menu, então aqui ele fica só para leitores de tela. */}
       <section
         aria-labelledby="secao-titulo"
-        className="flex min-w-0 max-w-xl flex-1 flex-col gap-6"
+        className="flex min-w-0 max-w-xl flex-1 flex-col gap-10"
       >
-        <h2 id="secao-titulo" className="font-display text-2xl font-semibold">
+        <h2 id="secao-titulo" className="sr-only">
           {titulos[ativa]}
         </h2>
 
-        {ativa === "geral" && (
+        {ativa === "perfil" && (
           <>
-            <FormularioPerfil />
-            <SegurancaDaConta />
-            <PrivacidadeDaConta />
+            <section
+              aria-labelledby="dados-titulo"
+              className="flex flex-col gap-4"
+            >
+              <h2
+                id="dados-titulo"
+                className="font-display text-2xl font-semibold"
+              >
+                {t("dadosDoPerfil")}
+              </h2>
+              <FormularioPerfil />
+            </section>
+            <EscolherBordaDoAvatar />
+            <EscolherCapaDoPerfil />
           </>
         )}
 
-        {ativa === "avatar" && <EscolherBordaDoAvatar />}
+        {ativa === "conta" && <SegurancaDaConta />}
 
-        {ativa === "capa" && <EscolherCapaDoPerfil />}
+        {ativa === "privacidade" && <PrivacidadeDaConta />}
 
         {ativa === "personalizacao" && <Aparencia />}
       </section>

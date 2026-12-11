@@ -120,12 +120,12 @@ export function EscolherCapaDoPerfil() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-semibold">{t("titulo")}</h3>
-        <p className="text-xs text-texto-suave">{t("ajuda")}</p>
+        <h2 className="font-display text-2xl font-semibold">{t("titulo")}</h2>
+        <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-semibold text-texto-suave">
+        <h4 className="text-sm font-semibold text-texto-suave">
           {t("gradientes")}
         </h4>
         <div
@@ -161,7 +161,7 @@ export function EscolherCapaDoPerfil() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-semibold text-texto-suave">{t("arte")}</h4>
+        <h4 className="text-sm font-semibold text-texto-suave">{t("arte")}</h4>
 
         {jogoAtual && capaAtiva.startsWith("jogo:") && (
           <p className="text-xs text-texto">

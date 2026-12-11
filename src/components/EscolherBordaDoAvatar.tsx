@@ -63,8 +63,8 @@ export function EscolherBordaDoAvatar() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-semibold">{t("titulo")}</h3>
-        <p className="text-xs text-texto-suave">{t("ajuda")}</p>
+        <h2 className="font-display text-2xl font-semibold">{t("titulo")}</h2>
+        <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
       <div role="group" aria-label={t("titulo")} className="grid grid-cols-3 gap-3">

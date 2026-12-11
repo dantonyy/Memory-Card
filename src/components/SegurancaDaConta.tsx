@@ -105,9 +105,9 @@ export function SegurancaDaConta() {
       aria-labelledby="seguranca-titulo"
       className="flex flex-col gap-4"
     >
-      <h3 id="seguranca-titulo" className="font-display text-xl font-semibold">
+      <h2 id="seguranca-titulo" className="font-display text-2xl font-semibold">
         {t("titulo")}
-      </h3>
+      </h2>
 
       <div className="flex flex-col gap-1.5 text-sm font-semibold">
         {t("email")}
