@@ -243,6 +243,9 @@ model User {
   bio                  String?
   // Borda da foto de perfil (chave de uma lista fixa no código; nulo = sem borda)
   bordaDoAvatar        String?
+  // Cor de destaque do site escolhida pela pessoa (chave de uma lista fixa no código;
+  // nulo = violeta, a cor padrão). Acompanha a conta entre dispositivos.
+  corDoSite            String?
   // Capa do perfil: "grad:<chave>" (gradiente), "arte:<id>" (arte oficial do IGDB) ou
   // "jogo:<id>" (capa de um jogo da biblioteca); validada no código. Nulo = capa padrão.
   capa                 String?
