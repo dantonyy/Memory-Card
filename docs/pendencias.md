@@ -1,6 +1,6 @@
 # Pendências do Memory Card
 
-Última revisão: 2026-12-10.
+Última revisão: 2026-12-11.
 
 Lista viva do que falta fazer, do que foi adiado de propósito e do que precisa ser
 verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (decisões) e
@@ -8,12 +8,15 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Próximos passos (ordem sugerida)
 
-1. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
+1. Testar online (Steam, edição de perfil, cadastro por e-mail) antes de convidar os amigos
+2. Configurações: e-mail, troca de senha e foto do perfil (ver "Conta e login")
+3. Perfil inteiro privado (pedidos para seguir: `User.profilePublic`, `Follow.status`)
+4. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
    Estatísticas (hoje mostram "em breve")
-2. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
-3. Bordas de avatar mais elaboradas
-4. Posts e comunidade (fórum por jogo)
-5. Depois: retrospectiva, compatibilidade e demais integrações
+5. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
+6. Bordas de avatar mais elaboradas
+7. Posts e comunidade (fórum por jogo)
+8. Depois: retrospectiva, compatibilidade e demais integrações
 
 ## Já feito (resumo, para referência)
 
@@ -39,6 +42,12 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - Capa do perfil (gradiente, arte oficial ou capa de jogo, fundo da página inteira) e tela de
   Privacidade (atividade e biblioteca) em Configurações
 - **Site online** (Vercel + Neon) para amigos testarem; ver `deploy.md`
+- Modal obrigatório de nome de usuário (quem entra pelo Discord), avisos (Sonner) e
+  carregamento nas conexões e no gacha; regra geral em `design.md` ("Avisos e feedback")
+- Configurações com menu lateral e **cor do site** (5 cores, na conta); página de Conexões
+  com logos oficiais (Discord e Steam) e layout largo
+- Estatísticas: painel vazio com importação em janela e passo a passo no "+" (biblioteca,
+  conta e guia, sem sair da aba)
 
 ## Gacha
 
@@ -171,6 +180,10 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Conta e login
 
+- [ ] Configurações > Geral: trocar e-mail e trocar senha (quem entrou só pelo Discord não
+      tem senha; precisa de "criar senha")
+- [ ] Configurações > Avatar: trocar a foto do perfil (hoje vem do Discord; upload exige
+      armazenamento, ver "Adiado de propósito")
 - [ ] Recuperar senha por e-mail (precisa de um serviço de e-mail)
 - [ ] Verificação de e-mail
 - [ ] Excluir conta e exportar os meus dados

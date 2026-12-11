@@ -212,6 +212,34 @@ cores do tema).
 - **Bloqueio obrigatório**: quem não tem `@usuario` (ex.: entrou pelo Discord) vê um modal que impede usar o site até escolher (`ExigirNomeDeUsuario`). Ao salvar, mostra um painel de sucesso por ~1,5 s e leva ao perfil novo.
 - **Texto sempre nas mensagens** (`messages/pt-BR.json` e `en.json`), nunca fixo no componente.
 
+## Configurações
+
+- Menu lateral em seções, como as guias de Estatísticas (no celular vira uma faixa que
+  rola para o lado). A seção aberta fica na URL: `?secao=geral|avatar|capa|personalizacao`.
+- **Geral e privacidade**: nome, usuário, "sobre mim" e privacidade (e-mail e senha: pendente).
+- **Avatar**: borda da foto (trocar a foto: pendente). **Capa do perfil**.
+- **Personalização**: cor do site, tema claro/escuro e idioma.
+
+## Cor do site
+
+- 5 cores de destaque (violeta padrão, ciano, verde, rosa e laranja) em
+  `src/lib/cores-do-site.ts`. Só trocam as cores primárias; o resto do tema não muda.
+- Valem para o modo claro e o escuro (regras `[data-cor="..."]` em `globals.css`, com tons
+  que mantêm o texto branco legível).
+- Salvas na conta (`User.corDoSite`) e no navegador; um script no `<head>` aplica antes da
+  página aparecer. As cores são provisórias: ajustar quando a identidade visual for definida.
+
+## Logos dos serviços
+
+- Logos oficiais em `public/logos/<servico>/` (Discord: SVG; Steam: PNG preto e branco).
+  Usar sempre o componente `IconeDoServico` (troca sozinho entre tema claro e escuro;
+  `branco` para botões coloridos). Novos serviços: baixar o kit oficial de marca.
+
+## Conexões
+
+- Página larga (até `max-w-4xl`) com margens responsivas: Steam e Discord lado a lado no
+  desktop, uma coluna no celular.
+
 ## Status da biblioteca (selos)
 
 Cada status tem a sua cara, só com cores do tema:
