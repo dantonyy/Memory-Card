@@ -474,7 +474,16 @@
     "abaVisaoGeral": "Visão geral",
     "abaBiblioteca": "Biblioteca",
     "abaEstatisticas": "Estatísticas",
-    "favoritos": "Favoritos"
+    "favoritos": "Favoritos",
+    "pedirParaSeguir": "Pedir para seguir",
+    "pedidoEnviado": "Pedido enviado",
+    "cancelarPedido": "Cancelar pedido",
+    "avisoSalvando": "Salvando...",
+    "avisoSeguindo": "Pronto, agora você segue essa pessoa.",
+    "avisoPedidoEnviado": "Pedido enviado. Agora é só esperar a pessoa aceitar.",
+    "avisoPedidoCancelado": "Pedido cancelado.",
+    "avisoDeixouDeSeguir": "Você deixou de seguir.",
+    "avisoErroSeguir": "Não foi possível concluir. Tente de novo."
   },
   "Gacha": {
     "titulo": "Contas de gacha",

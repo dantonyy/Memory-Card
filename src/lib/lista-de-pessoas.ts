@@ -14,6 +14,7 @@ const PESSOA = {
   displayUsername: true,
   image: true,
   bordaDoAvatar: true,
+  profilePublic: true,
 } as const;
 
 // Quem segue a pessoa do perfil (seguidores) ou quem ela segue (seguindo).
@@ -33,7 +34,7 @@ export async function buscarListaDePessoas(
     tipo === "seguidores"
       ? (
           await prisma.follow.findMany({
-            where: { followingId: dono.id },
+            where: { followingId: dono.id, status: "ACCEPTED" },
             orderBy: { createdAt: "desc" },
             take: LIMITE,
             select: { follower: { select: PESSOA } },
@@ -41,34 +42,38 @@ export async function buscarListaDePessoas(
         ).map((ligacao) => ligacao.follower)
       : (
           await prisma.follow.findMany({
-            where: { followerId: dono.id },
+            where: { followerId: dono.id, status: "ACCEPTED" },
             orderBy: { createdAt: "desc" },
             take: LIMITE,
             select: { following: { select: PESSOA } },
           })
         ).map((ligacao) => ligacao.following);
 
-  // Dessas pessoas, quais eu já sigo
-  const euSigo =
+  // Dessas pessoas, quais eu já sigo (ou já pedi para seguir)
+  const meuEstado =
     meuId && pessoas.length > 0
-      ? new Set(
+      ? new Map(
           (
             await prisma.follow.findMany({
               where: {
                 followerId: meuId,
                 followingId: { in: pessoas.map((pessoa) => pessoa.id) },
               },
-              select: { followingId: true },
+              select: { followingId: true, status: true },
             })
-          ).map((ligacao) => ligacao.followingId),
+          ).map((ligacao) => [ligacao.followingId, ligacao.status] as const),
         )
-      : new Set<string>();
+      : new Map<string, "PENDING" | "ACCEPTED">();
 
   return {
     dono,
     pessoas: pessoas.map((pessoa) => ({
       ...pessoa,
-      euSigo: euSigo.has(pessoa.id),
+      estado: (meuEstado.get(pessoa.id) === "ACCEPTED"
+        ? "SEGUINDO"
+        : meuEstado.get(pessoa.id) === "PENDING"
+          ? "PENDENTE"
+          : "NENHUM") as "NENHUM" | "PENDENTE" | "SEGUINDO",
       souEu: pessoa.id === meuId,
     })),
   };

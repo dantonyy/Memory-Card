@@ -474,7 +474,16 @@
     "abaVisaoGeral": "Overview",
     "abaBiblioteca": "Library",
     "abaEstatisticas": "Statistics",
-    "favoritos": "Favorites"
+    "favoritos": "Favorites",
+    "pedirParaSeguir": "Request to follow",
+    "pedidoEnviado": "Request sent",
+    "cancelarPedido": "Cancel request",
+    "avisoSalvando": "Saving...",
+    "avisoSeguindo": "Done, you now follow this person.",
+    "avisoPedidoEnviado": "Request sent. Now wait for them to accept.",
+    "avisoPedidoCancelado": "Request canceled.",
+    "avisoDeixouDeSeguir": "You unfollowed.",
+    "avisoErroSeguir": "Could not finish. Try again."
   },
   "Gacha": {
     "titulo": "Gacha accounts",

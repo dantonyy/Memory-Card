@@ -94,7 +94,7 @@ export async function buscarAtividadeDeQuemSegue(
       isPublic: true,
       actor: {
         activityPublic: true,
-        followers: { some: { followerId: userId } },
+        followers: { some: { followerId: userId, status: "ACCEPTED" } },
       },
     },
     orderBy: { createdAt: "desc" },

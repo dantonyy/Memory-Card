@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
-import { BotaoSeguir } from "@/components/BotaoSeguir";
+import { BotaoSeguir, type EstadoDoSeguir } from "@/components/BotaoSeguir";
 import { ConexoesDoPerfil } from "@/components/ConexoesDoPerfil";
 import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
@@ -35,27 +35,40 @@ export async function CabecalhoDoPerfil({
       image: true,
       bordaDoAvatar: true,
       libraryPublic: true,
+      profilePublic: true,
       bio: true,
       createdAt: true,
-      _count: { select: { followers: true, following: true } },
+      // Só conta quem já segue de fato (pedidos pendentes não entram)
+      _count: {
+        select: {
+          followers: { where: { status: "ACCEPTED" } },
+          following: { where: { status: "ACCEPTED" } },
+        },
+      },
     },
   });
 
   if (!pessoa) notFound();
 
   const souEu = sessao?.user.id === pessoa.id;
-  const jaSigo =
+  const minhaLigacao =
     sessao && !souEu
-      ? (await prisma.follow.findUnique({
+      ? await prisma.follow.findUnique({
           where: {
             followerId_followingId: {
               followerId: sessao.user.id,
               followingId: pessoa.id,
             },
           },
-          select: { followerId: true },
-        })) !== null
-      : false;
+          select: { status: true },
+        })
+      : null;
+  const estadoDoSeguir: EstadoDoSeguir =
+    minhaLigacao?.status === "ACCEPTED"
+      ? "SEGUINDO"
+      : minhaLigacao?.status === "PENDING"
+        ? "PENDENTE"
+        : "NENHUM";
 
   const arroba = pessoa.displayUsername ?? pessoa.username;
   const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
@@ -130,7 +143,11 @@ export async function CabecalhoDoPerfil({
             {!souEu && (
               <div className="mt-3 flex justify-center md:justify-start">
                 {sessao ? (
-                  <BotaoSeguir alvoId={pessoa.id} seguindo={jaSigo} />
+                  <BotaoSeguir
+                    alvoId={pessoa.id}
+                    estado={estadoDoSeguir}
+                    alvoPrivado={!pessoa.profilePublic}
+                  />
                 ) : (
                   <Link
                     href="/entrar"

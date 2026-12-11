@@ -93,7 +93,11 @@ export async function ListaDePessoas({
                 )}
 
                 {sessao && !pessoa.souEu && (
-                  <BotaoSeguir alvoId={pessoa.id} seguindo={pessoa.euSigo} />
+                  <BotaoSeguir
+                    alvoId={pessoa.id}
+                    estado={pessoa.estado}
+                    alvoPrivado={!pessoa.profilePublic}
+                  />
                 )}
               </li>
             );
