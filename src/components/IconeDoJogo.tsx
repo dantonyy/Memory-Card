@@ -8,6 +8,7 @@ const EMBLEMA: Record<JogoGacha, { sigla: string; cores: string }> = {
   HSR: { sigla: "HSR", cores: "from-violet-400 to-indigo-700" },
   ZZZ: { sigla: "ZZZ", cores: "from-cyan-300 to-sky-600" },
   WUWA: { sigla: "WW", cores: "from-teal-300 to-emerald-700" },
+  ENDFIELD: { sigla: "EF", cores: "from-yellow-300 to-stone-700" },
 };
 
 const TAMANHOS = {

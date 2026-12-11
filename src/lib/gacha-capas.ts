@@ -18,5 +18,6 @@ export async function buscarCapasDosJogosGacha(): Promise<
     HSR: porSlug.get(SLUG_DO_JOGO.HSR) ?? null,
     ZZZ: porSlug.get(SLUG_DO_JOGO.ZZZ) ?? null,
     WUWA: porSlug.get(SLUG_DO_JOGO.WUWA) ?? null,
+    ENDFIELD: porSlug.get(SLUG_DO_JOGO.ENDFIELD) ?? null,
   };
 }

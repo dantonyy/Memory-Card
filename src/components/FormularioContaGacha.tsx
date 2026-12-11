@@ -14,7 +14,7 @@ const classeDoCampo =
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
 
-// Sugestões para o servidor do Wuthering Waves (o campo continua livre)
+// Sugestões de servidor para os jogos preenchidos à mão (o campo continua livre)
 const SERVIDORES_MANUAIS = ["America", "Europe", "Asia", "HMT", "SEA"];
 
 export function FormularioContaGacha({

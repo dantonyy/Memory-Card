@@ -6,4 +6,5 @@ export const NOME_DO_JOGO: Record<JogoGacha, string> = {
   HSR: "Honkai: Star Rail",
   ZZZ: "Zenless Zone Zero",
   WUWA: "Wuthering Waves",
+  ENDFIELD: "Arknights: Endfield",
 };
