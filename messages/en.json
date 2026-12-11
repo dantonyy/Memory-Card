@@ -648,7 +648,7 @@
   "GuiasEstatisticas": {
     "adicionar": "Add games",
     "titulo": "Games in Statistics",
-    "ajuda": "Choose which games show up in your Statistics tab. Only games you have already connected appear here.",
+    "ajuda": "Choose which games appear in your Stats tab. If a game isn't in your library yet or has no connected account, you can fix that right here.",
     "adicionarJogo": "Add",
     "removerJogo": "Remove",
     "naAba": "In the tab",
@@ -661,7 +661,18 @@
     "erro": "Could not save. Please try again.",
     "semHistoricoTitulo": "Import your {jogo} history",
     "semHistoricoTexto": "Your account is connected, but we don't have your wishes yet. Import your history to see your pity, 50/50 and luck here.",
-    "semHistoricoBotao": "Import history"
+    "semHistoricoBotao": "Import history",
+    "situacaoSemBiblioteca": "Not in your library yet",
+    "situacaoSemConta": "You still need to connect your game account",
+    "adicionarBiblioteca": "Add to library",
+    "adicionandoBiblioteca": "Adding...",
+    "conectarConta": "Connect account",
+    "avisoNaBiblioteca": "{jogo} was added to your library. Now connect your account.",
+    "erroBiblioteca": "Could not add to the library. Please try again.",
+    "avisoGuiaAdicionada": "{jogo} added to Stats.",
+    "avisoGuiaRemovida": "{jogo} removed from Stats.",
+    "salvandoAviso": "Saving...",
+    "salvando": "Saving..."
   },
   "Destaques": {
     "secao": "Highlights",

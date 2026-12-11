@@ -648,7 +648,7 @@
   "GuiasEstatisticas": {
     "adicionar": "Adicionar jogos",
     "titulo": "Jogos nas Estatísticas",
-    "ajuda": "Escolha quais jogos aparecem na sua aba de Estatísticas. Só aparecem jogos que você já conectou.",
+    "ajuda": "Escolha quais jogos aparecem na sua aba de Estatísticas. Se o jogo ainda não está na sua biblioteca ou não tem conta conectada, dá para resolver aqui mesmo.",
     "adicionarJogo": "Adicionar",
     "removerJogo": "Remover",
     "naAba": "Na aba",
@@ -661,7 +661,18 @@
     "erro": "Não foi possível salvar. Tente de novo.",
     "semHistoricoTitulo": "Importe o histórico de {jogo}",
     "semHistoricoTexto": "A sua conta já está conectada, mas ainda não temos os seus desejos. Importe o histórico para ver aqui o pity, o 50/50 e a sua sorte.",
-    "semHistoricoBotao": "Importar histórico"
+    "semHistoricoBotao": "Importar histórico",
+    "situacaoSemBiblioteca": "Ainda não está na sua biblioteca",
+    "situacaoSemConta": "Falta conectar a sua conta do jogo",
+    "adicionarBiblioteca": "Adicionar à biblioteca",
+    "adicionandoBiblioteca": "Adicionando...",
+    "conectarConta": "Conectar conta",
+    "avisoNaBiblioteca": "{jogo} foi adicionado à sua biblioteca. Agora conecte a sua conta.",
+    "erroBiblioteca": "Não foi possível adicionar à biblioteca. Tente de novo.",
+    "avisoGuiaAdicionada": "{jogo} adicionado às Estatísticas.",
+    "avisoGuiaRemovida": "{jogo} removido das Estatísticas.",
+    "salvandoAviso": "Salvando...",
+    "salvando": "Salvando..."
   },
   "Destaques": {
     "secao": "Destaques",

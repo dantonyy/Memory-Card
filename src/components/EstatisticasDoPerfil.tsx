@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
+import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import {
   JOGOS_COM_PAINEL,
@@ -57,6 +58,11 @@ export async function EstatisticasDoPerfil({
     (c) => c.game === "GENSHIN" && c.historyPublic,
   );
 
+  // Jogos que estão na biblioteca (só o dono precisa, para o passo a passo do "+")
+  const naBiblioteca = new Set<string>(
+    souEu ? await buscarJogosGachaDaBiblioteca(dono.id) : [],
+  );
+
   // Guias na ordem escolhida. Visitante só vê jogos com painel pronto e, no
   // caso do Genshin, só se o dono tornou o histórico público.
   const guias: JogoDeEstatisticas[] = [];
@@ -77,14 +83,15 @@ export async function EstatisticasDoPerfil({
   const ativo =
     guias.find((jogo) => jogo.toLowerCase() === jogoDaUrl) ?? guias[0] ?? null;
 
-  // Lista da janela do "+": os jogos conectados que podem virar guia
-  const jogosDoModal = JOGOS_DE_ESTATISTICAS.filter((jogo) =>
-    conectados.has(jogo),
-  ).map((jogo) => ({
+  // Lista da janela do "+": todos os jogos com Estatísticas, cada um com o seu
+  // próximo passo (biblioteca, conta ou guia)
+  const jogosDoModal = JOGOS_DE_ESTATISTICAS.map((jogo) => ({
     jogo,
     nome: NOME_DO_JOGO[jogo],
     ativo: linhas.some((linha) => linha.jogo === jogo),
     comPainel: JOGOS_COM_PAINEL.includes(jogo),
+    naBiblioteca: naBiblioteca.has(jogo) || conectados.has(jogo),
+    conectado: conectados.has(jogo),
   }));
 
   return (

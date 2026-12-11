@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { salvarContaManual, vincularContaEnka } from "@/lib/acoes-gacha";
@@ -18,11 +19,15 @@ const SERVIDORES_MANUAIS = ["America", "Europe", "Asia", "HMT", "SEA"];
 
 export function FormularioContaGacha({
   jogos,
+  abertoDeInicio = false,
 }: {
   // Só os jogos de gacha que a pessoa tem na biblioteca (nunca vem vazio)
   jogos: JogoGacha[];
+  // Já começa com o formulário aberto (usado dentro de uma janela)
+  abertoDeInicio?: boolean;
 }) {
   const t = useTranslations("Gacha");
+  const router = useRouter();
   const textoDoErro = useTextoDoErroGacha();
   const [jogoEscolhido, setJogoEscolhido] = useState<JogoGacha>(jogos[0]);
   const [uid, setUid] = useState("");
@@ -67,6 +72,8 @@ export function FormularioContaGacha({
           setApelido("");
           setNivel("");
           toast.success(t("sucesso"), { id: aviso });
+          // Atualiza as partes da página que vêm do servidor (ex.: janela de Estatísticas)
+          router.refresh();
         } else {
           toast.error(textoDoErro(resultado), { id: aviso, duration: 10000 });
         }
@@ -77,7 +84,10 @@ export function FormularioContaGacha({
   }
 
   return (
-    <details className="rounded-cartao bg-cartao p-4 shadow-suave">
+    <details
+      open={abertoDeInicio || undefined}
+      className="rounded-cartao bg-cartao p-4 shadow-suave"
+    >
       <summary className="cursor-pointer font-display text-lg font-bold">
         {t("vincularTitulo")}
       </summary>

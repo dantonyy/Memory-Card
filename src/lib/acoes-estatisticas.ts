@@ -1,8 +1,37 @@
 "use server";
 
+import { definirStatus } from "@/lib/acoes-biblioteca";
+import { SLUG_DO_JOGO } from "@/lib/gacha-jogos";
 import { lerJogoDeEstatisticas } from "@/lib/guias-estatisticas";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+
+// Põe na biblioteca de quem está logado um dos jogos que têm Estatísticas
+// (como "Jogando"). Se o jogo já estava na biblioteca, nada muda.
+export async function adicionarJogoDeEstatisticasABiblioteca(
+  jogo: string,
+): Promise<{ ok: boolean }> {
+  const valido = lerJogoDeEstatisticas(jogo);
+  if (!valido) return { ok: false };
+
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false };
+
+  const game = await prisma.game.findUnique({
+    where: { slug: SLUG_DO_JOGO[valido] },
+    select: { id: true },
+  });
+  if (!game) return { ok: false };
+
+  const existente = await prisma.libraryEntry.findUnique({
+    where: { userId_gameId: { userId: sessao.user.id, gameId: game.id } },
+    select: { id: true },
+  });
+  if (existente) return { ok: true };
+
+  const resultado = await definirStatus(game.id, "PLAYING");
+  return { ok: resultado.ok };
+}
 
 // Adiciona ou tira uma guia da aba Estatísticas do perfil de quem está logado.
 // O userId vem da sessão, nunca do que o navegador manda.
