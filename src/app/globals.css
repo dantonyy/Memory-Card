@@ -4,6 +4,27 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
+  Cursor de "mãozinha" em tudo que clica.
+  O Tailwind v4 deixa os botões com a seta comum; aqui voltamos ao padrão esperado.
+  Botões desabilitados mantêm o cursor proibido.
+*/
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]),
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/*
   TEMA PADRÃO, modo claro.
   Um tema novo no futuro sobrescreve estas variáveis (cores, forma e fonte).
   Componentes nunca usam cor ou tamanho fixo: sempre estas variáveis.
