@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { buscarListaDePessoas, type TipoDeLista } from "@/lib/lista-de-pessoas";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotaoSeguir } from "./BotaoSeguir";
+import { PerfilPrivado } from "./PerfilPrivado";
 
 export async function ListaDePessoas({
   params,
@@ -28,6 +30,7 @@ export async function ListaDePessoas({
 
   const { dono, pessoas } = resultado;
   const arrobaDoDono = dono.displayUsername ?? dono.username;
+  const acesso = await buscarAcessoAoPerfil(dono, sessao?.user.id ?? null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -43,7 +46,12 @@ export async function ListaDePessoas({
         </Link>
       </div>
 
-      {pessoas.length === 0 ? (
+      {!acesso.pode ? (
+        <PerfilPrivado
+          logado={sessao !== null}
+          pedidoEnviado={acesso.pedidoEnviado}
+        />
+      ) : pessoas.length === 0 ? (
         <p className="text-sm text-texto-suave">
           {tipo === "seguidores" ? t("semSeguidores") : t("semSeguindo")}
         </p>

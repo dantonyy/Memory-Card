@@ -484,7 +484,11 @@
     "avisoPedidoEnviado": "Request sent. Now wait for them to accept.",
     "avisoPedidoCancelado": "Request canceled.",
     "avisoDeixouDeSeguir": "You unfollowed.",
-    "avisoErroSeguir": "Could not finish. Try again."
+    "avisoErroSeguir": "Could not finish. Try again.",
+    "perfilPrivadoTitulo": "This profile is private",
+    "perfilPrivadoTexto": "Request to follow with the button above. Once they accept, you will see their showcase, library and stats.",
+    "perfilPrivadoPendente": "Your request was sent. Once they accept, you will see the full profile.",
+    "perfilPrivadoEntrar": "Sign in to request to follow and see the full profile."
   },
   "Gacha": {
     "titulo": "Gacha accounts",

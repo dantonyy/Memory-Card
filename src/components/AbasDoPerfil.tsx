@@ -3,8 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { BibliotecaDoPerfil } from "./BibliotecaDoPerfil";
 import { EstatisticasDoPerfil } from "./EstatisticasDoPerfil";
+import { PerfilPrivado } from "./PerfilPrivado";
 import { VitrineDoPerfil } from "./VitrineDoPerfil";
 
 type AbaDoPerfil = "visao" | "biblioteca" | "estatisticas";
@@ -33,10 +35,24 @@ export async function AbasDoPerfil({
   const [dono, sessao] = await Promise.all([
     prisma.user.findUnique({
       where: { username: usuario.toLowerCase() },
-      select: { id: true, libraryPublic: true },
+      select: { id: true, libraryPublic: true, profilePublic: true },
     }),
     obterSessao(),
   ]);
+
+  // Perfil privado: quem não foi aceito não vê abas nem conteúdo, só o aviso
+  if (dono) {
+    const acesso = await buscarAcessoAoPerfil(dono, sessao?.user.id ?? null);
+    if (!acesso.pode) {
+      return (
+        <PerfilPrivado
+          logado={sessao !== null}
+          pedidoEnviado={acesso.pedidoEnviado}
+        />
+      );
+    }
+  }
+
   const veBiblioteca =
     !dono || dono.libraryPublic || sessao?.user.id === dono.id;
 

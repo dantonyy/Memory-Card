@@ -484,7 +484,11 @@
     "avisoPedidoEnviado": "Pedido enviado. Agora é só esperar a pessoa aceitar.",
     "avisoPedidoCancelado": "Pedido cancelado.",
     "avisoDeixouDeSeguir": "Você deixou de seguir.",
-    "avisoErroSeguir": "Não foi possível concluir. Tente de novo."
+    "avisoErroSeguir": "Não foi possível concluir. Tente de novo.",
+    "perfilPrivadoTitulo": "Este perfil é privado",
+    "perfilPrivadoTexto": "Peça para seguir no botão acima. Quando a pessoa aceitar, você vê a vitrine, a biblioteca e as estatísticas dela.",
+    "perfilPrivadoPendente": "Seu pedido foi enviado. Quando a pessoa aceitar, você passa a ver o perfil completo.",
+    "perfilPrivadoEntrar": "Entre na sua conta para pedir para seguir e ver o perfil completo."
   },
   "Gacha": {
     "titulo": "Contas de gacha",

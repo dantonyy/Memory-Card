@@ -26,7 +26,13 @@ export async function buscarListaDePessoas(
 ) {
   const dono = await prisma.user.findUnique({
     where: { username: usuario.toLowerCase() },
-    select: { id: true, name: true, username: true, displayUsername: true },
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      displayUsername: true,
+      profilePublic: true,
+    },
   });
   if (!dono) return null;
 

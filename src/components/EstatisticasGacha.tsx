@@ -5,6 +5,7 @@ import { DetalhesGachaGenshin } from "@/components/DetalhesGachaGenshin";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 
@@ -24,9 +25,13 @@ export async function EstatisticasGacha({
 
   const dono = await prisma.user.findUnique({
     where: { username: usuario.toLowerCase() },
-    select: { id: true },
+    select: { id: true, profilePublic: true },
   });
   if (!dono) notFound();
+
+  // Perfil privado: quem não foi aceito não vê nem as estatísticas
+  const acesso = await buscarAcessoAoPerfil(dono, sessao?.user.id ?? null);
+  if (!acesso.pode) notFound();
 
   const souEu = sessao?.user.id === dono.id;
 

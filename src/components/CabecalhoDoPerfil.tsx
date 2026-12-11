@@ -69,6 +69,9 @@ export async function CabecalhoDoPerfil({
       : minhaLigacao?.status === "PENDING"
         ? "PENDENTE"
         : "NENHUM";
+  // Perfil privado: quem ainda não foi aceito vê só este cabeçalho
+  const podeVer =
+    pessoa.profilePublic || souEu || minhaLigacao?.status === "ACCEPTED";
 
   const arroba = pessoa.displayUsername ?? pessoa.username;
   const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
@@ -100,19 +103,32 @@ export async function CabecalhoDoPerfil({
             </p>
 
             <p className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm md:justify-start">
-              <Link
-                href={`${caminhoDoPerfil}/seguidores`}
-                className="hover:underline"
-              >
-                <strong>{pessoa._count.followers}</strong>{" "}
-                {t("seguidores", { total: pessoa._count.followers })}
-              </Link>
-              <Link
-                href={`${caminhoDoPerfil}/seguindo`}
-                className="hover:underline"
-              >
-                <strong>{pessoa._count.following}</strong> {t("seguindo")}
-              </Link>
+              {podeVer ? (
+                <Link
+                  href={`${caminhoDoPerfil}/seguidores`}
+                  className="hover:underline"
+                >
+                  <strong>{pessoa._count.followers}</strong>{" "}
+                  {t("seguidores", { total: pessoa._count.followers })}
+                </Link>
+              ) : (
+                <span>
+                  <strong>{pessoa._count.followers}</strong>{" "}
+                  {t("seguidores", { total: pessoa._count.followers })}
+                </span>
+              )}
+              {podeVer ? (
+                <Link
+                  href={`${caminhoDoPerfil}/seguindo`}
+                  className="hover:underline"
+                >
+                  <strong>{pessoa._count.following}</strong> {t("seguindo")}
+                </Link>
+              ) : (
+                <span>
+                  <strong>{pessoa._count.following}</strong> {t("seguindo")}
+                </span>
+              )}
             </p>
 
             {souEu && (
@@ -180,7 +196,7 @@ export async function CabecalhoDoPerfil({
         {/* Números da biblioteca + destaques fixados (quadradinhos) */}
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
           {/* Biblioteca privada: só a própria pessoa vê os números */}
-          {(pessoa.libraryPublic || souEu) && (
+          {podeVer && (pessoa.libraryPublic || souEu) && (
             <Suspense
               fallback={
                 <div
@@ -196,15 +212,19 @@ export async function CabecalhoDoPerfil({
               <NumerosDaBiblioteca pessoaId={pessoa.id} />
             </Suspense>
           )}
-          <Suspense fallback={null}>
-            <DestaquesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
-          </Suspense>
+          {podeVer && (
+            <Suspense fallback={null}>
+              <DestaquesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
+            </Suspense>
+          )}
         </div>
       </div>
 
-      <Suspense fallback={null}>
-        <ConexoesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
-      </Suspense>
+      {podeVer && (
+        <Suspense fallback={null}>
+          <ConexoesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
+        </Suspense>
+      )}
     </section>
   );
 }
