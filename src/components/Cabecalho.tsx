@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { CampoBusca } from "./CampoBusca";
 import { IconePixel } from "./IconePixel";
@@ -43,7 +44,11 @@ export async function Cabecalho() {
       {/* Controles: no celular ficam na primeira linha; no desktop, à direita.
           Idioma e tema ficam em Configurações > Aparência. */}
       <div className="order-2 ml-auto flex items-center gap-4 md:order-3 md:gap-5">
-        <Notificacoes />
+        {/* O sino lê o endereço da página (usePathname): no build de produção isso
+            precisa ficar dentro de <Suspense> */}
+        <Suspense fallback={null}>
+          <Notificacoes />
+        </Suspense>
         <MenuUsuario />
       </div>
 
