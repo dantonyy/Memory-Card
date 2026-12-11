@@ -220,7 +220,13 @@
     "discordNomeBuscar": "Get my Discord username",
     "discordNomeAtualizar": "Update Discord username",
     "discordNomeBuscando": "Fetching...",
-    "discordNomeErro": "Could not fetch your Discord username. Try again; if it keeps failing, sign in with Discord again."
+    "discordNomeErro": "Could not fetch your Discord username. Try again; if it keeps failing, sign in with Discord again.",
+    "conectando": "Connecting...",
+    "conectandoSteam": "Opening Steam so you can sign in...",
+    "importandoAviso": "Importing your Steam library. This may take a moment...",
+    "desvinculando": "Unlinking...",
+    "desvinculadaSteam": "Steam account unlinked.",
+    "desvinculadaDiscord": "Discord account unlinked."
   },
   "BuscaGlobal": {
     "jogos": "Games",

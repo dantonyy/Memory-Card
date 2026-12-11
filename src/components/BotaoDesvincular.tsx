@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { desvincularDiscord, desvincularSteam } from "@/lib/acoes-conexoes";
 
@@ -13,26 +14,38 @@ export function BotaoDesvincular({
   const t = useTranslations("Conexoes");
   const router = useRouter();
   const [confirmando, setConfirmando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
 
   function desvincular() {
-    setErro(null);
+    const aviso = toast.loading(t("desvinculando"));
+
     iniciar(async () => {
-      const resultado =
-        provedor === "steam"
-          ? await desvincularSteam()
-          : await desvincularDiscord();
+      try {
+        const resultado =
+          provedor === "steam"
+            ? await desvincularSteam()
+            : await desvincularDiscord();
 
-      if (resultado.ok) {
-        router.refresh();
-        return;
+        if (resultado.ok) {
+          toast.success(
+            provedor === "steam"
+              ? t("desvinculadaSteam")
+              : t("desvinculadaDiscord"),
+            { id: aviso },
+          );
+          router.refresh();
+          return;
+        }
+
+        setConfirmando(false);
+        toast.error(
+          resultado.erro === "ultimo" ? t("erroUltimo") : t("erroDesvincular"),
+          { id: aviso, duration: 8000 },
+        );
+      } catch {
+        setConfirmando(false);
+        toast.error(t("erroDesvincular"), { id: aviso, duration: 8000 });
       }
-
-      setConfirmando(false);
-      setErro(
-        resultado.erro === "ultimo" ? t("erroUltimo") : t("erroDesvincular"),
-      );
     });
   }
 
@@ -47,7 +60,7 @@ export function BotaoDesvincular({
             disabled={pendente}
             className="h-10 rounded-full bg-destaque px-4 text-sm font-semibold text-tinta disabled:opacity-60"
           >
-            {t("confirmar")}
+            {pendente ? t("desvinculando") : t("confirmar")}
           </button>
           <button
             type="button"
@@ -66,12 +79,6 @@ export function BotaoDesvincular({
         >
           {t("desvincular")}
         </button>
-      )}
-
-      {erro && (
-        <p role="alert" className="text-sm font-semibold text-destaque">
-          {erro}
-        </p>
       )}
     </div>
   );

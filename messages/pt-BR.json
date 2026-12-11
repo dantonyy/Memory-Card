@@ -220,7 +220,13 @@
     "discordNomeBuscar": "Buscar meu nome do Discord",
     "discordNomeAtualizar": "Atualizar nome do Discord",
     "discordNomeBuscando": "Buscando...",
-    "discordNomeErro": "Não foi possível buscar o nome no Discord. Tente de novo; se continuar, entre com o Discord outra vez."
+    "discordNomeErro": "Não foi possível buscar o nome no Discord. Tente de novo; se continuar, entre com o Discord outra vez.",
+    "conectando": "Conectando...",
+    "conectandoSteam": "Abrindo a Steam para você entrar...",
+    "importandoAviso": "Importando a sua biblioteca da Steam. Isso pode levar um pouco...",
+    "desvinculando": "Desvinculando...",
+    "desvinculadaSteam": "Conta Steam desvinculada.",
+    "desvinculadaDiscord": "Conta Discord desvinculada."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",

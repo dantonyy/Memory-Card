@@ -6,6 +6,8 @@ import { BotaoAtualizarNomeDoDiscord } from "./BotaoAtualizarNomeDoDiscord";
 import { BotaoDesvincular } from "./BotaoDesvincular";
 import { BotaoImportarSteam } from "./BotaoImportarSteam";
 import { BotaoVincularDiscord } from "./BotaoVincularDiscord";
+import { BotaoVincularSteam } from "./BotaoVincularSteam";
+import { AvisoDoResultado } from "./AvisoDoResultado";
 
 // Resultado da volta da Steam (vem na URL) e a chave da mensagem de cada um
 const CHAVES_DO_RESULTADO = {
@@ -67,27 +69,8 @@ export async function Conexoes({
 
   return (
     <div className="flex flex-col gap-4">
-      {chaveResultado && (
-        <p
-          role="status"
-          className={`rounded-cartao p-4 text-sm font-semibold ${
-            chaveResultado === "ok"
-              ? "bg-menta text-tinta"
-              : "bg-destaque text-tinta"
-          }`}
-        >
-          {t(`resultado.${chaveResultado}`)}
-        </p>
-      )}
-
-      {erroDaUrl && (
-        <p
-          role="alert"
-          className="rounded-cartao bg-destaque p-4 text-sm font-semibold text-tinta"
-        >
-          {t("erroDiscord")}
-        </p>
-      )}
+      {/* Resultado da volta da Steam/Discord, mostrado como aviso no topo da tela */}
+      <AvisoDoResultado steam={chaveResultado} erroDiscord={Boolean(erroDaUrl)} />
 
       {/* Steam */}
       <section
@@ -133,14 +116,7 @@ export async function Conexoes({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Link comum (não o Link do Next): leva para uma rota de API que redireciona para a Steam */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a
-            href="/api/steam/vincular"
-            className="flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave"
-          >
-            {conta ? t("trocar") : t("vincular")}
-          </a>
+          <BotaoVincularSteam trocar={Boolean(conta)} />
 
           {conta && (
             <a
