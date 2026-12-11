@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { buscarHistoricoGenshin } from "../src/lib/hoyo-historico";
+import { buscarHistorico } from "../src/lib/hoyo-historico";
 import { lerLinkDoHistorico } from "../src/lib/hoyo-link";
 
 function contar<T>(itens: T[], chave: (item: T) => string) {
@@ -48,7 +48,7 @@ async function principal() {
     process.exit(1);
   }
 
-  const parametros = lerLinkDoHistorico(link);
+  const parametros = lerLinkDoHistorico(link, "GENSHIN");
   if (!parametros) {
     console.log("Achei um link, mas ele não passou na validação.");
     process.exit(1);
@@ -58,7 +58,7 @@ async function principal() {
   );
   console.log("Buscando o histórico (pode levar alguns minutos)...");
 
-  const resultado = await buscarHistoricoGenshin(parametros, (progresso) => {
+  const resultado = await buscarHistorico("GENSHIN", parametros, (progresso) => {
     if (progresso.concluido) {
       console.log(
         `  banner ${progresso.banner}: ${progresso.paginas} página(s); total até agora: ${progresso.pulls} pulls`,

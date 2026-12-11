@@ -1,9 +1,18 @@
-// Leitura segura do link do histórico de desejos que o jogo gera (Genshin, servidor
-// global). O servidor NUNCA acessa esse link: só confere o endereço e extrai os
-// parâmetros; depois chama um endereço fixo da HoYoverse (veja hoyo-historico.ts).
+// Leitura segura do link do histórico de desejos que o jogo gera (Genshin e Honkai:
+// Star Rail, servidor global). O servidor NUNCA acessa esse link: só confere o endereço
+// e extrai os parâmetros; depois chama um endereço fixo da HoYoverse (veja hoyo-historico.ts).
 //
 // A chave (authkey) é temporária (24 h) e só lê o histórico, mas é tratada como
 // segredo: nunca é gravada nem registrada em log.
+
+export type JogoHoyo = "GENSHIN" | "HSR";
+
+// O que muda de um jogo para outro no link: o game_biz e o formato do servidor (region)
+const CONFIG_DO_LINK: Record<JogoHoyo, { gameBiz: string; region: RegExp }> = {
+  GENSHIN: { gameBiz: "hk4e_global", region: /^os_[a-z]{2,8}$/ },
+  // Ex.: prod_official_usa, prod_official_eur, prod_official_asia, prod_official_cht
+  HSR: { gameBiz: "hkrpg_global", region: /^prod_official_[a-z]{2,8}$/ },
+};
 
 export type ParametrosDoHistorico = {
   // Como veio no link (já codificada para URL)
@@ -11,7 +20,7 @@ export type ParametrosDoHistorico = {
   authkeyVer: string;
   signType: string;
   authAppid: string;
-  // Ex.: os_usa, os_euro, os_asia, os_cht
+  // Genshin: os_usa, os_euro, os_asia, os_cht. HSR: prod_official_usa, ...
   region: string;
   gameBiz: string;
 };
@@ -23,7 +32,9 @@ const HOST_PERMITIDO = /(^|\.)(hoyoverse|mihoyo)\.com$/;
 
 export function lerLinkDoHistorico(
   link: unknown,
+  jogo: JogoHoyo,
 ): ParametrosDoHistorico | null {
+  const config = CONFIG_DO_LINK[jogo];
   if (typeof link !== "string" || link.length > TAMANHO_MAXIMO_DO_LINK) {
     return null;
   }
@@ -57,9 +68,9 @@ export function lerLinkDoHistorico(
   if (!authkeyVer || !/^\d{1,3}$/.test(authkeyVer)) return null;
   if (!/^\d{1,3}$/.test(signType)) return null;
   if (!/^[a-z_]{3,30}$/.test(authAppid)) return null;
-  if (!region || !/^os_[a-z]{2,8}$/.test(region)) return null;
-  // Por enquanto só o Genshin do servidor global
-  if (gameBiz !== "hk4e_global") return null;
+  if (!region || !config.region.test(region)) return null;
+  // Só o servidor global de cada jogo
+  if (gameBiz !== config.gameBiz) return null;
 
   return {
     // Um "+" cru viraria espaço no servidor; codificado, chega certo

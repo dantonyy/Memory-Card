@@ -1,4 +1,4 @@
-// Importação do histórico gacha pelo comando do PowerShell (só Genshin por enquanto).
+// Importação do histórico gacha pelo comando do PowerShell (Genshin e Honkai: Star Rail).
 //
 // Fluxo: o site cria uma sessão com um código de uso único -> a pessoa roda o
 // comando -> o script envia o link do jogo com esse código -> o servidor baixa o
@@ -6,8 +6,8 @@
 // o hash. O link com a chave do jogo nunca é gravado.
 
 import { createHash, randomBytes } from "node:crypto";
-import { buscarHistoricoGenshin, type ErroDoHistorico } from "./hoyo-historico";
-import { lerLinkDoHistorico } from "./hoyo-link";
+import { buscarHistorico, type ErroDoHistorico } from "./hoyo-historico";
+import { lerLinkDoHistorico, type JogoHoyo } from "./hoyo-link";
 import { prisma } from "./prisma";
 
 const VALIDADE_DO_CODIGO_MS = 15 * 60 * 1000;
@@ -33,6 +33,7 @@ export type SessaoReivindicada = {
   id: string;
   userId: string;
   accountId: number | null;
+  game: string;
 };
 
 // O código é aleatório e longo (192 bits): um SHA-256 simples basta para guardá-lo
@@ -54,8 +55,9 @@ export async function criarSessaoDeImportacao(
     select: { id: true, game: true },
   });
   if (!conta) return { ok: false, erro: "conta-nao-encontrada" };
-  if (conta.game !== "GENSHIN")
+  if (conta.game !== "GENSHIN" && conta.game !== "HSR") {
     return { ok: false, erro: "jogo-nao-suportado" };
+  }
 
   const agora = Date.now();
 
@@ -76,7 +78,7 @@ export async function criarSessaoDeImportacao(
   const sessao = await prisma.gachaImportSession.create({
     data: {
       userId,
-      game: "GENSHIN",
+      game: conta.game,
       accountId: conta.id,
       codeHash: hashDoCodigo(codigo),
       expiresAt: expiraEm,
@@ -104,7 +106,7 @@ export async function reivindicarSessao(
 
   return prisma.gachaImportSession.findUnique({
     where: { codeHash },
-    select: { id: true, userId: true, accountId: true },
+    select: { id: true, userId: true, accountId: true, game: true },
   });
 }
 
@@ -121,6 +123,10 @@ export async function executarImportacao(
   link: unknown,
 ): Promise<void> {
   try {
+    const jogo: JogoHoyo | null =
+      sessao.game === "GENSHIN" || sessao.game === "HSR" ? sessao.game : null;
+    if (!jogo) return await falhar(sessao.id, "erro-interno");
+
     const conta =
       sessao.accountId === null
         ? null
@@ -128,13 +134,13 @@ export async function executarImportacao(
             where: {
               id: sessao.accountId,
               userId: sessao.userId,
-              game: "GENSHIN",
+              game: jogo,
             },
             select: { id: true, uid: true },
           });
     if (!conta) return await falhar(sessao.id, "erro-interno");
 
-    const parametros = lerLinkDoHistorico(link);
+    const parametros = lerLinkDoHistorico(link, jogo);
     if (!parametros) return await falhar(sessao.id, "link-invalido");
 
     await prisma.gachaImportSession.update({
@@ -150,7 +156,8 @@ export async function executarImportacao(
     });
 
     let ultimaGravacao = 0;
-    const resultado = await buscarHistoricoGenshin(
+    const resultado = await buscarHistorico(
+      jogo,
       parametros,
       (progresso) => {
         const agora = Date.now();

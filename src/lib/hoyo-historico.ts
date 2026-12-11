@@ -1,5 +1,5 @@
-// Busca o histórico de desejos do Genshin (servidor global) na API da HoYoverse,
-// usando a chave temporária do link que o jogo gera.
+// Busca o histórico de desejos do Genshin e do Honkai: Star Rail (servidor global) na
+// API da HoYoverse, usando a chave temporária do link que o jogo gera.
 //
 // - O endereço da API é FIXO: nunca se usa uma URL vinda da pessoa.
 // - A chave nunca é registrada: nenhum erro ou log deste arquivo inclui a URL.
@@ -9,14 +9,44 @@
 //   com o tempo. Com o maior id já conhecido, a busca para na primeira página que
 //   chega a ele.
 
-import type { ParametrosDoHistorico } from "./hoyo-link";
+import type { JogoHoyo, ParametrosDoHistorico } from "./hoyo-link";
 import { lerUigf, type ContaImportada } from "./uigf";
 
-const HOST_DA_API = "public-operation-hk4e-sg.hoyoverse.com";
-const CAMINHO_DA_API = "/gacha_info/api/getGachaLog";
+// Endereço FIXO de cada jogo (nunca vem da pessoa)
+type ConfigDaApi = {
+  host: string;
+  caminho: string;
+  // Tipos de banner consultados (gacha_type)
+  banners: string[];
+  // Fuso fixo de cada servidor, em horas (não tem horário de verão)
+  fusos: Record<string, number>;
+  // Chave do jogo no arquivo UIGF montado em memória
+  chaveUigf: "hk4e" | "hkrpg";
+};
 
-// 400 (banner de personagem 2) é juntado ao 301 ao final, como no UIGF
-const BANNERS = ["100", "200", "301", "302", "400", "500"];
+const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
+  GENSHIN: {
+    host: "public-operation-hk4e-sg.hoyoverse.com",
+    caminho: "/gacha_info/api/getGachaLog",
+    // 400 (banner de personagem 2) é juntado ao 301 ao final, como no UIGF
+    banners: ["100", "200", "301", "302", "400", "500"],
+    fusos: { os_usa: -5, os_euro: 1, os_asia: 8, os_cht: 8 },
+    chaveUigf: "hk4e",
+  },
+  HSR: {
+    host: "public-operation-hkrpg-sg.hoyoverse.com",
+    caminho: "/common/hkrpg_gacha_record/api/getGachaLog",
+    // 1 padrão, 2 iniciante, 11 personagem, 12 cone de luz
+    banners: ["1", "2", "11", "12"],
+    fusos: {
+      prod_official_usa: -5,
+      prod_official_eur: 1,
+      prod_official_asia: 8,
+      prod_official_cht: 8,
+    },
+    chaveUigf: "hkrpg",
+  },
+};
 
 const TAMANHO_DA_PAGINA = 20;
 const PAUSA_ENTRE_PAGINAS_MS = 500;
@@ -30,14 +60,6 @@ const IDIOMA_DOS_NOMES = "en-us";
 
 const USER_AGENT =
   "MemoryCard/0.1 (projeto pessoal; github.com/dantonyy/Memory-Card)";
-
-// Fuso fixo de cada servidor do Genshin (não tem horário de verão)
-const FUSO_DO_SERVIDOR: Record<string, number> = {
-  os_usa: -5,
-  os_euro: 1,
-  os_asia: 8,
-  os_cht: 8,
-};
 
 export type ErroDoHistorico =
   | "chave-expirada" // a chave dura 24 h: abra o histórico no jogo de novo
@@ -98,6 +120,7 @@ function identificarItem(registro: Record<string, unknown>): string {
 }
 
 async function buscarPagina(
+  config: ConfigDaApi,
   parametros: ParametrosDoHistorico,
   banner: string,
   fimId: string,
@@ -115,7 +138,7 @@ async function buscarPagina(
     `end_id=${fimId}`,
     `authkey=${parametros.authkey}`,
   ].join("&");
-  const url = `https://${HOST_DA_API}${CAMINHO_DA_API}?${consulta}`;
+  const url = `https://${config.host}${config.caminho}?${consulta}`;
 
   for (let tentativa = 1; tentativa <= TENTATIVAS_POR_PAGINA; tentativa++) {
     let corpo: unknown;
@@ -170,24 +193,26 @@ async function buscarPagina(
   return { ok: false, erro: "limite" };
 }
 
-export async function buscarHistoricoGenshin(
+export async function buscarHistorico(
+  jogo: JogoHoyo,
   parametros: ParametrosDoHistorico,
   aoProgredir?: (progresso: ProgressoDoHistorico) => void,
   // Maior id de desejo que a conta já tem: só o que for mais novo é trazido
   idMaximoConhecido?: bigint | null,
 ): Promise<ResultadoDoHistorico> {
-  const fuso = FUSO_DO_SERVIDOR[parametros.region];
+  const config = CONFIG_DA_API[jogo];
+  const fuso = config.fusos[parametros.region];
   if (fuso === undefined) return { ok: false, erro: "servidor-desconhecido" };
 
   const registros: Record<string, unknown>[] = [];
   let uid: string | null = null;
 
-  for (const banner of BANNERS) {
+  for (const banner of config.banners) {
     let fimId = "0";
     let paginas = 0;
 
     while (paginas < MAXIMO_DE_PAGINAS_POR_BANNER) {
-      const pagina = await buscarPagina(parametros, banner, fimId);
+      const pagina = await buscarPagina(config, parametros, banner, fimId);
       if (!pagina.ok) return pagina;
       if (pagina.lista.length === 0) break;
 
@@ -247,7 +272,7 @@ export async function buscarHistoricoGenshin(
     return {
       ok: true,
       conta: {
-        game: "GENSHIN",
+        game: jogo,
         uid,
         pulls: [],
         descartados: { semRaridade: 0, invalidos: 0, repetidos: 0 },
@@ -263,15 +288,20 @@ export async function buscarHistoricoGenshin(
       export_app_version: "0.1",
       version: "v4.0",
     },
-    hk4e: [
+    [config.chaveUigf]: [
       {
         uid,
         timezone: fuso,
         list: registros.map((registro) => ({
           ...registro,
           item_id: identificarItem(registro),
-          uigf_gacha_type:
-            registro.gacha_type === "400" ? "301" : registro.gacha_type,
+          // Só o Genshin usa uigf_gacha_type (o 400 vira 301); os outros usam gacha_type
+          ...(jogo === "GENSHIN"
+            ? {
+                uigf_gacha_type:
+                  registro.gacha_type === "400" ? "301" : registro.gacha_type,
+              }
+            : {}),
         })),
       },
     ],
