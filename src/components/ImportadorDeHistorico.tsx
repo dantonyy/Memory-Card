@@ -59,9 +59,38 @@ export function ImportadorDeHistorico({
   const [copiado, setCopiado] = useState(false);
   // Para avisar o fim da importação uma vez só
   const avisouFim = useRef(false);
+  const dialogo = useRef<HTMLDialogElement>(null);
 
   const terminou =
     estado?.status === "DONE" || estado?.status === "FAILED" || venceu;
+  // Esperando a pessoa colar o comando no PowerShell
+  const esperando =
+    sessao !== null &&
+    !terminou &&
+    (estado === null || estado.status === "WAITING");
+  // O servidor já recebeu o link e está baixando ou gravando
+  const emAndamento = sessao !== null && !terminou && !esperando;
+
+  // Etapa em destaque na janela: 0 comando, 1 baixar, 2 gravar, 3 tudo pronto
+  const etapaAtual =
+    estado?.status === "DONE"
+      ? 3
+      : estado?.status === "SAVING"
+        ? 2
+        : estado?.status === "FETCHING" || estado?.status === "RECEIVED"
+          ? 1
+          : 0;
+  const etapas = [
+    t("importarEtapaComando"),
+    t("importarEtapaBaixar"),
+    t("importarEtapaGravar"),
+  ];
+
+  // <dialog> aberto com showModal() bloqueia o resto da página enquanto a importação roda
+  useEffect(() => {
+    const el = dialogo.current;
+    if (sessao && el && !el.open) el.showModal();
+  }, [sessao]);
 
   // Enquanto a importação não termina, pergunta o andamento a cada 2 segundos
   useEffect(() => {
@@ -274,52 +303,142 @@ export function ImportadorDeHistorico({
       )}
 
       {sessao && (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-bold tracking-wide text-texto-suave uppercase">
-            {t("importarComandoRotulo")}
-          </p>
-          <code className="block rounded-lg bg-cartao p-3 text-xs break-all select-all">
-            {sessao.comando}
-          </code>
-          <p className="text-xs text-texto-suave">{t("importarValidade")}</p>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={copiar}
-              className={classeDoBotaoNoPainel}
+        <dialog
+          ref={dialogo}
+          onCancel={(evento) => {
+            // Durante o download e a gravação o Esc não fecha: a pessoa acompanha até o fim
+            if (emAndamento) evento.preventDefault();
+            else fechar();
+          }}
+          aria-labelledby="titulo-importacao"
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-cartao border border-borda bg-cartao p-6 text-texto shadow-suave backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        >
+          <div className="flex flex-col gap-5">
+            <h2
+              id="titulo-importacao"
+              className="font-display text-xl font-bold"
             >
-              {copiado ? t("importarCopiado") : t("importarCopiar")}
-            </button>
-            {terminou && (
-              <button
-                type="button"
-                onClick={gerar}
-                disabled={gerando}
-                className={classeDoBotaoNoPainel}
-              >
-                {t("importarNovoComando")}
-              </button>
+              {t("importarModalTitulo")}
+            </h2>
+
+            <ol className="flex flex-col gap-2 text-sm">
+              {etapas.map((nome, indice) => {
+                const feita = indice < etapaAtual;
+                const atual = indice === etapaAtual && !terminou;
+                return (
+                  <li
+                    key={nome}
+                    aria-current={atual ? "step" : undefined}
+                    className={`flex items-center gap-2 ${
+                      atual
+                        ? "font-semibold text-texto"
+                        : feita
+                          ? "text-texto"
+                          : "text-texto-suave"
+                    }`}
+                  >
+                    <span aria-hidden="true" className="w-4 text-center">
+                      {feita ? "✓" : atual ? "●" : "○"}
+                    </span>
+                    {nome}
+                  </li>
+                );
+              })}
+            </ol>
+
+            {esperando && (
+              <div className="flex flex-col gap-3">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center gap-3 text-base font-semibold"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-5 shrink-0 animate-spin rounded-full border-2 border-borda border-t-primaria motion-reduce:animate-none"
+                  />
+                  {t("importarModalInstrucao")}
+                </p>
+                <p className="text-xs font-bold tracking-wide text-texto-suave uppercase">
+                  {t("importarComandoRotulo")}
+                </p>
+                <code className="block rounded-lg bg-cartao-2 p-3 text-xs break-all select-all">
+                  {sessao.comando}
+                </code>
+                <p className="text-xs text-texto-suave">
+                  {t("importarValidade")}
+                </p>
+              </div>
             )}
-            <button
-              type="button"
-              onClick={fechar}
-              className={classeDoBotaoNoPainel}
-            >
-              {t("importarFechar")}
-            </button>
-          </div>
 
-          {textoDeStatus && (
-            <p
-              role="status"
-              aria-live="polite"
-              className={`text-sm font-semibold ${deuErro ? "text-destaque" : ""}`}
-            >
-              {textoDeStatus}
-            </p>
-          )}
-        </div>
+            {emAndamento && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex flex-col items-center gap-3 py-2 text-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-12 animate-spin rounded-full border-4 border-borda border-t-primaria motion-reduce:animate-none"
+                />
+                <p className="font-display text-4xl font-bold tabular-nums">
+                  {(estado?.pullsRead ?? 0).toLocaleString()}
+                </p>
+                <p className="text-sm font-semibold">
+                  {estado?.status === "RECEIVED"
+                    ? t("importarRecebido")
+                    : estado?.status === "SAVING"
+                      ? t("importarModalGravando")
+                      : t("importarModalLidos")}
+                </p>
+                <p className="text-xs text-texto-suave">
+                  {t("importarModalNaoFeche")}
+                </p>
+              </div>
+            )}
+
+            {terminou && textoDeStatus && (
+              <p
+                role="status"
+                aria-live="polite"
+                className={`text-base font-semibold ${deuErro ? "text-destaque" : ""}`}
+              >
+                {textoDeStatus}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {esperando && (
+                <button
+                  type="button"
+                  onClick={copiar}
+                  className={classeDoBotaoNoPainel}
+                >
+                  {copiado ? t("importarCopiado") : t("importarCopiar")}
+                </button>
+              )}
+              {terminou && deuErro && (
+                <button
+                  type="button"
+                  onClick={gerar}
+                  disabled={gerando}
+                  className={classeDoBotaoNoPainel}
+                >
+                  {t("importarNovoComando")}
+                </button>
+              )}
+              {!emAndamento && (
+                <button
+                  type="button"
+                  onClick={fechar}
+                  className={classeDoBotaoNoPainel}
+                >
+                  {esperando ? t("importarCancelar") : t("importarFechar")}
+                </button>
+              )}
+            </div>
+          </div>
+        </dialog>
       )}
     </div>
   );

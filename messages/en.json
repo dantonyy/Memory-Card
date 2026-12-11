@@ -573,7 +573,16 @@
     "avisoSalvando": "Saving your account...",
     "avisoConsultando": "Looking up your in-game account. This may take a few seconds...",
     "avisoFalha": "Something went wrong. Please try again in a moment.",
-    "importarPasso1Hsr": "Open Honkai: Star Rail, go to Warp > History, wait for it to load and close the game completely."
+    "importarPasso1Hsr": "Open Honkai: Star Rail, go to Warp > History, wait for it to load and close the game completely.",
+    "importarModalTitulo": "Importing your history",
+    "importarEtapaComando": "Run the command in PowerShell",
+    "importarEtapaBaixar": "Download the game history",
+    "importarEtapaGravar": "Save to Memory Card",
+    "importarModalInstrucao": "Paste the command into PowerShell and press Enter.",
+    "importarModalLidos": "wishes read so far",
+    "importarModalGravando": "wishes being saved",
+    "importarModalNaoFeche": "Don't close this page. It only takes a moment.",
+    "importarCancelar": "Cancel"
   },
   "GachaEstatisticas": {
     "titulo": "Wish history",

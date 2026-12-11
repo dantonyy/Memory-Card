@@ -573,7 +573,16 @@
     "avisoSalvando": "Salvando a sua conta...",
     "avisoConsultando": "Buscando a sua conta no jogo. Pode levar alguns segundos...",
     "avisoFalha": "Algo deu errado. Tente de novo em instantes.",
-    "importarPasso1Hsr": "Abra o Honkai: Star Rail, entre em Warp > Histórico, espere carregar e feche o jogo por completo."
+    "importarPasso1Hsr": "Abra o Honkai: Star Rail, entre em Warp > Histórico, espere carregar e feche o jogo por completo.",
+    "importarModalTitulo": "Importando seu histórico",
+    "importarEtapaComando": "Executar o comando no PowerShell",
+    "importarEtapaBaixar": "Baixar o histórico do jogo",
+    "importarEtapaGravar": "Gravar no Memory Card",
+    "importarModalInstrucao": "Cole o comando no PowerShell e aperte Enter.",
+    "importarModalLidos": "desejos lidos até agora",
+    "importarModalGravando": "desejos sendo gravados",
+    "importarModalNaoFeche": "Não feche esta página. Leva só alguns instantes.",
+    "importarCancelar": "Cancelar"
   },
   "GachaEstatisticas": {
     "titulo": "Histórico de desejos",
