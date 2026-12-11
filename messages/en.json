@@ -680,5 +680,21 @@
     "neon": "Neon",
     "arcoIris": "Rainbow",
     "erro": "Could not save the border. Please try again."
+  },
+  "CapaDoPerfil": {
+    "titulo": "Profile cover",
+    "ajuda": "It is the background of your profile page, edge to edge. Pick a gradient or the art of a game from your library. Changes are saved right away.",
+    "gradientes": "Gradients",
+    "aurora": "Aurora",
+    "porDoSol": "Sunset",
+    "oceano": "Ocean",
+    "neon": "Neon",
+    "floresta": "Forest",
+    "noite": "Night",
+    "arte": "Game art",
+    "arteAtual": "Current art: {titulo}",
+    "buscar": "Search my library…",
+    "semResultados": "No games found in your library.",
+    "erro": "Could not save the cover. Please try again."
   }
 }

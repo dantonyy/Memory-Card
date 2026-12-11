@@ -680,5 +680,21 @@
     "neon": "Neon",
     "arcoIris": "Arco-íris",
     "erro": "Não foi possível salvar a borda. Tente de novo."
+  },
+  "CapaDoPerfil": {
+    "titulo": "Capa do perfil",
+    "ajuda": "É o fundo da página do seu perfil, de ponta a ponta. Escolha um gradiente ou a arte de um jogo da sua biblioteca. A mudança é salva na hora.",
+    "gradientes": "Gradientes",
+    "aurora": "Aurora",
+    "porDoSol": "Pôr do sol",
+    "oceano": "Oceano",
+    "neon": "Neon",
+    "floresta": "Floresta",
+    "noite": "Noite",
+    "arte": "Arte de um jogo",
+    "arteAtual": "Arte atual: {titulo}",
+    "buscar": "Buscar na minha biblioteca…",
+    "semResultados": "Nenhum jogo encontrado na sua biblioteca.",
+    "erro": "Não foi possível salvar a capa. Tente de novo."
   }
 }
