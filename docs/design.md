@@ -200,6 +200,18 @@ cores do tema).
   elementos `fixed` dentro da coluna. Opacidade 55% mais um degradê para a cor do fundo,
   para os cartões continuarem legíveis.
 
+## Avisos e feedback (regra geral)
+
+**Princípio:** o app sempre diz ao usuário o que aconteceu e o que está acontecendo. Nenhuma ação termina em silêncio.
+
+- **Avisos (toasts)** com a biblioteca **Sonner**, no topo da tela (`src/components/Avisos.tsx`, montado no layout). Em qualquer componente cliente: `toast.success(...)`, `toast.error(...)`.
+- **Ações que demoram** (importar, vincular, salvar, desvincular): botão desabilitado com texto "Salvando...", "Importando...", "Conectando..." **e** um aviso `toast.loading(...)` que vira sucesso ou erro com o mesmo `id`.
+- **Erros** sempre com o motivo em linguagem simples e, quando fizer sentido, o que fazer em seguida. Duração maior (8 a 10 s).
+- **Volta de serviços externos** (Steam, Discord): o resultado vem na URL e é mostrado como aviso; depois a URL é limpa (`AvisoDoResultado`).
+- **Confirmações** (ex.: "Tem certeza?") continuam inline ou em `<dialog>` nativo, não em aviso.
+- **Bloqueio obrigatório**: quem não tem `@usuario` (ex.: entrou pelo Discord) vê um modal que impede usar o site até escolher (`ExigirNomeDeUsuario`). Ao salvar, mostra um painel de sucesso por ~1,5 s e leva ao perfil novo.
+- **Texto sempre nas mensagens** (`messages/pt-BR.json` e `en.json`), nunca fixo no componente.
+
 ## Status da biblioteca (selos)
 
 Cada status tem a sua cara, só com cores do tema:
