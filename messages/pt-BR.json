@@ -714,5 +714,19 @@
     "biblioteca": "Mostrar minha biblioteca",
     "bibliotecaAjuda": "Os visitantes veem a aba Biblioteca e os números do cabeçalho (jogos, zerados e horas). Desligado, só você vê.",
     "erro": "Não foi possível salvar. Tente de novo."
+  },
+  "NomeDeUsuarioObrigatorio": {
+    "titulo": "Escolha seu nome de usuário",
+    "descricao": "Falta só isso para você usar o Memory Card. O @usuario é o endereço do seu perfil e também serve para entrar.",
+    "usuario": "Nome de usuário",
+    "placeholderUsuario": "ex.: jogador_123",
+    "dicaUsuario": "3 a 20 caracteres: letras, números, ponto e sublinhado.",
+    "nome": "Nome de exibição",
+    "dicaNome": "É o nome que aparece no seu perfil. Você pode mudar depois.",
+    "continuar": "Continuar",
+    "salvando": "Salvando...",
+    "usuarioInvalido": "Use de 3 a 20 caracteres: letras, números, ponto e sublinhado.",
+    "usuarioEmUso": "Esse nome de usuário já está em uso. Escolha outro.",
+    "erroGenerico": "Não foi possível salvar. Tente de novo."
   }
 }

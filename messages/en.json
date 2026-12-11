@@ -714,5 +714,19 @@
     "biblioteca": "Show my library",
     "bibliotecaAjuda": "Visitors see the Library tab and the header numbers (games, completed and hours). When off, only you see them.",
     "erro": "Could not save. Please try again."
+  },
+  "NomeDeUsuarioObrigatorio": {
+    "titulo": "Choose your username",
+    "descricao": "This is all that's left before you can use Memory Card. Your @username is your profile address and also works to sign in.",
+    "usuario": "Username",
+    "placeholderUsuario": "e.g. player_123",
+    "dicaUsuario": "3 to 20 characters: letters, numbers, dots and underscores.",
+    "nome": "Display name",
+    "dicaNome": "The name shown on your profile. You can change it later.",
+    "continuar": "Continue",
+    "salvando": "Saving...",
+    "usuarioInvalido": "Use 3 to 20 characters: letters, numbers, dots and underscores.",
+    "usuarioEmUso": "That username is already taken. Pick another one.",
+    "erroGenerico": "Could not save. Please try again."
   }
 }

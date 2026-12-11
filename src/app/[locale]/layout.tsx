@@ -8,6 +8,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { BarraNavegacao } from "@/components/BarraNavegacao";
 import { ScriptInline } from "@/components/ScriptInline";
 import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
+import { ExigirNomeDeUsuario } from "@/components/ExigirNomeDeUsuario";
 import "../globals.css";
 
 const inter = Inter({
@@ -70,6 +71,12 @@ export default async function LocaleLayout({
               em <Suspense> para não travar a pré-renderização do resto. */}
           <Suspense fallback={null}>
             <SincronizarPreferencias />
+          </Suspense>
+
+          {/* Quem ainda não tem @usuario (ex.: entrou pelo Discord) vê um aviso
+              que bloqueia o site até escolher um */}
+          <Suspense fallback={null}>
+            <ExigirNomeDeUsuario />
           </Suspense>
 
           {/* Largura máxima: em telas muito largas o conteúdo não estica */}
