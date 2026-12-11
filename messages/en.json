@@ -658,7 +658,10 @@
     "vazioDono": "You haven't added any games to Statistics yet. Use the + button to choose.",
     "vazioVisitante": "This person doesn't show any statistics yet.",
     "fechar": "Close",
-    "erro": "Could not save. Please try again."
+    "erro": "Could not save. Please try again.",
+    "semHistoricoTitulo": "Import your {jogo} history",
+    "semHistoricoTexto": "Your account is connected, but we don't have your wishes yet. Import your history to see your pity, 50/50 and luck here.",
+    "semHistoricoBotao": "Import history"
   },
   "Destaques": {
     "secao": "Highlights",

@@ -658,7 +658,10 @@
     "vazioDono": "Você ainda não adicionou jogos às Estatísticas. Use o botão + para escolher.",
     "vazioVisitante": "Esta pessoa ainda não mostra estatísticas.",
     "fechar": "Fechar",
-    "erro": "Não foi possível salvar. Tente de novo."
+    "erro": "Não foi possível salvar. Tente de novo.",
+    "semHistoricoTitulo": "Importe o histórico de {jogo}",
+    "semHistoricoTexto": "A sua conta já está conectada, mas ainda não temos os seus desejos. Importe o histórico para ver aqui o pity, o 50/50 e a sua sorte.",
+    "semHistoricoBotao": "Importar histórico"
   },
   "Destaques": {
     "secao": "Destaques",

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 type StatusDaImportacao =
   | "WAITING"
@@ -32,17 +33,29 @@ const classeDoBotao =
 const classeDoBotaoNoPainel =
   "h-10 rounded-full bg-cartao px-4 text-sm font-semibold text-texto disabled:opacity-60";
 
-export function ImportadorDeHistorico({ accountId }: { accountId: number }) {
+export function ImportadorDeHistorico({
+  accountId,
+  iniciarAberto = false,
+  aoFechar,
+}: {
+  accountId: number;
+  // Já começa com o passo a passo aberto (usado dentro de uma janela)
+  iniciarAberto?: boolean;
+  // Chamado quando a pessoa fecha o painel
+  aoFechar?: () => void;
+}) {
   const t = useTranslations("Gacha");
   const router = useRouter();
 
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] = useState(iniciarAberto);
   const [gerando, setGerando] = useState(false);
   const [erroDeCriacao, setErroDeCriacao] = useState<string | null>(null);
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [estado, setEstado] = useState<Estado | null>(null);
   const [venceu, setVenceu] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  // Para avisar o fim da importação uma vez só
+  const avisouFim = useRef(false);
 
   const terminou =
     estado?.status === "DONE" || estado?.status === "FAILED" || venceu;
@@ -63,6 +76,20 @@ export function ImportadorDeHistorico({ accountId }: { accountId: number }) {
         const dados = (await resposta.json()) as Estado;
         if (!ativo) return;
         setEstado(dados);
+        if (dados.status === "DONE" && !avisouFim.current) {
+          avisouFim.current = true;
+          toast.success(
+            t("importarConcluido", {
+              novos: dados.pullsNew ?? 0,
+              conhecidos: dados.pullsKnown ?? 0,
+            }),
+            { duration: 8000 },
+          );
+        }
+        if (dados.status === "FAILED" && !avisouFim.current) {
+          avisouFim.current = true;
+          toast.error(textoDoErro(dados.errorCode), { duration: 10000 });
+        }
         if (dados.status === "WAITING" && Date.now() > sessao.expiraEm) {
           setVenceu(true);
         }
@@ -78,6 +105,7 @@ export function ImportadorDeHistorico({ accountId }: { accountId: number }) {
       ativo = false;
       clearInterval(intervalo);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessao, terminou, router]);
 
   async function gerar() {
@@ -87,6 +115,7 @@ export function ImportadorDeHistorico({ accountId }: { accountId: number }) {
     setVenceu(false);
     setSessao(null);
     setCopiado(false);
+    avisouFim.current = false;
     try {
       const resposta = await fetch("/api/gacha/importar/criar", {
         method: "POST",
@@ -135,6 +164,7 @@ export function ImportadorDeHistorico({ accountId }: { accountId: number }) {
     setVenceu(false);
     setErroDeCriacao(null);
     setCopiado(false);
+    aoFechar?.();
   }
 
   function textoDoErro(codigo: string | null): string {

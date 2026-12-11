@@ -18,6 +18,7 @@ import { obterSessao } from "@/lib/sessao";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
 import { DetalhesGachaGenshin } from "./DetalhesGachaGenshin";
 import { IconeDoItem } from "./IconeDoItem";
+import { SemHistoricoDoGenshin } from "./SemHistoricoDoGenshin";
 
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
@@ -57,7 +58,12 @@ export async function ResumoGacha({
   if (!conta || (!souEu && !conta.historyPublic)) return null;
 
   const resumo = await carregarDadosDoGenshin(conta.id);
-  if (!resumo) return null;
+  if (!resumo) {
+    // Conta conectada, mas sem histórico importado: o dono vê como importar
+    return souEu ? (
+      <SemHistoricoDoGenshin accountId={conta.id} jogo={NOME_DO_JOGO.GENSHIN} />
+    ) : null;
+  }
   const { estatisticas: e, icones } = resumo;
 
   function nomeDoBanner(tipo: ResumoDoBanner["tipo"]): string {
