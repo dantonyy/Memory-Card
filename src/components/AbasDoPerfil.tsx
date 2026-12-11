@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "./Carregando";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
@@ -100,13 +101,13 @@ export async function AbasDoPerfil({
       </nav>
 
       {ativa === "visao" && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Carregando />}>
           <VitrineDoPerfil params={params} />
         </Suspense>
       )}
 
       {ativa === "estatisticas" && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<Carregando />}>
           <EstatisticasDoPerfil params={params} jogoDaUrl={jogo} />
         </Suspense>
       )}
@@ -114,10 +115,7 @@ export async function AbasDoPerfil({
       {ativa === "biblioteca" && (
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando />
           }
         >
           <BibliotecaDoPerfil params={params} searchParams={searchParams} />

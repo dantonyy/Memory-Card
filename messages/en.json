@@ -913,5 +913,8 @@
     "linkInvalido": "This link is invalid or has expired. Request a new one.",
     "pedirNovo": "Request a new link",
     "erroGeral": "Couldn't save right now. Please try again."
+  },
+  "Carregando": {
+    "texto": "Loading…"
   }
 }

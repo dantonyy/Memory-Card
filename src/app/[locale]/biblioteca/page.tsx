@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "@/components/Carregando";
 import { getTranslations } from "next-intl/server";
 import { ListaDaBiblioteca } from "@/components/ListaDaBiblioteca";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
@@ -16,10 +17,7 @@ export default async function BibliotecaPage({
         <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando />
           }
         >
           <ListaDaBiblioteca searchParams={searchParams} />

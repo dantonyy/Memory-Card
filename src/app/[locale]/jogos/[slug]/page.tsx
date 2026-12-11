@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "@/components/Carregando";
 import { DetalhesDoJogo } from "@/components/DetalhesDoJogo";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
@@ -22,10 +23,7 @@ export default function JogoPage({
       <main className="px-4 pb-6 md:px-6">
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-[420px] animate-pulse rounded-[32px] bg-cartao"
-            />
+            <Carregando classe="h-[420px] rounded-[32px]" />
           }
         >
           <ConteudoDoJogo params={params} />

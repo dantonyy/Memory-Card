@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "@/components/Carregando";
 import { AbasDoPerfil } from "@/components/AbasDoPerfil";
 import { CabecalhoDoPerfil } from "@/components/CabecalhoDoPerfil";
 import { CapaDoPerfil } from "@/components/CapaDoPerfil";
@@ -21,10 +22,7 @@ export default function PerfilPublicoPage({
 
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-40 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando classe="h-40 rounded-cartao" />
           }
         >
           <CabecalhoDoPerfil params={params} />

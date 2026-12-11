@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "@/components/Carregando";
 import { getTranslations } from "next-intl/server";
 import { ConfiguracoesComMenu } from "@/components/ConfiguracoesComMenu";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
@@ -18,10 +19,7 @@ export default async function ConfiguracoesPage({
         {/* A seção aberta vem da URL (?secao=...), então fica em <Suspense> */}
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando />
           }
         >
           <ConfiguracoesComMenu searchParams={searchParams} />

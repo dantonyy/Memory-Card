@@ -913,5 +913,8 @@
     "linkInvalido": "Este link é inválido ou expirou. Peça um novo.",
     "pedirNovo": "Pedir um novo link",
     "erroGeral": "Não foi possível salvar agora. Tente de novo."
+  },
+  "Carregando": {
+    "texto": "Carregando…"
   }
 }

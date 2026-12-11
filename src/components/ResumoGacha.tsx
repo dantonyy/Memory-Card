@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "./Carregando";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
@@ -352,10 +353,7 @@ export async function ResumoGacha({
         </summary>
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando />
           }
         >
           <DetalhesGachaGenshin contaId={conta.id} jogo={jogo} />

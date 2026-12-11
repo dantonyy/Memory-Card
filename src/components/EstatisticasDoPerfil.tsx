@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Carregando } from "./Carregando";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -152,10 +153,7 @@ export async function EstatisticasDoPerfil({
         {(ativo === "GENSHIN" || ativo === "HSR") && (
           <Suspense
             fallback={
-              <div
-                aria-hidden="true"
-                className="h-64 animate-pulse rounded-cartao bg-cartao"
-              />
+              <Carregando />
             }
           >
             <ResumoGacha params={params} jogo={ativo} />

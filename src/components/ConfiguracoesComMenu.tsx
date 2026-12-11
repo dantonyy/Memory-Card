@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "./Carregando";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Aparencia } from "./Aparencia";
@@ -102,10 +103,10 @@ export async function ConfiguracoesComMenu({
         {ativa === "privacidade" && (
           <>
             <PrivacidadeDaConta />
-            <Suspense fallback={null}>
+            <Suspense fallback={<Carregando classe="h-24 rounded-cartao" />}>
               <PedidosDeSeguidor />
             </Suspense>
-            <Suspense fallback={null}>
+            <Suspense fallback={<Carregando classe="h-24 rounded-cartao" />}>
               <MeusSeguidores />
             </Suspense>
           </>

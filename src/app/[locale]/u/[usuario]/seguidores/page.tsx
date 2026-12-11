@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Carregando } from "@/components/Carregando";
 import { ListaDePessoas } from "@/components/ListaDePessoas";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
@@ -12,10 +13,7 @@ export default function SeguidoresPage({
       <main className="flex flex-col gap-5 px-4 pb-6 md:px-6">
         <Suspense
           fallback={
-            <div
-              aria-hidden="true"
-              className="h-64 animate-pulse rounded-cartao bg-cartao"
-            />
+            <Carregando />
           }
         >
           <ListaDePessoas params={params} tipo="seguidores" />
