@@ -7,6 +7,7 @@ import { BotaoDesvincular } from "./BotaoDesvincular";
 import { BotaoImportarSteam } from "./BotaoImportarSteam";
 import { BotaoVincularDiscord } from "./BotaoVincularDiscord";
 import { BotaoVincularSteam } from "./BotaoVincularSteam";
+import { IconeDoServico } from "./IconeDoServico";
 import { AvisoDoResultado } from "./AvisoDoResultado";
 
 // Resultado da volta da Steam (vem na URL) e a chave da mensagem de cada um
@@ -68,7 +69,7 @@ export async function Conexoes({
   ]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="grid gap-4 md:grid-cols-2 md:items-start">
       {/* Resultado da volta da Steam/Discord, mostrado como aviso no topo da tela */}
       <AvisoDoResultado steam={chaveResultado} erroDiscord={Boolean(erroDaUrl)} />
 
@@ -93,7 +94,7 @@ export async function Conexoes({
                 className="size-12 object-cover"
               />
             ) : (
-              "S"
+              <IconeDoServico servico="steam" altura={28} />
             )}
           </div>
 
@@ -159,7 +160,7 @@ export async function Conexoes({
             aria-hidden="true"
             className="caixa-pixel flex size-12 shrink-0 items-center justify-center bg-cartao-2 font-display text-xl"
           >
-            D
+            <IconeDoServico servico="discord" altura={26} />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -196,7 +197,9 @@ export async function Conexoes({
         )}
       </section>
 
-      <p className="text-xs text-texto-suave">{t("maisConexoes")}</p>
+      <p className="text-xs text-texto-suave md:col-span-2">
+        {t("maisConexoes")}
+      </p>
     </div>
   );
 }

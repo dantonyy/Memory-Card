@@ -240,7 +240,8 @@
     "importandoAviso": "Importando a sua biblioteca da Steam. Isso pode levar um pouco...",
     "desvinculando": "Desvinculando...",
     "desvinculadaSteam": "Conta Steam desvinculada.",
-    "desvinculadaDiscord": "Conta Discord desvinculada."
+    "desvinculadaDiscord": "Conta Discord desvinculada.",
+    "conectandoDiscord": "Abrindo o Discord para você entrar..."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",

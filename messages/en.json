@@ -240,7 +240,8 @@
     "importandoAviso": "Importing your Steam library. This may take a moment...",
     "desvinculando": "Unlinking...",
     "desvinculadaSteam": "Steam account unlinked.",
-    "desvinculadaDiscord": "Discord account unlinked."
+    "desvinculadaDiscord": "Discord account unlinked.",
+    "conectandoDiscord": "Opening Discord so you can sign in..."
   },
   "BuscaGlobal": {
     "jogos": "Games",

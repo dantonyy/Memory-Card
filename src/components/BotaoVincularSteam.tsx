@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { IconeDoServico } from "./IconeDoServico";
 
 // Link comum (não o Link do Next): leva para uma rota de API que redireciona para a Steam.
 // Ao clicar, mostra na hora que está conectando.
@@ -35,10 +36,11 @@ export function BotaoVincularSteam({ trocar }: { trocar: boolean }) {
         setConectando(true);
         toast.loading(t("conectandoSteam"), { id: "conectando-steam" });
       }}
-      className={`flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave ${
+      className={`flex h-10 items-center gap-2 rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave ${
         conectando ? "pointer-events-none opacity-60" : ""
       }`}
     >
+      <IconeDoServico servico="steam" altura={18} branco />
       {conectando ? t("conectando") : trocar ? t("trocar") : t("vincular")}
     </a>
   );

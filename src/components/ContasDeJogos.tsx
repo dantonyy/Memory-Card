@@ -32,7 +32,7 @@ export async function ContasDeJogos() {
       </h2>
 
       {contas.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2">
           {contas.map((conta) => (
             <li
               key={conta.id}
@@ -64,7 +64,9 @@ export async function ContasDeJogos() {
       )}
 
       {jogosDisponiveis.length > 0 ? (
-        <FormularioContaGacha jogos={jogosDisponiveis} />
+        <div className="w-full max-w-xl">
+          <FormularioContaGacha jogos={jogosDisponiveis} />
+        </div>
       ) : (
         <p className="text-sm text-texto-suave">{t("semJogosNaBiblioteca")}</p>
       )}

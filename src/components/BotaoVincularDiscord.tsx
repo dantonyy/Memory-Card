@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { IconeDoServico } from "./IconeDoServico";
 
 export function BotaoVincularDiscord() {
   const t = useTranslations("Conexoes");
   const [carregando, setCarregando] = useState(false);
-  const [erro, setErro] = useState(false);
 
   async function vincular() {
     setCarregando(true);
-    setErro(false);
+    const aviso = toast.loading(t("conectandoDiscord"));
 
     // Em caso de sucesso o navegador é redirecionado para o Discord
     const { error } = await authClient.linkSocial({
@@ -20,7 +21,7 @@ export function BotaoVincularDiscord() {
     });
 
     if (error) {
-      setErro(true);
+      toast.error(t("erroDiscord"), { id: aviso, duration: 10000 });
       setCarregando(false);
     }
   }
@@ -31,15 +32,11 @@ export function BotaoVincularDiscord() {
         type="button"
         onClick={vincular}
         disabled={carregando}
-        className="flex h-10 w-fit items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
+        className="flex h-10 w-fit items-center gap-2 rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
       >
-        {t("vincularDiscord")}
+        <IconeDoServico servico="discord" altura={18} branco />
+        {carregando ? t("conectando") : t("vincularDiscord")}
       </button>
-      {erro && (
-        <p role="alert" className="text-sm font-semibold text-destaque">
-          {t("erroDiscord")}
-        </p>
-      )}
     </div>
   );
 }

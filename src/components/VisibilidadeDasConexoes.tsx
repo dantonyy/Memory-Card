@@ -90,7 +90,7 @@ export async function VisibilidadeDasConexoes() {
         <p className="text-sm text-texto-suave">{t("visibilidadeAjuda")}</p>
       </div>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 md:grid-cols-2">
         {itens.map((item) => (
           <li
             key={item.chave}

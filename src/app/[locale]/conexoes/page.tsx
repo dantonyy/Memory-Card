@@ -14,7 +14,7 @@ export default async function ConexoesPage({
 
   return (
     <TransicaoPagina>
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-6">
+      <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
         <Suspense
           fallback={
