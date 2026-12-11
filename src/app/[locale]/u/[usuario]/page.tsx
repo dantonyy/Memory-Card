@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AbasDoPerfil } from "@/components/AbasDoPerfil";
 import { CabecalhoDoPerfil } from "@/components/CabecalhoDoPerfil";
+import { CapaDoPerfil } from "@/components/CapaDoPerfil";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
 export default function PerfilPublicoPage({
@@ -13,6 +14,11 @@ export default function PerfilPublicoPage({
   return (
     <TransicaoPagina>
       <main className="flex flex-col gap-8 px-4 pb-6 md:px-6">
+        {/* Fundo da janela inteira (a capa escolhida pela pessoa) */}
+        <Suspense fallback={null}>
+          <CapaDoPerfil params={params} />
+        </Suspense>
+
         <Suspense
           fallback={
             <div
