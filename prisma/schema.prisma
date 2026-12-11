@@ -144,10 +144,18 @@ model LibraryEntry {
 }
 
 // Quem segue quem (mão única, sem aprovação)
+// Situação de um seguimento: PENDING = pedido esperando aprovação (perfil privado),
+// ACCEPTED = já segue. Seguimentos que existiam antes viram ACCEPTED.
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+}
+
 model Follow {
   followerId  String
   followingId String
-  createdAt   DateTime @default(now())
+  status      FollowStatus @default(ACCEPTED)
+  createdAt   DateTime     @default(now())
 
   follower  User @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
   following User @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
@@ -255,6 +263,9 @@ model User {
   activityPublic       Boolean              @default(true)
   // Se os visitantes veem a minha biblioteca (aba Biblioteca e os números do cabeçalho)
   libraryPublic        Boolean              @default(true)
+  // Se o perfil é público (padrão: sim, tudo nasce público). Se for privado, quem não
+  // segue vê só o cabeçalho e precisa de aprovação para seguir. O dono sempre vê tudo.
+  profilePublic        Boolean              @default(true)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   sessions            Session[]
