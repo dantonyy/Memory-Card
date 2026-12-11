@@ -54,6 +54,10 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - **Perfil privado** (2026-12-11): tudo nasce público; o perfil privado mostra só o
   cabeçalho; seguir vira pedido com aprovação; remover seguidor; selo "Amigos" / "Segue
   você" (ver `design.md`, "Perfil privado e seguidores")
+- Sino do topo com contador de pedidos para seguir e painel de notificações (hoje só
+  mostra pedidos; outras notificações entram na mesma lista)
+- Atividades `RATED` e `FOLLOWED` registradas (a nota repetida na mesma janela atualiza o
+  evento em vez de duplicar)
 
 ## Gacha
 
@@ -109,15 +113,11 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Atividade e Início
 
-- [ ] Registrar `RATED` (ao dar nota) e `FOLLOWED` (ao seguir alguém)
-- [ ] Decidir: mudar a nota várias vezes gera vários eventos ou um só (juntar eventos
-      próximos)?
 - [ ] Botão "Ver tudo" na Atividade de amigos
 - [ ] Faixa de posts de quem você segue (depende da comunidade)
 - [ ] Transformar o "Em alta" em carrossel de banners
 - [ ] "Continuar jogando" só mostra jogos com status Jogando; os importados da Steam são
       Na estante. Avaliar um atalho para promover jogos importados com horas recentes
-- [ ] Sino de notificações ainda é só visual
 
 ## Perfil e pessoas
 
@@ -134,12 +134,9 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
       existe)
 - [ ] Perfil privado: botão "Remover" também na lista `/u/<usuario>/seguidores` do dono
       (hoje só em Configurações > Privacidade)
-- [ ] Perfil privado: avisar o dono quando chega um pedido (hoje ele só vê ao abrir
-      Configurações > Privacidade; ideia: contador no menu do usuário)
 - [ ] Pedidos e seguidores em Configurações mostram só os 100 mais recentes (sem paginação)
 - [ ] Conteúdo público de quem é privado: conferir se a busca do topo e a página de jogo
       não revelam nada além do cabeçalho
-- [ ] Estado vazio da aba Estatísticas para quem ainda não conectou nenhum jogo
 - [ ] Fotos das pessoas nos resultados da busca do topo ainda não usam o componente `Avatar`
       (não mostram a borda escolhida)
 - [ ] Nos links internos da Biblioteca (`?status=`) incluir `aba=biblioteca`; hoje funcionam
@@ -216,8 +213,6 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Conferir os números da página de histórico com o jogo (pity de cada banner e se o
       próximo 5★ é garantido ou 50/50); testar a página `/u/<usuario>/gacha/genshin`
       também no celular
-- [ ] Revisar "Próximos passos" e "Perfil e pessoas": parte já foi feita (o perfil
-      `/u/[usuario]` existe); riscar o que estiver pronto
 - [ ] Testar o `SETUP.md` do zero no notebook (clonar, instalar, banco, `.env`, importar,
       catálogo do gacha)
 - [ ] Atualizar as instruções do Claude Project: ainda falam em GAMEmora e direção A.
