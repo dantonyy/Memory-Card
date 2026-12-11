@@ -5,6 +5,7 @@ import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { buscarListaDePessoas, type TipoDeLista } from "@/lib/lista-de-pessoas";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
+import { BotaoRemoverSeguidor } from "./BotaoRemoverSeguidor";
 import { BotaoSeguir } from "./BotaoSeguir";
 import { PerfilPrivado } from "./PerfilPrivado";
 import { SeloDeAmizade } from "./SeloDeAmizade";
@@ -32,6 +33,8 @@ export async function ListaDePessoas({
   const { dono, pessoas } = resultado;
   const arrobaDoDono = dono.displayUsername ?? dono.username;
   const acesso = await buscarAcessoAoPerfil(dono, sessao?.user.id ?? null);
+  // Na minha própria lista de seguidores posso remover alguém
+  const podeRemover = tipo === "seguidores" && sessao?.user.id === dono.id;
 
   return (
     <div className="flex flex-col gap-4">
@@ -107,11 +110,19 @@ export async function ListaDePessoas({
                 )}
 
                 {sessao && !pessoa.souEu && (
-                  <BotaoSeguir
-                    alvoId={pessoa.id}
-                    estado={pessoa.estado}
-                    alvoPrivado={!pessoa.profilePublic}
-                  />
+                  <div className="flex shrink-0 flex-col items-stretch gap-2 md:flex-row md:items-center">
+                    <BotaoSeguir
+                      alvoId={pessoa.id}
+                      estado={pessoa.estado}
+                      alvoPrivado={!pessoa.profilePublic}
+                    />
+                    {podeRemover && (
+                      <BotaoRemoverSeguidor
+                        seguidorId={pessoa.id}
+                        nome={pessoa.name}
+                      />
+                    )}
+                  </div>
                 )}
               </li>
             );
