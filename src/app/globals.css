@@ -81,6 +81,46 @@
   --pixel-cor: #cfc6ff;
 }
 
+/*
+  COR DE DESTAQUE ESCOLHIDA PELA PESSOA (Configurações > Personalização).
+  O atributo data-cor fica no <html>; sem ele vale o violeta de cima.
+  Só trocam as cores de destaque (primária); o resto do tema continua igual.
+  Primeiro os valores do modo claro, depois os do escuro (que precisam vir depois).
+*/
+[data-cor="ciano"] {
+  --primaria: #0e7490;
+  --primaria-clara: #155e75;
+}
+[data-cor="verde"] {
+  --primaria: #047857;
+  --primaria-clara: #065f46;
+}
+[data-cor="rosa"] {
+  --primaria: #db2777;
+  --primaria-clara: #be185d;
+}
+[data-cor="laranja"] {
+  --primaria: #c2410c;
+  --primaria-clara: #9a3412;
+}
+
+[data-theme="dark"][data-cor="ciano"] {
+  --primaria: #0891b2;
+  --primaria-clara: #22d3ee;
+}
+[data-theme="dark"][data-cor="verde"] {
+  --primaria: #059669;
+  --primaria-clara: #34d399;
+}
+[data-theme="dark"][data-cor="rosa"] {
+  --primaria: #db2777;
+  --primaria-clara: #f472b6;
+}
+[data-theme="dark"][data-cor="laranja"] {
+  --primaria: #ea580c;
+  --primaria-clara: #fb923c;
+}
+
 /* Expõe as variáveis como classes do Tailwind (bg-fundo, rounded-cartao, shadow-suave...) */
 @theme inline {
   --color-fundo: var(--fundo);

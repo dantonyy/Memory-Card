@@ -26,6 +26,8 @@ export const auth = betterAuth({
     additionalFields: {
       idioma: { type: "string", required: false },
       modo: { type: "string", required: false },
+      // Cor de destaque do site (uma das chaves de src/lib/cores-do-site.ts)
+      corDoSite: { type: "string", required: false },
       // Borda da foto; só o servidor grava (input: false), o navegador não escolhe sozinho
       bordaDoAvatar: { type: "string", required: false, input: false },
     },

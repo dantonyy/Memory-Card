@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
+import { aplicarCorDoSite, lerCorDoSite } from "@/lib/cores-do-site";
 
 const CHAVE = "preferencias-sincronizadas";
 
@@ -46,6 +47,10 @@ export function SincronizarPreferencias() {
     } else {
       faltaNaConta.modo = modoAtual;
     }
+
+    // Cor do site: a da conta manda; sem cor na conta, fica a padrão (violeta)
+    const corDaConta = lerCorDoSite(usuario.corDoSite);
+    if (corDaConta) aplicarCorDoSite(corDaConta);
 
     // Idioma
     const idiomaSalvo = routing.locales.find((l) => l === usuario.idioma);

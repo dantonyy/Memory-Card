@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { EscolherCorDoSite } from "./EscolherCorDoSite";
 import { SeletorIdioma } from "./SeletorIdioma";
 import { ToggleTema } from "./ToggleTema";
 
@@ -48,7 +49,10 @@ export function Aparencia() {
         <p className="text-xs text-texto-suave">{t("maisTemas")}</p>
       </div>
 
-      {/* Cor: claro ou escuro */}
+      {/* Cor de destaque do site */}
+      <EscolherCorDoSite />
+
+      {/* Claro ou escuro */}
       <div className="flex items-center justify-between gap-3 rounded-cartao bg-cartao-2 p-4">
         <span className="text-sm font-semibold">{t("cor")}</span>
         <ToggleTema />

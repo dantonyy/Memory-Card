@@ -181,7 +181,16 @@
     "secaoGeral": "Geral e privacidade",
     "secaoAvatar": "Avatar",
     "secaoCapa": "Capa do perfil",
-    "secaoPersonalizacao": "Personalização"
+    "secaoPersonalizacao": "Personalização",
+    "corDoSite": "Cor do site",
+    "corDoSiteAjuda": "A cor de destaque dos botões, abas e detalhes. Ela vale em todo o site e acompanha a sua conta.",
+    "corVioleta": "Violeta",
+    "corCiano": "Ciano",
+    "corVerde": "Verde",
+    "corRosa": "Rosa",
+    "corLaranja": "Laranja",
+    "corSalva": "Cor do site salva: {cor}.",
+    "corErro": "Não foi possível salvar a cor. Tente de novo."
   },
   "Conexoes": {
     "titulo": "Conexões",

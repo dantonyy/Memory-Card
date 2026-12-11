@@ -181,7 +181,16 @@
     "secaoGeral": "General and privacy",
     "secaoAvatar": "Avatar",
     "secaoCapa": "Profile cover",
-    "secaoPersonalizacao": "Personalization"
+    "secaoPersonalizacao": "Personalization",
+    "corDoSite": "Site color",
+    "corDoSiteAjuda": "The accent color of buttons, tabs and details. It applies across the site and follows your account.",
+    "corVioleta": "Violet",
+    "corCiano": "Cyan",
+    "corVerde": "Green",
+    "corRosa": "Pink",
+    "corLaranja": "Orange",
+    "corSalva": "Site color saved: {cor}.",
+    "corErro": "Could not save the color. Please try again."
   },
   "Conexoes": {
     "titulo": "Connections",
