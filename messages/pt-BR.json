@@ -536,7 +536,10 @@
     "importarErroSemPulls": "Não encontrei nenhum desejo no histórico dessa conta.",
     "importarErroLinkInvalido": "O link encontrado no jogo não parece ser do histórico de desejos do Genshin (servidor global).",
     "importarErroUidDiferente": "O UID do jogo aberto é diferente do UID desta conta no Memory Card. Abra o jogo da conta certa.",
-    "importarErroInterno": "Algo deu errado do nosso lado. Gere um comando novo e tente de novo."
+    "importarErroInterno": "Algo deu errado do nosso lado. Gere um comando novo e tente de novo.",
+    "avisoSalvando": "Salvando a sua conta...",
+    "avisoConsultando": "Buscando a sua conta no jogo. Pode levar alguns segundos...",
+    "avisoFalha": "Algo deu errado. Tente de novo em instantes."
   },
   "GachaEstatisticas": {
     "titulo": "Histórico de desejos",

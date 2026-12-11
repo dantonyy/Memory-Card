@@ -536,7 +536,10 @@
     "importarErroSemPulls": "I found no wishes in this account's history.",
     "importarErroLinkInvalido": "The link found in the game does not look like the Genshin wish history (global server).",
     "importarErroUidDiferente": "The UID of the open game differs from this account's UID in Memory Card. Open the game on the right account.",
-    "importarErroInterno": "Something went wrong on our side. Generate a new command and try again."
+    "importarErroInterno": "Something went wrong on our side. Generate a new command and try again.",
+    "avisoSalvando": "Saving your account...",
+    "avisoConsultando": "Looking up your in-game account. This may take a few seconds...",
+    "avisoFalha": "Something went wrong. Please try again in a moment."
   },
   "GachaEstatisticas": {
     "titulo": "Wish history",

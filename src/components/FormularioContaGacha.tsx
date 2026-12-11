@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { salvarContaManual, vincularContaEnka } from "@/lib/acoes-gacha";
 import { ehJogoEnka, type JogoGacha } from "@/lib/gacha";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
@@ -28,8 +29,6 @@ export function FormularioContaGacha({
   const [servidor, setServidor] = useState("");
   const [apelido, setApelido] = useState("");
   const [nivel, setNivel] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
-  const [salvou, setSalvou] = useState(false);
   const [pendente, iniciar] = useTransition();
 
   // Se a lista mudar (a pessoa tirou um jogo da biblioteca), volta ao primeiro
@@ -40,34 +39,39 @@ export function FormularioContaGacha({
 
   function trocarJogo(novo: JogoGacha) {
     setJogoEscolhido(novo);
-    setErro(null);
-    setSalvou(false);
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    setErro(null);
-    setSalvou(false);
+
+    // Aviso de "carregando" que vira sucesso ou erro quando termina
+    const aviso = toast.loading(
+      manual ? t("avisoSalvando") : t("avisoConsultando"),
+    );
 
     iniciar(async () => {
-      const resultado = manual
-        ? await salvarContaManual(
-            jogo,
-            uid,
-            servidor,
-            apelido,
-            nivel.trim() === "" ? null : Number(nivel),
-          )
-        : await vincularContaEnka(jogo, uid);
+      try {
+        const resultado = manual
+          ? await salvarContaManual(
+              jogo,
+              uid,
+              servidor,
+              apelido,
+              nivel.trim() === "" ? null : Number(nivel),
+            )
+          : await vincularContaEnka(jogo, uid);
 
-      if (resultado.ok) {
-        setUid("");
-        setServidor("");
-        setApelido("");
-        setNivel("");
-        setSalvou(true);
-      } else {
-        setErro(textoDoErro(resultado));
+        if (resultado.ok) {
+          setUid("");
+          setServidor("");
+          setApelido("");
+          setNivel("");
+          toast.success(t("sucesso"), { id: aviso });
+        } else {
+          toast.error(textoDoErro(resultado), { id: aviso, duration: 10000 });
+        }
+      } catch {
+        toast.error(t("avisoFalha"), { id: aviso, duration: 10000 });
       }
     });
   }
@@ -163,17 +167,6 @@ export function FormularioContaGacha({
               />
             </label>
           </>
-        )}
-
-        {erro && (
-          <p role="alert" className="text-sm font-semibold text-destaque">
-            {erro}
-          </p>
-        )}
-        {salvou && (
-          <p role="status" className="text-sm font-semibold text-texto">
-            {t("sucesso")}
-          </p>
         )}
 
         <button
