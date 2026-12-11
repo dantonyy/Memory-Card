@@ -8,15 +8,16 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Próximos passos (ordem sugerida)
 
-1. Testar online (Steam, edição de perfil, cadastro por e-mail) antes de convidar os amigos
-2. Configurações: e-mail, troca de senha e foto do perfil (ver "Conta e login")
-3. Perfil inteiro privado (pedidos para seguir: `User.profilePublic`, `Follow.status`)
-4. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
+1. Publicar e testar online (Steam, edição de perfil, cadastro por e-mail, perfil privado)
+   antes de convidar os amigos. **Antes do push de produção, aplicar na Neon as migrations
+   `cor_do_site` e `perfil_privado`** (ver `deploy.md`, "Publicando com migrations")
+2. Configurações: trocar e-mail e foto do perfil (ver "Conta e login")
+3. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
    Estatísticas (hoje mostram "em breve")
-5. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
-6. Bordas de avatar mais elaboradas
-7. Posts e comunidade (fórum por jogo)
-8. Depois: retrospectiva, compatibilidade e demais integrações
+4. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
+5. Bordas de avatar mais elaboradas
+6. Posts e comunidade (fórum por jogo)
+7. Depois: retrospectiva, compatibilidade e demais integrações
 
 ## Já feito (resumo, para referência)
 
@@ -48,6 +49,11 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
   com logos oficiais (Discord e Steam) e layout largo
 - Estatísticas: painel vazio com importação em janela e passo a passo no "+" (biblioteca,
   conta e guia, sem sair da aba)
+- Configurações em 4 seções (Perfil, Conta e segurança, Privacidade, Personalização) e
+  criar/trocar senha
+- **Perfil privado** (2026-12-11): tudo nasce público; o perfil privado mostra só o
+  cabeçalho; seguir vira pedido com aprovação; remover seguidor; selo "Amigos" / "Segue
+  você" (ver `design.md`, "Perfil privado e seguidores")
 
 ## Gacha
 
@@ -124,7 +130,15 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Nome do Discord: buscar automaticamente no login (hoje é por botão). O token do
       Discord expira, então o nome pode ficar velho até a pessoa atualizar
 - [ ] Campo `@instagram` no perfil (só um link, sem verificação)
-- [ ] Privacidade da atividade e do perfil (o campo `isPublic` já existe; falta a tela)
+- [ ] Esconder só certos tipos de atividade (hoje é tudo ou nada; o `isPublic` por evento já
+      existe)
+- [ ] Perfil privado: botão "Remover" também na lista `/u/<usuario>/seguidores` do dono
+      (hoje só em Configurações > Privacidade)
+- [ ] Perfil privado: avisar o dono quando chega um pedido (hoje ele só vê ao abrir
+      Configurações > Privacidade; ideia: contador no menu do usuário)
+- [ ] Pedidos e seguidores em Configurações mostram só os 100 mais recentes (sem paginação)
+- [ ] Conteúdo público de quem é privado: conferir se a busca do topo e a página de jogo
+      não revelam nada além do cabeçalho
 - [ ] Estado vazio da aba Estatísticas para quem ainda não conectou nenhum jogo
 - [ ] Fotos das pessoas nos resultados da busca do topo ainda não usam o componente `Avatar`
       (não mostram a borda escolhida)
@@ -180,9 +194,9 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Conta e login
 
-- [ ] Configurações > Geral: trocar e-mail e trocar senha (quem entrou só pelo Discord não
-      tem senha; precisa de "criar senha")
-- [ ] Configurações > Avatar: trocar a foto do perfil (hoje vem do Discord; upload exige
+- [ ] Configurações > Conta e segurança: trocar o e-mail (precisa de um serviço de e-mail;
+      criar e trocar a senha já funcionam)
+- [ ] Configurações > Perfil: trocar a foto do perfil (hoje vem do Discord; upload exige
       armazenamento, ver "Adiado de propósito")
 - [ ] Recuperar senha por e-mail (precisa de um serviço de e-mail)
 - [ ] Verificação de e-mail

@@ -215,10 +215,38 @@ cores do tema).
 ## Configurações
 
 - Menu lateral em seções, como as guias de Estatísticas (no celular vira uma faixa que
-  rola para o lado). A seção aberta fica na URL: `?secao=geral|avatar|capa|personalizacao`.
-- **Geral e privacidade**: nome, usuário, "sobre mim" e privacidade (e-mail e senha: pendente).
-- **Avatar**: borda da foto (trocar a foto: pendente). **Capa do perfil**.
+  rola para o lado). A seção aberta fica na URL:
+  `?secao=perfil|conta|privacidade|personalizacao` (links antigos `geral`, `avatar` e `capa`
+  caem em Perfil).
+- **Perfil**: dados do perfil (nome, usuário, "sobre mim"), borda do avatar e capa do perfil
+  (trocar a foto: pendente).
+- **Conta e segurança**: e-mail (só leitura por enquanto) e senha (criar ou trocar).
+- **Privacidade**: perfil público ou privado, atividade, biblioteca, pedidos para seguir e
+  lista de seguidores (ver "Perfil privado e seguidores").
 - **Personalização**: cor do site, tema claro/escuro e idioma.
+- Cada subseção tem um título grande (`text-2xl`) e textos de ajuda em `text-sm`; o nome da
+  seção aberta já aparece destacado no menu, então o `h2` dela fica só para leitores de tela.
+
+## Perfil privado e seguidores
+
+- **Tudo nasce público**, absolutamente tudo (`User.profilePublic` padrão verdadeiro). Só
+  se a pessoa quiser é que ela privatiza partes (atividade, biblioteca, conexões, histórico
+  do gacha, Destaques) ou o perfil inteiro, em Configurações > Privacidade.
+- **Perfil privado**: quem não segue (e não foi aceito) vê só o **cabeçalho** (foto, nome,
+  @usuário, Sobre mim e números de seguidores, sem link) e um cartão com cadeado no lugar das
+  abas. Ficam escondidos: vitrine, biblioteca, estatísticas, Destaques, conexões, listas de
+  seguidores/seguindo e a página de estatísticas do gacha (404). O dono sempre vê tudo.
+- **Seguir um perfil privado é um pedido**: o botão vira "Pedir para seguir" e depois "Pedido
+  enviado" (clicar de novo cancela). O dono aceita ou recusa em Configurações > Privacidade.
+  Quem já seguia antes continua seguindo.
+- `Follow.status`: `PENDING` (pedido) ou `ACCEPTED` (segue). Só `ACCEPTED` conta nos números,
+  nas listas e no feed de atividade. O evento "X seguiu Y" só nasce quando o seguimento vale
+  (na hora, no perfil público; ao aceitar, no privado).
+- **Remover seguidor**: em Configurações > Privacidade, com confirmação. A pessoa não é
+  avisada; com o perfil privado, para voltar ela precisa pedir de novo.
+- **Selo de amizade** nas listas e ao lado do botão de seguir: "Amigos" (nos seguimos, com
+  um coração) ou "Segue você" (ela me segue e eu ainda não sigo de volta). Não existe aviso
+  de "não segue você". A comparação é sempre entre quem está olhando e a pessoa.
 
 ## Cor do site
 
@@ -264,8 +292,8 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 - Quem aparece no fórum de um jogo sem login (leitura aberta, mas e o perfil dos autores?).
 - O feed do Início também deve incluir posts dos jogos da biblioteca da pessoa, além dos
   de quem ela segue?
-- Privacidade da atividade e do perfil: cada pessoa poder esconder tudo ou só certos tipos
-  (hoje todo evento nasce público, o campo `isPublic` já existe).
+- Esconder só certos tipos de atividade (hoje a atividade é tudo ou nada, e o campo
+  `isPublic` por evento já existe).
 - Mudar a nota várias vezes seguidas gera vários eventos de atividade ou um só?
 
 ## Decidido
@@ -309,3 +337,8 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 - **Borda do avatar** escolhida em Configurações, em lista fixa no código.
 - **Menu lateral escondível** no desktop; a escolha fica no navegador.
 - **Uma busca só**: a barra do topo; o catálogo mostra o termo atual numa etiqueta.
+- **Tudo nasce público**; privar é escolha da pessoa, por parte ou pelo perfil inteiro.
+- **Perfil privado deixa só o cabeçalho visível**; seguir vira pedido com aprovação, e existe
+  "remover seguidor".
+- **Selo de amizade discreto** ("Amigos" quando se seguem, "Segue você" quando só ela segue).
+- **Configurações em 4 seções**: Perfil, Conta e segurança, Privacidade e Personalização.
