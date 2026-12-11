@@ -34,6 +34,7 @@ export async function CabecalhoDoPerfil({
       displayUsername: true,
       image: true,
       bordaDoAvatar: true,
+      libraryPublic: true,
       bio: true,
       createdAt: true,
       _count: { select: { followers: true, following: true } },
@@ -161,20 +162,23 @@ export async function CabecalhoDoPerfil({
 
         {/* Números da biblioteca + destaques fixados (quadradinhos) */}
         <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="grid grid-cols-3 gap-3 md:flex md:flex-wrap"
-              >
-                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-                <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
-              </div>
-            }
-          >
-            <NumerosDaBiblioteca pessoaId={pessoa.id} />
-          </Suspense>
+          {/* Biblioteca privada: só a própria pessoa vê os números */}
+          {(pessoa.libraryPublic || souEu) && (
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="grid grid-cols-3 gap-3 md:flex md:flex-wrap"
+                >
+                  <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+                  <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+                  <div className="h-[72px] animate-pulse rounded-2xl bg-cartao-2 md:w-[110px]" />
+                </div>
+              }
+            >
+              <NumerosDaBiblioteca pessoaId={pessoa.id} />
+            </Suspense>
+          )}
           <Suspense fallback={null}>
             <DestaquesDoPerfil pessoaId={pessoa.id} souEu={souEu} />
           </Suspense>

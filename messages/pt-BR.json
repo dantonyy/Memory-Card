@@ -705,5 +705,14 @@
     "artesAjuda": "Escolha uma imagem para o fundo:",
     "arteAtualPrevia": "Capa atual: arte de um jogo",
     "fechar": "Fechar"
+  },
+  "PrivacidadeDaConta": {
+    "secao": "Privacidade",
+    "ajuda": "Escolha o que as outras pessoas veem. As conexões, o histórico de gacha e cada Destaque têm cadeado próprio, no perfil. Você sempre vê tudo. A mudança é salva na hora.",
+    "atividade": "Mostrar minha atividade",
+    "atividadeAjuda": "Quem me segue vê no Início o que eu fiz: jogos adicionados, mudanças de status e notas.",
+    "biblioteca": "Mostrar minha biblioteca",
+    "bibliotecaAjuda": "Os visitantes veem a aba Biblioteca e os números do cabeçalho (jogos, zerados e horas). Desligado, só você vê.",
+    "erro": "Não foi possível salvar. Tente de novo."
   }
 }

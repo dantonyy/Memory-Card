@@ -705,5 +705,14 @@
     "artesAjuda": "Pick an image for the background:",
     "arteAtualPrevia": "Current cover: game art",
     "fechar": "Close"
+  },
+  "PrivacidadeDaConta": {
+    "secao": "Privacy",
+    "ajuda": "Choose what other people see. Connections, gacha history and each Highlight have their own lock on the profile. You always see everything. Changes are saved right away.",
+    "atividade": "Show my activity",
+    "atividadeAjuda": "People who follow me see what I did on Home: games added, status changes and ratings.",
+    "biblioteca": "Show my library",
+    "bibliotecaAjuda": "Visitors see the Library tab and the header numbers (games, completed and hours). When off, only you see them.",
+    "erro": "Could not save. Please try again."
   }
 }

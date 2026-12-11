@@ -83,7 +83,8 @@ export async function buscarHorasPorGenero(userId: string, maxGeneros = 3) {
 }
 
 // "Atividade de amigos": o que as pessoas que você segue fizeram, da mais nova para a mais velha.
-// Lê o histórico (Activity), não o estado atual da biblioteca. Só atividades públicas.
+// Lê o histórico (Activity), não o estado atual da biblioteca. Só atividades públicas,
+// de quem não desligou "Mostrar minha atividade" (vale também para as antigas).
 export async function buscarAtividadeDeQuemSegue(
   userId: string,
   quantidade = 8,
@@ -91,7 +92,10 @@ export async function buscarAtividadeDeQuemSegue(
   return prisma.activity.findMany({
     where: {
       isPublic: true,
-      actor: { followers: { some: { followerId: userId } } },
+      actor: {
+        activityPublic: true,
+        followers: { some: { followerId: userId } },
+      },
     },
     orderBy: { createdAt: "desc" },
     take: quantidade,

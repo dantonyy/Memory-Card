@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
 import { BibliotecaDoPerfil } from "./BibliotecaDoPerfil";
 import { EstatisticasDoPerfil } from "./EstatisticasDoPerfil";
 import { VitrineDoPerfil } from "./VitrineDoPerfil";
@@ -26,7 +28,21 @@ export async function AbasDoPerfil({
   const { aba, status, jogo } = await searchParams;
   const t = await getTranslations("PerfilPublico");
 
-  const ativa = escolherAba(aba, status);
+  // Biblioteca privada: só a própria pessoa vê a aba. Para os outros ela some, e um
+  // link direto para ela cai na Visão geral.
+  const [dono, sessao] = await Promise.all([
+    prisma.user.findUnique({
+      where: { username: usuario.toLowerCase() },
+      select: { id: true, libraryPublic: true },
+    }),
+    obterSessao(),
+  ]);
+  const veBiblioteca =
+    !dono || dono.libraryPublic || sessao?.user.id === dono.id;
+
+  const abaPedida = escolherAba(aba, status);
+  const ativa: AbaDoPerfil =
+    abaPedida === "biblioteca" && !veBiblioteca ? "visao" : abaPedida;
 
   const abas: { valor: AbaDoPerfil; href: string; texto: string }[] = [
     { valor: "visao", href: `/u/${usuario}`, texto: t("abaVisaoGeral") },
@@ -48,7 +64,9 @@ export async function AbasDoPerfil({
         aria-label={t("abasDoPerfil")}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0"
       >
-        {abas.map((item) => (
+        {abas
+          .filter((item) => item.valor !== "biblioteca" || veBiblioteca)
+          .map((item) => (
           <Link
             key={item.valor}
             href={item.href}
