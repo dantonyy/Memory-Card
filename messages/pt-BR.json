@@ -147,7 +147,8 @@
     "botao": "Entrar",
     "enviando": "Entrando...",
     "criarConta": "Criar uma conta",
-    "erroCredenciais": "E-mail, usuário ou senha incorretos."
+    "erroCredenciais": "E-mail, usuário ou senha incorretos.",
+    "esqueciSenha": "Esqueci minha senha"
   },
   "Social": {
     "discord": "Continuar com Discord",
@@ -872,5 +873,15 @@
       "linkAlternativo": "Se o botão não funcionar, copie e cole este endereço no navegador:"
     },
     "rodape": "Memory Card"
+  },
+  "EsqueciSenha": {
+    "titulo": "Esqueci minha senha",
+    "explicacao": "Digite o e-mail da sua conta e enviaremos um link para você escolher uma nova senha.",
+    "email": "E-mail",
+    "botao": "Enviar link",
+    "enviando": "Enviando...",
+    "enviado": "Se existir uma conta com esse e-mail, enviamos o link. Confira também a caixa de spam.",
+    "erroGeral": "Não foi possível enviar agora. Tente de novo em instantes.",
+    "voltar": "Voltar para entrar"
   }
 }

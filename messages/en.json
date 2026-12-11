@@ -147,7 +147,8 @@
     "botao": "Sign in",
     "enviando": "Signing in...",
     "criarConta": "Create an account",
-    "erroCredenciais": "Incorrect email, username or password."
+    "erroCredenciais": "Incorrect email, username or password.",
+    "esqueciSenha": "Forgot my password"
   },
   "Social": {
     "discord": "Continue with Discord",
@@ -872,5 +873,15 @@
       "linkAlternativo": "If the button doesn't work, copy and paste this address into your browser:"
     },
     "rodape": "Memory Card"
+  },
+  "EsqueciSenha": {
+    "titulo": "Forgot my password",
+    "explicacao": "Enter your account e-mail and we'll send you a link to choose a new password.",
+    "email": "E-mail",
+    "botao": "Send link",
+    "enviando": "Sending...",
+    "enviado": "If an account exists with this e-mail, we sent the link. Check your spam folder too.",
+    "erroGeral": "Couldn't send right now. Please try again in a moment.",
+    "voltar": "Back to sign in"
   }
 }

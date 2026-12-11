@@ -65,6 +65,13 @@ export function FormularioEntrar() {
         />
       </label>
 
+      <Link
+        href="/esqueci-senha"
+        className="-mt-2 self-end text-sm font-semibold text-primaria-clara"
+      >
+        {t("esqueciSenha")}
+      </Link>
+
       {erro && (
         <p role="alert" className="text-sm text-rose-300">
           {erro}
