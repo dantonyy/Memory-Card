@@ -10,9 +10,11 @@ import { useRouter } from "@/i18n/navigation";
 export function AvisoDoResultado({
   steam,
   erroDiscord,
+  discordOk,
 }: {
   steam: "ok" | "erro" | "emUso" | null;
   erroDiscord: boolean;
+  discordOk: boolean;
 }) {
   const t = useTranslations("Conexoes");
   const router = useRouter();
@@ -20,7 +22,7 @@ export function AvisoDoResultado({
 
   useEffect(() => {
     if (jaMostrou.current) return;
-    if (!steam && !erroDiscord) return;
+    if (!steam && !erroDiscord && !discordOk) return;
     jaMostrou.current = true;
 
     if (steam === "ok") {
@@ -30,11 +32,13 @@ export function AvisoDoResultado({
     }
     if (erroDiscord) {
       toast.error(t("erroDiscord"), { id: "resultado-discord" });
+    } else if (discordOk) {
+      toast.success(t("resultadoDiscordOk"), { id: "resultado-discord" });
     }
 
-    // Tira ?steam=... e ?error=... do endereço
+    // Tira ?steam=..., ?discord=... e ?error=... do endereço
     router.replace("/conexoes");
-  }, [steam, erroDiscord, router, t]);
+  }, [steam, erroDiscord, discordOk, router, t]);
 
   return null;
 }

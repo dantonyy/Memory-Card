@@ -20,7 +20,7 @@ const CHAVES_DO_RESULTADO = {
 export async function Conexoes({
   searchParams,
 }: {
-  searchParams: Promise<{ steam?: string; error?: string }>;
+  searchParams: Promise<{ steam?: string; discord?: string; error?: string }>;
 }) {
   const t = await getTranslations("Conexoes");
   const format = await getFormatter();
@@ -40,7 +40,8 @@ export async function Conexoes({
     );
   }
 
-  const { steam, error: erroDaUrl } = await searchParams;
+  const { steam, discord: discordNaUrl, error: erroDaUrl } =
+    await searchParams;
   const chaveResultado =
     steam && steam in CHAVES_DO_RESULTADO
       ? CHAVES_DO_RESULTADO[steam as keyof typeof CHAVES_DO_RESULTADO]
@@ -71,7 +72,11 @@ export async function Conexoes({
   return (
     <div className="grid gap-4 md:grid-cols-2 md:items-start">
       {/* Resultado da volta da Steam/Discord, mostrado como aviso no topo da tela */}
-      <AvisoDoResultado steam={chaveResultado} erroDiscord={Boolean(erroDaUrl)} />
+      <AvisoDoResultado
+        steam={chaveResultado}
+        erroDiscord={Boolean(erroDaUrl)}
+        discordOk={discordNaUrl === "ok" && !erroDaUrl}
+      />
 
       {/* Steam */}
       <section

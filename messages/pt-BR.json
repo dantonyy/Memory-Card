@@ -243,7 +243,8 @@
     "desvinculando": "Desvinculando...",
     "desvinculadaSteam": "Conta Steam desvinculada.",
     "desvinculadaDiscord": "Conta Discord desvinculada.",
-    "conectandoDiscord": "Abrindo o Discord para você entrar..."
+    "conectandoDiscord": "Abrindo o Discord para você entrar...",
+    "resultadoDiscordOk": "Conta Discord vinculada."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",
@@ -582,7 +583,11 @@
     "importarModalLidos": "desejos lidos até agora",
     "importarModalGravando": "desejos sendo gravados",
     "importarModalNaoFeche": "Não feche esta página. Leva só alguns instantes.",
-    "importarCancelar": "Cancelar"
+    "importarCancelar": "Cancelar",
+    "avisoAtualizando": "Atualizando a sua conta...",
+    "avisoAtualizada": "Conta atualizada.",
+    "avisoRemovendo": "Removendo a conta...",
+    "avisoRemovida": "Conta removida."
   },
   "GachaEstatisticas": {
     "titulo": "Histórico de desejos",

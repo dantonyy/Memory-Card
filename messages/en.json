@@ -243,7 +243,8 @@
     "desvinculando": "Unlinking...",
     "desvinculadaSteam": "Steam account unlinked.",
     "desvinculadaDiscord": "Discord account unlinked.",
-    "conectandoDiscord": "Opening Discord so you can sign in..."
+    "conectandoDiscord": "Opening Discord so you can sign in...",
+    "resultadoDiscordOk": "Discord account linked."
   },
   "BuscaGlobal": {
     "jogos": "Games",
@@ -582,7 +583,11 @@
     "importarModalLidos": "wishes read so far",
     "importarModalGravando": "wishes being saved",
     "importarModalNaoFeche": "Don't close this page. It only takes a moment.",
-    "importarCancelar": "Cancel"
+    "importarCancelar": "Cancel",
+    "avisoAtualizando": "Updating your account...",
+    "avisoAtualizada": "Account updated.",
+    "avisoRemovendo": "Removing the account...",
+    "avisoRemovida": "Account removed."
   },
   "GachaEstatisticas": {
     "titulo": "Wish history",

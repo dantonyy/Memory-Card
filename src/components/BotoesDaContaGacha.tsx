@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { atualizarContaEnka, removerContaGacha } from "@/lib/acoes-gacha";
 import { useTextoDoErroGacha } from "./useTextoDoErroGacha";
 
@@ -20,76 +21,83 @@ export function BotoesDaContaGacha({
   const textoDoErro = useTextoDoErroGacha();
   const [pendente, iniciar] = useTransition();
   const [confirmando, setConfirmando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
 
+  // Aviso de "carregando" que vira sucesso ou erro quando termina
   function atualizar() {
-    setErro(null);
+    const aviso = toast.loading(t("avisoAtualizando"));
     iniciar(async () => {
-      const resultado = await atualizarContaEnka(id);
-      if (!resultado.ok) setErro(textoDoErro(resultado));
+      try {
+        const resultado = await atualizarContaEnka(id);
+        if (resultado.ok) {
+          toast.success(t("avisoAtualizada"), { id: aviso });
+        } else {
+          toast.error(textoDoErro(resultado), { id: aviso, duration: 10000 });
+        }
+      } catch {
+        toast.error(t("avisoFalha"), { id: aviso, duration: 10000 });
+      }
     });
   }
 
   function remover() {
-    setErro(null);
+    const aviso = toast.loading(t("avisoRemovendo"));
     iniciar(async () => {
-      const resultado = await removerContaGacha(id);
-      if (!resultado.ok) {
-        setErro(textoDoErro(resultado));
+      try {
+        const resultado = await removerContaGacha(id);
+        if (resultado.ok) {
+          toast.success(t("avisoRemovida"), { id: aviso });
+        } else {
+          setConfirmando(false);
+          toast.error(textoDoErro(resultado), { id: aviso, duration: 10000 });
+        }
+      } catch {
         setConfirmando(false);
+        toast.error(t("avisoFalha"), { id: aviso, duration: 10000 });
       }
     });
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        {atualizavel && !confirmando && (
+    <div className="flex flex-wrap gap-2">
+      {atualizavel && !confirmando && (
+        <button
+          type="button"
+          onClick={atualizar}
+          disabled={pendente}
+          className={classeDoBotao}
+        >
+          {pendente ? t("aguarde") : t("atualizar")}
+        </button>
+      )}
+
+      {confirmando ? (
+        <>
           <button
             type="button"
-            onClick={atualizar}
+            onClick={remover}
+            disabled={pendente}
+            className={`${classeDoBotao} text-destaque`}
+          >
+            {pendente ? t("aguarde") : t("confirmarRemover")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmando(false)}
             disabled={pendente}
             className={classeDoBotao}
           >
-            {pendente ? t("aguarde") : t("atualizar")}
+            {t("cancelar")}
           </button>
-        )}
-
-        {confirmando ? (
-          <>
-            <button
-              type="button"
-              onClick={remover}
-              disabled={pendente}
-              className={`${classeDoBotao} text-destaque`}
-            >
-              {pendente ? t("aguarde") : t("confirmarRemover")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmando(false)}
-              disabled={pendente}
-              className={classeDoBotao}
-            >
-              {t("cancelar")}
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirmando(true)}
-            disabled={pendente}
-            className={classeDoBotao}
-          >
-            {t("remover")}
-          </button>
-        )}
-      </div>
-
-      {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
-          {erro}
-        </p>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirmando(true)}
+          disabled={pendente}
+          className={classeDoBotao}
+        >
+          {t("remover")}
+        </button>
       )}
     </div>
   );

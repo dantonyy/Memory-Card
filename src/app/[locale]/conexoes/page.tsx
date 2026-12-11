@@ -9,7 +9,7 @@ import { VisibilidadeDasConexoes } from "@/components/VisibilidadeDasConexoes";
 export default async function ConexoesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ steam?: string; error?: string }>;
+  searchParams: Promise<{ steam?: string; discord?: string; error?: string }>;
 }) {
   const t = await getTranslations("Conexoes");
 
