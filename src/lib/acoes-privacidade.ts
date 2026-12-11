@@ -1,24 +1,27 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 
-export type CampoDePrivacidade = "atividade" | "biblioteca";
+export type CampoDePrivacidade = "perfil" | "atividade" | "biblioteca";
 
 // Lê as escolhas de privacidade de quem está logado (true = público).
 export async function buscarMinhaPrivacidade(): Promise<{
+  perfil: boolean;
   atividade: boolean;
   biblioteca: boolean;
 }> {
   const sessao = await obterSessao();
-  if (!sessao) return { atividade: true, biblioteca: true };
+  if (!sessao) return { perfil: true, atividade: true, biblioteca: true };
 
   const usuario = await prisma.user.findUnique({
     where: { id: sessao.user.id },
-    select: { activityPublic: true, libraryPublic: true },
+    select: { profilePublic: true, activityPublic: true, libraryPublic: true },
   });
 
   return {
+    perfil: usuario?.profilePublic ?? true,
     atividade: usuario?.activityPublic ?? true,
     biblioteca: usuario?.libraryPublic ?? true,
   };
@@ -34,6 +37,14 @@ export async function definirPrivacidade(
   if (!sessao || typeof publico !== "boolean") return { ok: false };
 
   switch (campo) {
+    case "perfil":
+      await prisma.user.update({
+        where: { id: sessao.user.id },
+        data: { profilePublic: publico },
+      });
+      // O perfil (e os botões de seguir) mudam de aparência para os visitantes
+      revalidatePath("/", "layout");
+      return { ok: true };
     case "atividade":
       await prisma.user.update({
         where: { id: sessao.user.id },

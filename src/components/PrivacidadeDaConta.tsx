@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { useEffect, useState, useTransition } from "react";
 import {
   buscarMinhaPrivacidade,
@@ -8,7 +9,7 @@ import {
   type CampoDePrivacidade,
 } from "@/lib/acoes-privacidade";
 
-type Escolhas = { atividade: boolean; biblioteca: boolean };
+type Escolhas = { perfil: boolean; atividade: boolean; biblioteca: boolean };
 
 // Privacidade da conta (em Configurações): interruptores que salvam na hora.
 // Ligado = público para os outros. O dono sempre vê tudo.
@@ -34,12 +35,23 @@ export function PrivacidadeDaConta() {
     const novoValor = !escolhas[campo];
     setErro(false);
     setEscolhas({ ...escolhas, [campo]: novoValor });
+    const idDoAviso = `privacidade-${campo}`;
     iniciar(async () => {
+      toast.loading(t("avisoSalvando"), { id: idDoAviso });
       const resultado = await definirPrivacidade(campo, novoValor);
       if (!resultado.ok) {
         setEscolhas(anterior);
         setErro(true);
+        toast.error(t("erro"), { id: idDoAviso });
+        return;
       }
+      const texto =
+        campo === "perfil"
+          ? novoValor
+            ? t("avisoPerfilPublico")
+            : t("avisoPerfilPrivado")
+          : t("avisoSalvo");
+      toast.success(texto, { id: idDoAviso });
     });
   }
 
@@ -48,6 +60,11 @@ export function PrivacidadeDaConta() {
     titulo: string;
     ajuda: string;
   }[] = [
+    {
+      campo: "perfil",
+      titulo: t("perfil"),
+      ajuda: t("perfilAjuda"),
+    },
     {
       campo: "atividade",
       titulo: t("atividade"),
@@ -87,7 +104,7 @@ export function PrivacidadeDaConta() {
                 >
                   {linha.titulo}
                 </span>
-                <span className="text-xs text-texto-suave">{linha.ajuda}</span>
+                <span className="text-sm text-texto-suave">{linha.ajuda}</span>
               </div>
 
               <button

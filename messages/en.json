@@ -761,7 +761,13 @@
     "atividadeAjuda": "People who follow me see what I did on Home: games added, status changes and ratings.",
     "biblioteca": "Show my library",
     "bibliotecaAjuda": "Visitors see the Library tab and the header numbers (games, completed and hours). When off, only you see them.",
-    "erro": "Could not save. Please try again."
+    "erro": "Could not save. Please try again.",
+    "perfil": "Public profile",
+    "perfilAjuda": "On, anyone can see your profile and follow you. Off, people who do not follow you see only the header (photo, name, @username and About me) and must request to follow; you accept or decline. People who already follow you keep following.",
+    "avisoSalvando": "Saving...",
+    "avisoSalvo": "Preference saved.",
+    "avisoPerfilPublico": "Your profile is now public.",
+    "avisoPerfilPrivado": "Your profile is now private. New people must request to follow."
   },
   "NomeDeUsuarioObrigatorio": {
     "titulo": "Choose your username",

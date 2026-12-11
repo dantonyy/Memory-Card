@@ -761,7 +761,13 @@
     "atividadeAjuda": "Quem me segue vê no Início o que eu fiz: jogos adicionados, mudanças de status e notas.",
     "biblioteca": "Mostrar minha biblioteca",
     "bibliotecaAjuda": "Os visitantes veem a aba Biblioteca e os números do cabeçalho (jogos, zerados e horas). Desligado, só você vê.",
-    "erro": "Não foi possível salvar. Tente de novo."
+    "erro": "Não foi possível salvar. Tente de novo.",
+    "perfil": "Perfil público",
+    "perfilAjuda": "Ligado, qualquer pessoa vê o seu perfil e pode seguir você. Desligado, quem não segue você vê só o cabeçalho (foto, nome, @usuário e Sobre mim) e precisa pedir para seguir; você aceita ou recusa. Quem já segue continua seguindo.",
+    "avisoSalvando": "Salvando...",
+    "avisoSalvo": "Preferência salva.",
+    "avisoPerfilPublico": "Seu perfil agora é público.",
+    "avisoPerfilPrivado": "Seu perfil agora é privado. Novas pessoas precisam pedir para seguir."
   },
   "NomeDeUsuarioObrigatorio": {
     "titulo": "Escolha seu nome de usuário",
