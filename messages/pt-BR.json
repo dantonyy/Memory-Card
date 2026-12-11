@@ -488,7 +488,10 @@
     "perfilPrivadoTitulo": "Este perfil é privado",
     "perfilPrivadoTexto": "Peça para seguir no botão acima. Quando a pessoa aceitar, você vê a vitrine, a biblioteca e as estatísticas dela.",
     "perfilPrivadoPendente": "Seu pedido foi enviado. Quando a pessoa aceitar, você passa a ver o perfil completo.",
-    "perfilPrivadoEntrar": "Entre na sua conta para pedir para seguir e ver o perfil completo."
+    "perfilPrivadoEntrar": "Entre na sua conta para pedir para seguir e ver o perfil completo.",
+    "seloAmigos": "Amigos",
+    "seloAmigosDica": "Vocês se seguem",
+    "seloSegueVoce": "Segue você"
   },
   "Gacha": {
     "titulo": "Contas de gacha",
@@ -809,5 +812,26 @@
     "erroGenerico": "Não foi possível salvar a senha. Tente de novo.",
     "avisoCriada": "Senha criada. Agora você também pode entrar com e-mail e senha.",
     "avisoTrocada": "Senha alterada. Os outros aparelhos foram desconectados."
+  },
+  "GerenciarSeguidores": {
+    "pedidosTitulo": "Pedidos para seguir",
+    "pedidosAjuda": "Com o perfil privado, quem quer seguir você precisa da sua aprovação. Aceite ou recuse aqui.",
+    "semPedidos": "Nenhum pedido no momento.",
+    "aceitar": "Aceitar",
+    "recusar": "Recusar",
+    "seguidoresTitulo": "Seus seguidores",
+    "seguidoresAjuda": "Quem segue você. Você pode remover alguém a qualquer momento, e a pessoa não é avisada.",
+    "semSeguidores": "Ainda não tem seguidores.",
+    "remover": "Remover",
+    "removendo": "Removendo...",
+    "removerTitulo": "Remover seguidor?",
+    "removerTexto": "{nome} deixa de seguir você. A pessoa não é avisada. Se o seu perfil for privado, ela precisa pedir para seguir de novo.",
+    "cancelar": "Cancelar",
+    "confirmarRemover": "Remover",
+    "salvando": "Salvando...",
+    "avisoAceito": "Pedido aceito. {nome} agora segue você.",
+    "avisoRecusado": "Pedido de {nome} recusado.",
+    "avisoRemovido": "{nome} foi removido dos seus seguidores.",
+    "erro": "Não foi possível concluir. Tente de novo."
   }
 }

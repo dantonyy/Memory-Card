@@ -71,6 +71,23 @@ export async function buscarListaDePessoas(
         )
       : new Map<string, "PENDING" | "ACCEPTED">();
 
+  // Dessas pessoas, quais seguem a mim (para o selo "Amigos" / "Segue você")
+  const elesMeSeguem =
+    meuId && pessoas.length > 0
+      ? new Set(
+          (
+            await prisma.follow.findMany({
+              where: {
+                followingId: meuId,
+                status: "ACCEPTED",
+                followerId: { in: pessoas.map((pessoa) => pessoa.id) },
+              },
+              select: { followerId: true },
+            })
+          ).map((ligacao) => ligacao.followerId),
+        )
+      : new Set<string>();
+
   return {
     dono,
     pessoas: pessoas.map((pessoa) => ({
@@ -81,6 +98,12 @@ export async function buscarListaDePessoas(
           ? "PENDENTE"
           : "NENHUM") as "NENHUM" | "PENDENTE" | "SEGUINDO",
       souEu: pessoa.id === meuId,
+      // amigos = nos seguimos; segueVoce = ela me segue e eu não sigo de volta
+      relacao: (elesMeSeguem.has(pessoa.id)
+        ? meuEstado.get(pessoa.id) === "ACCEPTED"
+          ? "amigos"
+          : "segueVoce"
+        : null) as "amigos" | "segueVoce" | null,
     })),
   };
 }

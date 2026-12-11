@@ -8,6 +8,7 @@ import { ConexoesDoPerfil } from "@/components/ConexoesDoPerfil";
 import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
 import { NumerosDaBiblioteca } from "@/components/NumerosDaBiblioteca";
+import { SeloDeAmizade } from "@/components/SeloDeAmizade";
 import { Link } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -69,6 +70,21 @@ export async function CabecalhoDoPerfil({
       : minhaLigacao?.status === "PENDING"
         ? "PENDENTE"
         : "NENHUM";
+  // Esta pessoa me segue? (para o selo "Amigos" / "Segue você")
+  const eleMeSegue =
+    sessao && !souEu
+      ? (
+          await prisma.follow.findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: pessoa.id,
+                followingId: sessao.user.id,
+              },
+            },
+            select: { status: true },
+          })
+        )?.status === "ACCEPTED"
+      : false;
   // Perfil privado: quem ainda não foi aceito vê só este cabeçalho
   const podeVer =
     pessoa.profilePublic || souEu || minhaLigacao?.status === "ACCEPTED";
@@ -157,13 +173,22 @@ export async function CabecalhoDoPerfil({
             )}
 
             {!souEu && (
-              <div className="mt-3 flex justify-center md:justify-start">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-3 md:justify-start">
                 {sessao ? (
-                  <BotaoSeguir
-                    alvoId={pessoa.id}
-                    estado={estadoDoSeguir}
-                    alvoPrivado={!pessoa.profilePublic}
-                  />
+                  <>
+                    <BotaoSeguir
+                      alvoId={pessoa.id}
+                      estado={estadoDoSeguir}
+                      alvoPrivado={!pessoa.profilePublic}
+                    />
+                    {eleMeSegue && (
+                      <SeloDeAmizade
+                        tipo={
+                          estadoDoSeguir === "SEGUINDO" ? "amigos" : "segueVoce"
+                        }
+                      />
+                    )}
+                  </>
                 ) : (
                   <Link
                     href="/entrar"

@@ -7,6 +7,7 @@ import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotaoSeguir } from "./BotaoSeguir";
 import { PerfilPrivado } from "./PerfilPrivado";
+import { SeloDeAmizade } from "./SeloDeAmizade";
 
 export async function ListaDePessoas({
   params,
@@ -78,6 +79,11 @@ export async function ListaDePessoas({
                   {arroba && (
                     <span className="block truncate text-sm text-texto-suave">
                       @{arroba}
+                    </span>
+                  )}
+                  {pessoa.relacao && (
+                    <span className="mt-1 block">
+                      <SeloDeAmizade tipo={pessoa.relacao} />
                     </span>
                   )}
                 </span>

@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Aparencia } from "./Aparencia";
 import { EscolherBordaDoAvatar } from "./EscolherBordaDoAvatar";
 import { EscolherCapaDoPerfil } from "./EscolherCapaDoPerfil";
 import { FormularioPerfil } from "./FormularioPerfil";
+import { MeusSeguidores } from "./MeusSeguidores";
+import { PedidosDeSeguidor } from "./PedidosDeSeguidor";
 import { PrivacidadeDaConta } from "./PrivacidadeDaConta";
 import { SegurancaDaConta } from "./SegurancaDaConta";
 
@@ -94,7 +97,17 @@ export async function ConfiguracoesComMenu({
 
         {ativa === "conta" && <SegurancaDaConta />}
 
-        {ativa === "privacidade" && <PrivacidadeDaConta />}
+        {ativa === "privacidade" && (
+          <>
+            <PrivacidadeDaConta />
+            <Suspense fallback={null}>
+              <PedidosDeSeguidor />
+            </Suspense>
+            <Suspense fallback={null}>
+              <MeusSeguidores />
+            </Suspense>
+          </>
+        )}
 
         {ativa === "personalizacao" && <Aparencia />}
       </section>

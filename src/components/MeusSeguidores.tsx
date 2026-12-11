@@ -1,0 +1,77 @@
+import { getTranslations } from "next-intl/server";
+import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
+import { Avatar } from "./Avatar";
+import { BotaoRemoverSeguidor } from "./BotaoRemoverSeguidor";
+
+// Quem me segue, com a opção de remover (em Configurações > Privacidade)
+export async function MeusSeguidores() {
+  const [t, sessao] = await Promise.all([
+    getTranslations("GerenciarSeguidores"),
+    obterSessao(),
+  ]);
+  if (!sessao) return null;
+
+  const seguidores = await prisma.follow.findMany({
+    where: { followingId: sessao.user.id, status: "ACCEPTED" },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: {
+      follower: {
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          displayUsername: true,
+          image: true,
+          bordaDoAvatar: true,
+        },
+      },
+    },
+  });
+
+  return (
+    <section
+      aria-labelledby="meus-seguidores-titulo"
+      className="flex flex-col gap-4"
+    >
+      <div className="flex flex-col gap-1">
+        <h2
+          id="meus-seguidores-titulo"
+          className="font-display text-2xl font-semibold"
+        >
+          {t("seguidoresTitulo")}
+        </h2>
+        <p className="text-sm text-texto-suave">{t("seguidoresAjuda")}</p>
+      </div>
+
+      {seguidores.length === 0 ? (
+        <p className="text-sm text-texto-suave">{t("semSeguidores")}</p>
+      ) : (
+        <ul className="divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
+          {seguidores.map(({ follower }) => (
+            <li key={follower.id} className="flex items-center gap-3 p-4">
+              <Avatar
+                image={follower.image}
+                nome={follower.name}
+                borda={follower.bordaDoAvatar}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">
+                  {follower.name}
+                </span>
+                <span className="block truncate text-sm text-texto-suave">
+                  @{follower.displayUsername ?? follower.username}
+                </span>
+              </span>
+              <BotaoRemoverSeguidor
+                seguidorId={follower.id}
+                nome={follower.name}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

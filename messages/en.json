@@ -488,7 +488,10 @@
     "perfilPrivadoTitulo": "This profile is private",
     "perfilPrivadoTexto": "Request to follow with the button above. Once they accept, you will see their showcase, library and stats.",
     "perfilPrivadoPendente": "Your request was sent. Once they accept, you will see the full profile.",
-    "perfilPrivadoEntrar": "Sign in to request to follow and see the full profile."
+    "perfilPrivadoEntrar": "Sign in to request to follow and see the full profile.",
+    "seloAmigos": "Friends",
+    "seloAmigosDica": "You follow each other",
+    "seloSegueVoce": "Follows you"
   },
   "Gacha": {
     "titulo": "Gacha accounts",
@@ -809,5 +812,26 @@
     "erroGenerico": "Could not save the password. Please try again.",
     "avisoCriada": "Password created. You can now also sign in with email and password.",
     "avisoTrocada": "Password changed. Your other devices were signed out."
+  },
+  "GerenciarSeguidores": {
+    "pedidosTitulo": "Follow requests",
+    "pedidosAjuda": "With a private profile, people who want to follow you need your approval. Accept or decline here.",
+    "semPedidos": "No requests right now.",
+    "aceitar": "Accept",
+    "recusar": "Decline",
+    "seguidoresTitulo": "Your followers",
+    "seguidoresAjuda": "People who follow you. You can remove someone at any time, and they are not notified.",
+    "semSeguidores": "No followers yet.",
+    "remover": "Remove",
+    "removendo": "Removing...",
+    "removerTitulo": "Remove follower?",
+    "removerTexto": "{nome} will stop following you. They are not notified. If your profile is private, they must request to follow again.",
+    "cancelar": "Cancel",
+    "confirmarRemover": "Remove",
+    "salvando": "Saving...",
+    "avisoAceito": "Request accepted. {nome} now follows you.",
+    "avisoRecusado": "Request from {nome} declined.",
+    "avisoRemovido": "{nome} was removed from your followers.",
+    "erro": "Could not finish. Try again."
   }
 }
