@@ -883,5 +883,18 @@
     "enviado": "Se existir uma conta com esse e-mail, enviamos o link. Confira também a caixa de spam.",
     "erroGeral": "Não foi possível enviar agora. Tente de novo em instantes.",
     "voltar": "Voltar para entrar"
+  },
+  "RedefinirSenha": {
+    "titulo": "Escolha uma nova senha",
+    "novaSenha": "Nova senha",
+    "confirmarSenha": "Confirmar nova senha",
+    "dica": "Mínimo de 8 caracteres.",
+    "botao": "Salvar nova senha",
+    "salvando": "Salvando...",
+    "sucesso": "Senha alterada! Entre com a nova senha.",
+    "senhasDiferentes": "As senhas não são iguais.",
+    "linkInvalido": "Este link é inválido ou expirou. Peça um novo.",
+    "pedirNovo": "Pedir um novo link",
+    "erroGeral": "Não foi possível salvar agora. Tente de novo."
   }
 }

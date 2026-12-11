@@ -883,5 +883,18 @@
     "enviado": "If an account exists with this e-mail, we sent the link. Check your spam folder too.",
     "erroGeral": "Couldn't send right now. Please try again in a moment.",
     "voltar": "Back to sign in"
+  },
+  "RedefinirSenha": {
+    "titulo": "Choose a new password",
+    "novaSenha": "New password",
+    "confirmarSenha": "Confirm new password",
+    "dica": "At least 8 characters.",
+    "botao": "Save new password",
+    "salvando": "Saving...",
+    "sucesso": "Password changed! Sign in with your new password.",
+    "senhasDiferentes": "The passwords don't match.",
+    "linkInvalido": "This link is invalid or has expired. Request a new one.",
+    "pedirNovo": "Request a new link",
+    "erroGeral": "Couldn't save right now. Please try again."
   }
 }
