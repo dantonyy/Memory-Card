@@ -75,8 +75,16 @@ STEAM_API_KEY="..."
 
 # Fotos de perfil (Vercel Blob): token do armazenamento "avatares"
 BLOB_READ_WRITE_TOKEN="..."
+
+# E-mail (Resend): recuperar senha. Em modo de teste só entrega ao e-mail da conta do Resend
+RESEND_API_KEY="..."
+EMAIL_REMETENTE="onboarding@resend.dev"
+EMAIL_DE_TESTE="e-mail-da-sua-conta-do-resend"
 ```
 
+- A `RESEND_API_KEY` vem do painel do Resend (API Keys). Sem ela o app funciona, só não envia
+  e-mails (a recuperação de senha não chega). Para testar o envio:
+  `pnpm exec tsx --env-file=.env scripts/testar-email.ts`.
 - Confirme que o `.env` está no `.gitignore` e **nunca** aparece no `git status`.
 - O arquivo `.env.example` do repositório tem só valores falsos, como modelo.
 - O `BLOB_READ_WRITE_TOKEN` vem do painel da Vercel (Storage > `avatares` > Projects >
@@ -152,6 +160,10 @@ progresso e, no fim, `Itens novos inseridos: ~350`, `Itens que já existiam e re
 - Rode também quando sair personagem ou arma nova no jogo.
 - Sem esse passo a página de histórico funciona, mas mostra a inicial do nome no lugar
   dos ícones.
+- **Honkai: Star Rail:** o catálogo é criado a partir dos desejos já importados. Depois de
+  importar o histórico do HSR, rode
+  `pnpm exec tsx --env-file=.env scripts/gacha-catalogo-hsr-sincronizar.ts` (e de novo
+  quando vierem itens novos). Sem isso, as telas do HSR mostram a inicial do nome.
 - O **histórico de desejos importado** num computador não existe no outro (cada PC tem o
   seu banco). Em desenvolvimento, o comando gerado pelo botão "Importar histórico" aponta
   para `http://localhost:3000`, então só funciona no próprio PC em que o app está rodando.

@@ -11,10 +11,11 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 1. Publicar e testar online (Steam, edição de perfil, cadastro por e-mail, perfil privado)
    antes de convidar os amigos. **Antes do push de produção, aplicar na Neon as migrations
    `cor_do_site` e `perfil_privado`** (ver `deploy.md`, "Publicando com migrations")
-2. Configurações: trocar o e-mail, e recuperar senha e verificar e-mail (precisam do Resend e,
-   provavelmente, de um domínio próprio; ver "Conta e login")
-3. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
-   Estatísticas (hoje mostram "em breve")
+2. Configurações: trocar o e-mail e verificar e-mail. A recuperação de senha já funciona,
+   mas em **modo de teste** do Resend (só chega ao e-mail da conta do Resend); para valer
+   para todos é preciso um domínio próprio verificado (ver "Conta e login")
+3. Zenless Zone Zero: importador do histórico e painel nas Estatísticas (hoje mostra "em
+   breve"). O Honkai: Star Rail já tem importador e painel de pity
 4. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
 5. Bordas de avatar mais elaboradas
 6. Posts e comunidade (fórum por jogo)
@@ -61,10 +62,20 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
   mostra pedidos; outras notificações entram na mesma lista)
 - Atividades `RATED` e `FOLLOWED` registradas (a nota repetida na mesma janela atualiza o
   evento em vez de duplicar)
+- **E-mail com Resend em modo de teste** (`src/lib/email.ts`) e **recuperação de senha
+  completa** (2026-12-11): "Esqueci minha senha" em Entrar, e-mail com o link, tela de
+  redefinir senha (mínimo de 8 caracteres). Ver `design.md`, "E-mails e recuperação de senha"
+- **Arknights: Endfield** só com cartão manual (UID, servidor, apelido, nível): o jogo não
+  expõe mais o link do histórico (ver `design.md`, "Arknights: Endfield")
+- **Honkai: Star Rail**: importação do histórico de desejos pelo site (mesmo fluxo do
+  Genshin) e painel de Estatísticas só com **pity** (sem 50/50). Ver `design.md`,
+  "Honkai: Star Rail"
+- Janela de andamento ao importar o histórico (Genshin e HSR): passos, contador grande e
+  bloqueio de fechar durante a importação
 
 ## Gacha
 
-### Como funciona hoje (Genshin Impact)
+### Como funciona hoje (Genshin Impact e Honkai: Star Rail)
 
 - Contas de gacha no perfil (Genshin, Honkai: Star Rail e Zenless): dados básicos pela
   Enka ou cadastro manual. O dono só vincula contas de jogos que tem na biblioteca
@@ -85,6 +96,13 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
   nome na cor da raridade
 - Os dados do catálogo ficam **no banco, não no Git**: em cada computador, depois das
   migrations, rodar `scripts/gacha-catalogo-sincronizar.ts`
+- **Honkai: Star Rail:** mesmo fluxo de importação (`/api/gacha/importar/script?jogo=HSR`),
+  com o servidor buscando o histórico num endereço fixo da HoYoverse. A página
+  `/u/<usuario>/gacha/hsr` e o cartão do perfil mostram pity (personagem 90, cone de luz
+  80, padrão 90), médias, 5★, coleção (eidolons E e sobreposições S) e "sua sorte" só com
+  a média por 5★. **Não calculam 50/50** (ver pendência abaixo). O catálogo do HSR vem de
+  `scripts/gacha-catalogo-hsr-sincronizar.ts`, que cria itens 4★/5★ a partir dos desejos
+  já importados
 
 ### Pendências
 
@@ -92,11 +110,24 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
       falta a tela e a ação) e **paimon.moe** (JSON; o `.xlsx` depende dos cabeçalhos da
       planilha, ainda não vistos). Regras: importar só desejos mais antigos que o primeiro
       já guardado; `recordId` sintético sem colidir; raridade pelo catálogo
-- [ ] Honkai: Star Rail e Zenless Zone Zero: outros endereços de API e regras de pity
-      próprias (a pesquisar antes de implementar)
+- [ ] Zenless Zone Zero: endereço de API e regras de pity próprias (a pesquisar antes de
+      implementar)
+- [ ] **HSR, 50/50:** desde a versão 3.2 o "Celestial Invitation" deixa a pessoa escolher 7
+      personagens (padrão ou limitados) que podem sair ao perder o 50/50; por isso "5★ na
+      lista padrão = perdeu" não vale mais. O jeito certo é um catálogo de banners (o
+      `gacha_id` de cada desejo já está em `bannerId`) com o destaque de cada um, mantido a
+      cada versão. Enquanto não existe, o HSR mostra só pity e o 5★ fica "indeterminado"
+- [ ] HSR: banners de colaboração (gacha_type 21 e 22) ainda não são importados
+- [ ] HSR: confirmar o tamanho de página da API (usamos 20; o jogo usa 5) e quanto
+      histórico ela guarda
+- [ ] HSR: o catálogo só tem os 4★/5★ que já apareceram nos desejos importados; rodar
+      `scripts/gacha-catalogo-hsr-sincronizar.ts` depois de importar itens novos (inclusive
+      no banco online) e avaliar sincronizar o catálogo completo pela Enka
 - [ ] Wuthering Waves
-- [ ] Arknights: Endfield: cartão manual; histórico só por arquivo de uma ferramenta local.
-      Nunca pedir token ao usuário
+- [ ] Arknights: Endfield: **só o cartão manual**, por decisão. Desde a versão 1.1 o log do
+      jogo não guarda mais o link do histórico; o único caminho restante exige o token da
+      conta (credencial mestra), que o site nunca vai pedir nem guardar. Reavaliar só se
+      surgir um jeito seguro (por exemplo, arquivo exportado por uma ferramenta local)
 - [ ] Estatísticas do perfil inteiro: jogo com mais e menos sorte, quantos desejos até
       ganhar um 50/50
 - [ ] Mais de uma conta de Genshin por pessoa: hoje a página mostra só a de histórico
@@ -195,10 +226,12 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Conta e login
 
-- [ ] Configurações > Conta e segurança: trocar o e-mail (precisa de um serviço de e-mail;
-      criar e trocar a senha já funcionam)
-- [ ] Recuperar senha por e-mail (precisa de um serviço de e-mail)
-- [ ] Verificação de e-mail
+- [ ] Configurações > Conta e segurança: trocar o e-mail (o Resend já está ligado; falta
+      `user.changeEmail`, o e-mail de confirmação e a tela em `SegurancaDaConta.tsx`)
+- [ ] Verificação de e-mail (`sendVerificationEmail` e `requireEmailVerification`)
+- [ ] **Domínio próprio no Resend:** sem ele, o Resend só entrega ao e-mail da própria conta
+      (`EMAIL_DE_TESTE`). Enquanto for assim, recuperar senha só funciona para essa pessoa;
+      as telas de verificação e troca de e-mail só podem exigir envio onde o envio é possível
 - [ ] Excluir conta e exportar os meus dados
 
 ## Adiado de propósito
@@ -213,6 +246,13 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## A verificar
 
+- [ ] **Gacha público por padrão?** `GachaAccount.historyPublic` nasce `false` no schema (e
+      a seção "Gacha" acima diz que o histórico começa privado), mas a regra do projeto é
+      "tudo nasce público". Decidir: mudar o padrão para `true` (migration) ou manter o gacha
+      como exceção e registrar em `design.md`
+- [ ] Confirmar se o e-mail de teste do Resend chegou (caixa de entrada ou spam)
+- [ ] Antes do próximo deploy: listar as migrations criadas desde o último push de
+      produção e aplicar todas na Neon (ver `deploy.md`, "Checklist do próximo deploy")
 - [ ] Conferir os números da página de histórico com o jogo (pity de cada banner e se o
       próximo 5★ é garantido ou 50/50); testar a página `/u/<usuario>/gacha/genshin`
       também no celular
@@ -250,8 +290,13 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
   - `gacha-catalogo-sincronizar.ts`: preenche `gacha_items` (nome, tipo, raridade e
     ícone) com os dados públicos da Enka. Rodar uma vez em cada computador; `--refazer`
     reconfere todos os ícones
-  - `genshin-historico-testar.ts` e `genshin-estatisticas-testar.ts`: testes de
-    desenvolvimento do histórico e dos cálculos do gacha (não usar em produção)
+  - `gacha-catalogo-hsr-sincronizar.ts`: cria no catálogo os itens 4★/5★ do HSR que já
+    aparecem nos desejos importados, com o ícone da Enka. Rodar depois de importar
+  - `genshin-historico-testar.ts`, `genshin-estatisticas-testar.ts` e
+    `hsr-estatisticas-testar.ts`: testes de desenvolvimento do histórico e dos cálculos do
+    gacha (não usar em produção)
+  - `testar-email.ts`: envia um e-mail de teste pelo Resend (precisa de `RESEND_API_KEY` e
+    `EMAIL_DE_TESTE` no `.env`)
 - Todo comando do Prisma precisa de `--config prisma7.config.ts`; depois de `generate`,
   reinicie o `pnpm dev`
 - Leituras do banco ficam dentro de `<Suspense>` (Cache Components)

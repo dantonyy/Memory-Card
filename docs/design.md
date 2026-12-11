@@ -295,6 +295,61 @@ Cada status tem a sua cara, só com cores do tema:
 | Abandonado  | destaque (rosa)                           |
 | Na estante  | cartão 2, texto suave (o mais discreto)   |
 
+## E-mails e recuperação de senha
+
+- Serviço: **Resend**, em `src/lib/email.ts` (`enviarEmail`). Os textos dos e-mails ficam nas
+  mensagens (`Email.*`), montados em `src/lib/emails-do-app.ts` com `createTranslator`, no
+  idioma da pessoa.
+- **Modo de teste:** sem domínio verificado o Resend só envia de `onboarding@resend.dev` e só
+  entrega ao e-mail da própria conta (`EMAIL_DE_TESTE`). O app sai do modo de teste sozinho
+  quando `EMAIL_REMETENTE` não termina em `@resend.dev`.
+- Fluxo de **esqueci minha senha**: link em Entrar > página `/esqueci-senha` (só pede o
+  e-mail; a resposta é sempre a mesma, exista a conta ou não) > e-mail com o link > página
+  `/redefinir-senha` (senha nova com no mínimo 8 caracteres). O envio é disparado sem
+  esperar (`void enviarEmail`), para o tempo de resposta não revelar se o e-mail existe.
+- Faltam: verificação de e-mail e troca de e-mail (ver `pendencias.md`).
+
+## Honkai: Star Rail
+
+- **Importação:** mesmo fluxo do Genshin (comando de uso único no PowerShell, link lido no
+  computador da pessoa, servidor busca o histórico). O script acha a pasta do jogo pelo
+  `Player.log` (`AppData\LocalLow\Cognosphere\Star Rail`), lê o arquivo `data_2` do cache
+  web e pega o último link `getGachaLog`. O arquivo fica **travado com o jogo aberto**: é
+  preciso fechar o jogo antes. O servidor só consulta um endereço fixo da HoYoverse e
+  confere região e jogo do link (`hkrpg_global`, região `prod_official_*`).
+- **Banners** (`gacha_type`): 1 padrão, 2 iniciante, 11 personagem, 12 cone de luz. As
+  colaborações (21 e 22) ainda não entram.
+- **Pity (regras confirmadas em fontes):** personagem 90 (50/50), cone de luz 80 (75/25),
+  padrão 90, iniciante 50; 4★ garantido a cada 10 em todos; o pity de cada tipo de banner
+  conta separado e passa de um banner para o próximo do mesmo tipo.
+- **Decisão (2026-12-11): o HSR mostra só pity, sem 50/50.** Desde a versão 3.2 o
+  "Celestial Invitation" deixa escolher 7 personagens (padrão ou limitados) que podem sair ao
+  perder o 50/50, então não dá mais para saber "ganhou ou perdeu" pela lista padrão. Com o
+  catálogo padrão vazio o 5★ fica "indeterminado" em vez de chutar. O caminho certo é um
+  catálogo de banners com o destaque de cada um (pendência).
+- **Telas:** o mesmo cartão do perfil e a mesma página de histórico do Genshin, com ajustes:
+  "banner de cone de luz", eidolons (E1 a E6) e sobreposições (S2 a S5) no lugar de
+  constelações e refinamentos, sem blocos de 50/50. Rota `/u/<usuario>/gacha/hsr`.
+- **Ícones:** da Enka (`/ui/hsr/SpriteOutput/AvatarRoundIcon/Avatar/<id>.png` e
+  `LightConeFigures/<id>.png`), guardados só como caminho no catálogo.
+
+## Arknights: Endfield
+
+- Só **cartão manual** (UID, servidor, apelido, nível). **Decisão:** não haverá importação de
+  desejos pelo site. O jogo, desde a versão 1.1, não escreve mais o link do histórico no log
+  (`HGWebview.log`), e o único caminho que sobra usa o token da conta da Gryphline/SKPORT,
+  que é uma credencial mestra. O site **nunca pede nem guarda** esse token.
+- O histórico do jogo continua guardado no servidor da Gryphline (desinstalar o jogo não
+  apaga); só não conseguimos lê-lo com segurança.
+
+## Janela de andamento da importação
+
+- Ao gerar o comando, o importador abre um `<dialog>` nativo com três etapas. Esperando: ícone
+  girando, comando, botão copiar e cancelar. Importando: contador grande de desejos e o aviso
+  "Não feche esta página"; Esc e botões ficam bloqueados nesse trecho. Fim: resultado e, se
+  falhou, "Gerar novo comando".
+- Motivo: a mensagem de espera e o contador eram discretos demais e a tela parecia travada.
+
 ## Temas futuros
 
 O visual é feito de variáveis (cores, raio dos cantos, espessura do pixel, fonte dos
@@ -357,3 +412,8 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 - **Selo de amizade discreto** ("Amigos" quando se seguem, "Segue você" quando só ela segue).
 - **Configurações em 4 seções**: Perfil, Conta e segurança, Privacidade e Personalização.
 - **Foto do perfil no Vercel Blob**, com envio pelo próprio site (JPG, PNG ou WebP, até 2 MB).
+- **E-mail pelo Resend, em modo de teste** até haver domínio próprio; recuperar senha por
+  e-mail já funciona.
+- **Arknights: Endfield só com cartão manual**; o site nunca pede o token da conta do jogo.
+- **HSR com só pity** (sem 50/50) enquanto não houver catálogo de banners com o destaque de
+  cada um.

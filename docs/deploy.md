@@ -69,6 +69,11 @@ dos painéis da Neon e do Discord, nunca do chat nem do Git.
 - `BLOB_READ_WRITE_TOKEN`: fotos de perfil (Vercel Blob, armazenamento público `avatares`).
   Entra no projeto ao ligar o armazenamento a ele (Storage > `avatares` > Projects), com a
   opção do token de leitura e escrita marcada, então normalmente já está cadastrada
+- `RESEND_API_KEY`, `EMAIL_REMETENTE`, `EMAIL_DE_TESTE`: e-mails (recuperar senha). **Ainda
+  não cadastradas na Vercel**; cadastrar quando o e-mail for ao ar. Em modo de teste o
+  Resend só entrega ao e-mail da própria conta (`EMAIL_DE_TESTE`) e só envia de
+  `onboarding@resend.dev`; ao verificar um domínio, `EMAIL_REMETENTE` passa a ser um
+  endereço desse domínio e o app sai do modo de teste sozinho
 - `BETTER_AUTH_SECRET`: **valor próprio do site online** (diferente do `.env` local)
 - `BETTER_AUTH_URL`: `https://memorycard-wheat.vercel.app` (também usado pelo retorno da
   Steam). Mudou o endereço do site? Atualizar aqui e refazer o deploy.
@@ -107,9 +112,27 @@ dia a dia não apontar para o banco online por engano.
   variável `ENABLE_EXPERIMENTAL_COREPACK=1` e refazer o deploy.
 - O aviso de SSL do `pg` ao rodar scripts contra a Neon é inofensivo.
 
+## Checklist do próximo deploy
+
+O site online está na versão do último `git push origin main:producao`. Tudo o que foi
+feito depois ainda **não está no ar**. Antes de publicar:
+
+1. Listar as migrations novas desde aquele push (`git log --oneline -- prisma/migrations`) e
+   aplicar **todas** na Neon, com o procedimento acima. Já conhecidas: `cor_do_site` e
+   `perfil_privado`; conferir também a do enum de jogos (`ENDFIELD`) e qualquer outra
+2. Cadastrar na Vercel `RESEND_API_KEY`, `EMAIL_REMETENTE` e `EMAIL_DE_TESTE` (só se o
+   e-mail for ao ar) e fazer **Redeploy**
+3. Publicar o código (`git push origin main:producao`)
+4. Rodar contra a Neon (com o truque da sessão) os scripts de catálogo que faltarem:
+   `gacha-catalogo-sincronizar.ts` (Genshin) e, depois que alguém importar desejos do
+   HSR, `gacha-catalogo-hsr-sincronizar.ts`
+5. Testar online: cadastro, entrar, Steam, foto, perfil privado, esqueci minha senha (só
+   funciona para o e-mail de teste) e a importação do HSR
+
 ## Ainda falta para abrir ao público
 
-Recuperar senha por e-mail, verificar e-mail, moderação e termos de uso. Hoje qualquer
+Domínio próprio no Resend (a recuperação de senha por e-mail já existe, em modo de teste),
+verificar e-mail, moderação e termos de uso. Hoje qualquer
 pessoa com o endereço pode criar conta; por isso o endereço só vai para amigos. Ver
 `pendencias.md`.
 
