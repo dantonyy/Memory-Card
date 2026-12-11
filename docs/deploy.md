@@ -66,6 +66,9 @@ dos painéis da Neon e do Discord, nunca do chat nem do Git.
 - `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`: IGDB
 - `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`: login e conexão com o Discord
 - `STEAM_API_KEY`: importar a biblioteca da Steam
+- `BLOB_READ_WRITE_TOKEN`: fotos de perfil (Vercel Blob, armazenamento público `avatares`).
+  Entra no projeto ao ligar o armazenamento a ele (Storage > `avatares` > Projects), com a
+  opção do token de leitura e escrita marcada, então normalmente já está cadastrada
 - `BETTER_AUTH_SECRET`: **valor próprio do site online** (diferente do `.env` local)
 - `BETTER_AUTH_URL`: `https://memorycard-wheat.vercel.app` (também usado pelo retorno da
   Steam). Mudou o endereço do site? Atualizar aqui e refazer o deploy.

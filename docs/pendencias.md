@@ -11,7 +11,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 1. Publicar e testar online (Steam, edição de perfil, cadastro por e-mail, perfil privado)
    antes de convidar os amigos. **Antes do push de produção, aplicar na Neon as migrations
    `cor_do_site` e `perfil_privado`** (ver `deploy.md`, "Publicando com migrations")
-2. Configurações: trocar e-mail e foto do perfil (ver "Conta e login")
+2. Configurações: trocar o e-mail, e recuperar senha e verificar e-mail (precisam do Resend e,
+   provavelmente, de um domínio próprio; ver "Conta e login")
 3. Honkai: Star Rail e Zenless Zone Zero: importador do histórico e painel nas
    Estatísticas (hoje mostram "em breve")
 4. Riot / League of Legends: testar a chave de desenvolvimento (ver "Integrações")
@@ -54,6 +55,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - **Perfil privado** (2026-12-11): tudo nasce público; o perfil privado mostra só o
   cabeçalho; seguir vira pedido com aprovação; remover seguidor; selo "Amigos" / "Segue
   você" (ver `design.md`, "Perfil privado e seguidores")
+- Foto do perfil: enviar, trocar e remover em Configurações > Perfil (Vercel Blob, até 2 MB);
+  botão "Remover" também na lista de seguidores
 - Sino do topo com contador de pedidos para seguir e painel de notificações (hoje só
   mostra pedidos; outras notificações entram na mesma lista)
 - Atividades `RATED` e `FOLLOWED` registradas (a nota repetida na mesma janela atualiza o
@@ -121,8 +124,11 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 ## Perfil e pessoas
 
-- [ ] Capa do perfil: opção de **enviar uma imagem própria** (precisa decidir onde guardar
-      os arquivos); a capa de hoje é gradiente ou arte de jogo da biblioteca (feito)
+- [ ] Capa do perfil: opção de **enviar uma imagem própria** (o armazenamento já existe, o
+      Vercel Blob; falta a tela); a capa de hoje é gradiente ou arte de jogo da biblioteca
+- [ ] Foto do perfil: cortar em quadrado e reduzir o tamanho no envio; recomprimir fotos
+      pesadas; vigiar o limite de 1 GB do Blob (plano Hobby) e apagar fotos órfãs
+- [ ] Moderação de imagens enviadas (denunciar, remover) antes de abrir para muita gente
 - [ ] Bordas de avatar mais elaboradas (formas, molduras, talvez desbloqueáveis)
 - [ ] Mais tipos de Destaque (hoje: pity, 50/50 e sorte do Genshin); quando houver outros
       jogos, criar os equivalentes em `src/lib/destaques.ts`
@@ -132,8 +138,6 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - [ ] Campo `@instagram` no perfil (só um link, sem verificação)
 - [ ] Esconder só certos tipos de atividade (hoje é tudo ou nada; o `isPublic` por evento já
       existe)
-- [ ] Perfil privado: botão "Remover" também na lista `/u/<usuario>/seguidores` do dono
-      (hoje só em Configurações > Privacidade)
 - [ ] Pedidos e seguidores em Configurações mostram só os 100 mais recentes (sem paginação)
 - [ ] Conteúdo público de quem é privado: conferir se a busca do topo e a página de jogo
       não revelam nada além do cabeçalho
@@ -193,8 +197,6 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 
 - [ ] Configurações > Conta e segurança: trocar o e-mail (precisa de um serviço de e-mail;
       criar e trocar a senha já funcionam)
-- [ ] Configurações > Perfil: trocar a foto do perfil (hoje vem do Discord; upload exige
-      armazenamento, ver "Adiado de propósito")
 - [ ] Recuperar senha por e-mail (precisa de um serviço de e-mail)
 - [ ] Verificação de e-mail
 - [ ] Excluir conta e exportar os meus dados
@@ -204,7 +206,8 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 - Agendamento diário da atualização do IGDB: documentado em `agendamento-diario.md`,
   adiado até o app ter uso real
 - Migração para Prisma 8, quando for estável
-- Upload de imagens pelos usuários (exige armazenamento e moderação)
+- Moderação das imagens enviadas pelos usuários (o envio da foto do perfil já existe, no
+  Vercel Blob)
 - Retrospectiva anual e compatibilidade entre jogadores (precisam de dado acumulado)
 - PWA completo (instalável, ícones, funcionamento offline básico)
 

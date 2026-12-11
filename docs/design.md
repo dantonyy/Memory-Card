@@ -212,14 +212,28 @@ cores do tema).
 - **Bloqueio obrigatório**: quem não tem `@usuario` (ex.: entrou pelo Discord) vê um modal que impede usar o site até escolher (`ExigirNomeDeUsuario`). Ao salvar, mostra um painel de sucesso por ~1,5 s e leva ao perfil novo.
 - **Texto sempre nas mensagens** (`messages/pt-BR.json` e `en.json`), nunca fixo no componente.
 
+## Foto do perfil
+
+- Em Configurações > Perfil: **Escolher/Trocar foto** e **Remover foto** (com confirmação).
+  A foto aparece em todo lugar pelo componente `Avatar`.
+- Formatos JPG, PNG e WebP, até **2 MB**. O navegador confere tipo e tamanho na hora, e o
+  servidor confere de novo pelos primeiros bytes do arquivo (não confia no tipo informado).
+- O arquivo vai para o **Vercel Blob** (armazenamento público `avatares`, plano Hobby:
+  1 GB) pela rota `POST /api/perfil/foto`; o link é salvo em `User.image`. Trocar ou
+  remover apaga o arquivo antigo do Blob; a foto do Discord (link externo) nunca é apagada.
+- Remover deixa o perfil com a inicial do nome (a foto do Discord não volta sozinha).
+- A foto é **pública** (qualquer pessoa com o link vê), e isso está dito na tela.
+- Trocar de serviço depois (ex.: Cloudflare R2) é simples: o banco só guarda o link, então
+  basta copiar os arquivos e atualizar os links.
+
 ## Configurações
 
 - Menu lateral em seções, como as guias de Estatísticas (no celular vira uma faixa que
   rola para o lado). A seção aberta fica na URL:
   `?secao=perfil|conta|privacidade|personalizacao` (links antigos `geral`, `avatar` e `capa`
   caem em Perfil).
-- **Perfil**: dados do perfil (nome, usuário, "sobre mim"), borda do avatar e capa do perfil
-  (trocar a foto: pendente).
+- **Perfil**: dados do perfil (nome, usuário, "sobre mim"), foto, borda do avatar e capa do
+  perfil.
 - **Conta e segurança**: e-mail (só leitura por enquanto) e senha (criar ou trocar).
 - **Privacidade**: perfil público ou privado, atividade, biblioteca, pedidos para seguir e
   lista de seguidores (ver "Perfil privado e seguidores").
@@ -342,3 +356,4 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
   "remover seguidor".
 - **Selo de amizade discreto** ("Amigos" quando se seguem, "Segue você" quando só ela segue).
 - **Configurações em 4 seções**: Perfil, Conta e segurança, Privacidade e Personalização.
+- **Foto do perfil no Vercel Blob**, com envio pelo próprio site (JPG, PNG ou WebP, até 2 MB).

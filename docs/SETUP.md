@@ -72,10 +72,20 @@ DISCORD_CLIENT_SECRET="..."
 
 # Steam (chave da API; usada pelos scripts e pela importação da biblioteca)
 STEAM_API_KEY="..."
+
+# Fotos de perfil (Vercel Blob): token do armazenamento "avatares"
+BLOB_READ_WRITE_TOKEN="..."
 ```
 
 - Confirme que o `.env` está no `.gitignore` e **nunca** aparece no `git status`.
 - O arquivo `.env.example` do repositório tem só valores falsos, como modelo.
+- O `BLOB_READ_WRITE_TOKEN` vem do painel da Vercel (Storage > `avatares` > Projects >
+  Update Project Connection, ligando o token de leitura e escrita). **Não use
+  `vercel env pull`**: ele traz também a `DATABASE_URL` de produção e o `pnpm dev` passaria
+  a gravar no banco da Neon. Sem o token, o envio da foto do perfil falha, e o resto
+  do app funciona.
+- As fotos enviadas no PC vão para o mesmo armazenamento do site online (não existe
+  emulador local), mas só aparecem no app local, porque o link fica no banco local.
 - No Discord, o endereço de retorno (redirect) cadastrado precisa bater com o
   `BETTER_AUTH_URL`.
 
