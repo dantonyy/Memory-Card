@@ -9,6 +9,7 @@ import { BarraNavegacao } from "@/components/BarraNavegacao";
 import { ScriptInline } from "@/components/ScriptInline";
 import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
 import { ExigirNomeDeUsuario } from "@/components/ExigirNomeDeUsuario";
+import { Avisos } from "@/components/Avisos";
 import "../globals.css";
 
 const inter = Inter({
@@ -88,6 +89,9 @@ export default async function LocaleLayout({
           <Suspense fallback={null}>
             <BarraNavegacao />
           </Suspense>
+
+          {/* Avisos de sucesso e erro (toasts) de qualquer parte do site */}
+          <Avisos />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -727,6 +727,10 @@
     "salvando": "Salvando...",
     "usuarioInvalido": "Use de 3 a 20 caracteres: letras, números, ponto e sublinhado.",
     "usuarioEmUso": "Esse nome de usuário já está em uso. Escolha outro.",
-    "erroGenerico": "Não foi possível salvar. Tente de novo."
+    "erroGenerico": "Não foi possível salvar. Tente de novo.",
+    "pronto": "Pronto! Seu perfil é @{usuario}.",
+    "fechando": "Abrindo o site...",
+    "avisoSucesso": "Nome de usuário salvo: @{usuario}",
+    "prontoTitulo": "Tudo certo!"
   }
 }

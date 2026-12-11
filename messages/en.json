@@ -727,6 +727,10 @@
     "salvando": "Saving...",
     "usuarioInvalido": "Use 3 to 20 characters: letters, numbers, dots and underscores.",
     "usuarioEmUso": "That username is already taken. Pick another one.",
-    "erroGenerico": "Could not save. Please try again."
+    "erroGenerico": "Could not save. Please try again.",
+    "pronto": "Done! Your profile is @{usuario}.",
+    "fechando": "Opening the site...",
+    "avisoSucesso": "Username saved: @{usuario}",
+    "prontoTitulo": "All set!"
   }
 }
