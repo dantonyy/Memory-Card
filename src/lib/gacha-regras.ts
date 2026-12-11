@@ -1,5 +1,5 @@
-// Regras do Genshin Impact usadas nos cálculos. Os limites de pity e as chances
-// ficam aqui; a lista de itens do banner padrão fica no banco (tabela gacha_items),
+// Regras de pity do Genshin Impact e do Honkai: Star Rail usadas nos cálculos. Os
+// limites de pity e as chances ficam aqui; a lista de itens do banner padrão fica no banco (tabela gacha_items),
 // porque muda com as versões do jogo.
 
 export type TipoDeBanner =
@@ -54,6 +54,59 @@ export const REGRAS_GENSHIN: Record<string, RegrasDoBanner> = {
   },
 };
 
+// Jogos que têm histórico importado e estatísticas
+export type JogoComHistorico = "GENSHIN" | "HSR";
+
+// Honkai: Star Rail. Chave = gacha_type do jogo. Diferenças para o Genshin:
+// o banner de cone de luz (12) tem pity de 80 e chance de 75% de vir o destaque,
+// o iniciante (2) é garantido em 50 e não existe "Capturing Radiance".
+export const REGRAS_HSR: Record<string, RegrasDoBanner> = {
+  "1": {
+    tipo: "padrao",
+    pityMaximoCinco: 90,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: null,
+  },
+  "2": {
+    tipo: "iniciante",
+    pityMaximoCinco: 50,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: null,
+  },
+  "11": {
+    tipo: "personagem",
+    pityMaximoCinco: 90,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.5,
+  },
+  "12": {
+    tipo: "arma",
+    pityMaximoCinco: 80,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.75,
+  },
+};
+
+export const REGRAS_POR_JOGO: Record<
+  JogoComHistorico,
+  Record<string, RegrasDoBanner>
+> = {
+  GENSHIN: REGRAS_GENSHIN,
+  HSR: REGRAS_HSR,
+};
+
+// Como o jogo chama o item do banner "de arma" (itemType gravado nos pulls)
+export const TIPO_DO_ITEM_DA_ARMA: Record<JogoComHistorico, string> = {
+  GENSHIN: "Weapon",
+  HSR: "Light Cone",
+};
+
+// Ordem em que os banners aparecem nas telas
+export const ORDEM_DOS_BANNERS: Record<JogoComHistorico, string[]> = {
+  GENSHIN: ["301", "302", "200", "500", "100"],
+  HSR: ["11", "12", "1", "2"],
+};
+
 // Capturing Radiance (versão 5.0, 28/08/2024): nos banners de personagem, a chance
 // real de o 5★ ser o destaque sobe de 50% para cerca de 55% (valor oficial).
 // O jogo não diz quando o mecanismo agiu, então no histórico não dá para separar
@@ -98,13 +151,17 @@ export function ehItemPadrao(
   nome: string | null,
   quando: Date,
   pool: PoolPadrao,
+  // "Weapon" no Genshin, "Light Cone" no HSR
+  tipoDaArma = "Weapon",
 ): boolean | null {
   if (!nome) return null;
+  // Catálogo vazio (jogo ainda sem lista de itens padrão): não dá para saber
+  if (pool.size === 0) return null;
   const tipoDoItem =
     tipoDoBanner === "personagem"
       ? "Character"
       : tipoDoBanner === "arma"
-        ? "Weapon"
+        ? tipoDaArma
         : null;
   if (tipoDoItem === null) return null;
 

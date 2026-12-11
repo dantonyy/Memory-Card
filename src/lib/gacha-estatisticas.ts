@@ -1,14 +1,17 @@
-// Cálculos de estatísticas do histórico de desejos do Genshin Impact.
+// Cálculos de estatísticas do histórico de desejos (Genshin Impact e Honkai: Star Rail).
 // Funções puras: recebem os pulls e a lista de itens padrão e devolvem números
 // (não acessam o banco; o catálogo é lido em gacha-catalogo.ts).
 
 import {
   CHANCE_COM_RADIANCE,
   RADIANCE_DESDE,
-  REGRAS_GENSHIN,
+  REGRAS_POR_JOGO,
+  ORDEM_DOS_BANNERS,
+  TIPO_DO_ITEM_DA_ARMA,
   ehItemPadrao,
   montarPoolPadrao,
   type ItemPadrao,
+  type JogoComHistorico,
   type PoolPadrao,
   type TipoDeBanner,
 } from "./gacha-regras";
@@ -92,11 +95,12 @@ function compararPorId(a: PullParaEstatistica, b: PullParaEstatistica) {
 }
 
 function resumirBanner(
+  jogo: JogoComHistorico,
   bannerType: string,
   pulls: PullParaEstatistica[],
   pool: PoolPadrao,
 ): ResumoDoBanner {
-  const regras = REGRAS_GENSHIN[bannerType];
+  const regras = REGRAS_POR_JOGO[jogo][bannerType];
   const tipo: TipoDeBanner = regras?.tipo ?? "padrao";
   const temDisputa = regras?.chanceDoDestaque != null;
 
@@ -134,7 +138,13 @@ function resumirBanner(
       let resultado: ResultadoDoCinco = "sem-disputa";
 
       if (temDisputa) {
-        const padrao = ehItemPadrao(tipo, pull.name, pull.pulledAt, pool);
+        const padrao = ehItemPadrao(
+          tipo,
+          pull.name,
+          pull.pulledAt,
+          pool,
+          TIPO_DO_ITEM_DA_ARMA[jogo],
+        );
         if (padrao === null) {
           resultado = "indeterminado";
           indeterminados++;
@@ -181,8 +191,11 @@ function resumirBanner(
     if (garantido === true) {
       chanceDoDestaqueAgora = 1;
     } else if (garantido === false) {
+      // Capturing Radiance existe só no Genshin
       const comRadiance =
-        tipo === "personagem" && (!ultimo || ultimo.pulledAt >= RADIANCE_DESDE);
+        jogo === "GENSHIN" &&
+        tipo === "personagem" &&
+        (!ultimo || ultimo.pulledAt >= RADIANCE_DESDE);
       chanceDoDestaqueAgora = comRadiance
         ? CHANCE_COM_RADIANCE
         : (regras?.chanceDoDestaque ?? null);
@@ -216,6 +229,14 @@ export function calcularEstatisticasDoGenshin(
   pulls: PullParaEstatistica[],
   itensPadrao: ItemPadrao[],
 ): EstatisticasDoGenshin {
+  return calcularEstatisticas("GENSHIN", pulls, itensPadrao);
+}
+
+export function calcularEstatisticas(
+  jogo: JogoComHistorico,
+  pulls: PullParaEstatistica[],
+  itensPadrao: ItemPadrao[],
+): EstatisticasDoGenshin {
   const pool = montarPoolPadrao(itensPadrao);
   const ordenados = [...pulls].sort(compararPorId);
 
@@ -227,21 +248,26 @@ export function calcularEstatisticasDoGenshin(
     porTipo.set(pull.bannerType, lista);
   }
 
-  const ordemDosBanners = ["301", "302", "200", "500", "100"];
+  const ordemDosBanners = ORDEM_DOS_BANNERS[jogo];
   const tipos = [...porTipo.keys()].sort((a, b) => {
     const ia = ordemDosBanners.indexOf(a);
     const ib = ordemDosBanners.indexOf(b);
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
   });
   const porBanner = tipos.map((tipo) =>
-    resumirBanner(tipo, porTipo.get(tipo) ?? [], pool),
+    resumirBanner(jogo, tipo, porTipo.get(tipo) ?? [], pool),
   );
 
   // Coleção: cópias de cada personagem e arma de 4★ e 5★
   const colecaoPorItem = new Map<string, ItemDaColecao>();
   for (const pull of ordenados) {
     if (pull.rarity < 4) continue;
-    if (pull.itemType !== "Character" && pull.itemType !== "Weapon") continue;
+    if (
+      pull.itemType !== "Character" &&
+      pull.itemType !== TIPO_DO_ITEM_DA_ARMA[jogo]
+    ) {
+      continue;
+    }
     const existente = colecaoPorItem.get(pull.itemId);
     if (existente) {
       existente.copias++;
