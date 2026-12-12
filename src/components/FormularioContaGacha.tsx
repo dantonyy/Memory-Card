@@ -103,7 +103,7 @@ export function FormularioContaGacha({
             {jogos.map((opcao) => (
               <label
                 key={opcao}
-                className="cursor-pointer rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold has-checked:bg-primaria has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primaria"
+                className="cursor-pointer rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold has-checked:bg-primaria has-checked:text-sobre-primaria has-focus-visible:ring-2 has-focus-visible:ring-primaria"
               >
                 <input
                   type="radio"
@@ -182,7 +182,7 @@ export function FormularioContaGacha({
         <button
           type="submit"
           disabled={pendente}
-          className="h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-white disabled:opacity-60"
+          className="h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-sobre-primaria disabled:opacity-60"
         >
           {pendente
             ? t("aguarde")

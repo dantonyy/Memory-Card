@@ -99,11 +99,12 @@ export async function EstatisticasDoPerfil({
     conectado: conectados.has(jogo),
   }));
 
+  // Os jogos ficam numa faixa em cima: o perfil já tem a sua lateral
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start">
+    <div className="flex flex-col gap-4">
       <nav
         aria-label={tGacha("titulo")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:w-64 md:shrink-0 md:flex-col md:overflow-visible md:px-0"
+        className="-mx-4 -my-3 flex gap-2 overflow-x-auto px-4 py-3 md:mx-0 md:my-0 md:flex-wrap md:overflow-visible md:p-0"
       >
         {guias.map((jogo) => {
           const ehAtivo = jogo === ativo;
@@ -150,7 +151,7 @@ export async function EstatisticasDoPerfil({
         )}
       </nav>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         {(ativo === "GENSHIN" || ativo === "HSR") && (
           <Suspense
             fallback={

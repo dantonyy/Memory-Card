@@ -35,7 +35,7 @@ function CartaoDeNumero({
   return (
     <div className="flex flex-col gap-1 rounded-cartao bg-cartao p-4 shadow-suave">
       <p className={classeDoRotulo}>{rotulo}</p>
-      <p className="font-display text-3xl leading-tight font-bold">{valor}</p>
+      <p className="font-display text-2xl leading-tight font-bold">{valor}</p>
       <p className="text-xs text-texto-suave">{ajuda}</p>
     </div>
   );

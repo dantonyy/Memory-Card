@@ -59,16 +59,8 @@ export async function EstatisticasGacha({
   });
 
   const cabecalho = (
-    <header className="flex flex-col gap-2">
-      <Link
-        href={`/u/${usuario}`}
-        className="text-sm font-semibold text-texto-suave"
-      >
-        {`← ${t("voltar")}`}
-      </Link>
-      <h1 className="font-display text-3xl leading-tight font-bold">
-        {t("titulo")}
-      </h1>
+    <header className="flex min-w-0 flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
+      <h1 className="font-display text-2xl font-bold">{t("titulo")}</h1>
       <p className="text-sm text-texto-suave">
         {t("subtitulo", {
           jogo: NOME_DO_JOGO[codigoDoJogo],
@@ -87,26 +79,30 @@ export async function EstatisticasGacha({
           />
         </>
       )}
+      <Link
+        href={`/u/${usuario}?aba=estatisticas&jogo=${jogo}`}
+        className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara hover:underline"
+      >
+        {`← ${t("voltar")}`}
+      </Link>
     </header>
   );
 
-  if (quantosDesejos === 0) {
-    return (
-      <div className="flex flex-col gap-6">
-        {cabecalho}
-        <p className="text-sm text-texto-suave">
-          {souEu
-            ? `${t("semHistorico")} ${t("semHistoricoDono")}`
-            : t("semHistorico")}
-        </p>
-      </div>
-    );
-  }
-
+  // Computador: informações da conta na lateral, histórico à direita
   return (
-    <div className="flex flex-col gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
       {cabecalho}
-      <DetalhesGachaGenshin contaId={conta.id} jogo={codigoDoJogo} />
+      <div className="flex min-w-0 flex-col gap-6">
+        {quantosDesejos === 0 ? (
+          <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+            {souEu
+              ? `${t("semHistorico")} ${t("semHistoricoDono")}`
+              : t("semHistorico")}
+          </p>
+        ) : (
+          <DetalhesGachaGenshin contaId={conta.id} jogo={codigoDoJogo} />
+        )}
+      </div>
     </div>
   );
 }

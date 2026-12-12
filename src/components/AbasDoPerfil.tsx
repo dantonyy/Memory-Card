@@ -80,7 +80,7 @@ export async function AbasDoPerfil({
     <div className="flex flex-col gap-6">
       <nav
         aria-label={t("abasDoPerfil")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0"
+        className="-mx-4 -my-3 flex gap-2 overflow-x-auto px-4 py-3 md:mx-0 md:my-0 md:flex-wrap md:overflow-visible md:p-0"
       >
         {abas
           .filter((item) => item.valor !== "biblioteca" || veBiblioteca)
