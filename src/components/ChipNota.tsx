@@ -21,7 +21,7 @@ export async function ChipNota({
       });
 
   return (
-    <span className="caixa-pixel inline-flex items-center gap-1 bg-amarelo px-2 py-0.5 font-display text-base text-tinta">
+    <span className="inline-flex items-center gap-1 rounded-lg bg-primaria px-2 py-0.5 text-sm font-bold text-sobre-primaria">
       <IconePixel nome="estrela" tamanho={14} />
       {texto}
     </span>

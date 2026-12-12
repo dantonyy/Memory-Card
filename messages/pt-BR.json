@@ -80,7 +80,16 @@
       "atualizou": "<n>{nome}</n> atualizou <j>{jogo}</j>",
       "avaliou": "<n>{nome}</n> avaliou <j>{jogo}</j>",
       "seguiu": "<n>{nome}</n> começou a seguir <n>{alvo}</n>"
-    }
+    },
+    "feed": "Feed",
+    "feedTudo": "Tudo",
+    "feedAvaliacoes": "Avaliações",
+    "feedSemAvaliacoes": "Nenhuma avaliação recente de quem você segue.",
+    "verTudo": "Ver tudo",
+    "lancamentos": "Lançamentos",
+    "indicados": "Indicados para você",
+    "porqueCurte": "Porque você curte {genero}",
+    "maisAvaliados": "Mais bem avaliados"
   },
   "Jogo": {
     "lancamento": "Lançamento",

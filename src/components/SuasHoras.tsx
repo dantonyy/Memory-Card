@@ -16,7 +16,7 @@ export async function SuasHoras() {
 
   return (
     <section aria-labelledby="horas-titulo">
-      <h2 id="horas-titulo" className="font-display text-2xl">
+      <h2 id="horas-titulo" className="font-display text-lg font-bold">
         {t("suasHoras")}
       </h2>
 
@@ -72,7 +72,7 @@ export async function SuasHoras() {
             <li key={genero.nome} className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className={`size-2.5 shrink-0 ${CORES[indice].classe}`}
+                className={`size-2.5 shrink-0 rounded-full ${CORES[indice].classe}`}
               />
               <span className="truncate">{genero.nome}</span>
               <span className="ml-auto shrink-0 font-display text-base">

@@ -108,8 +108,56 @@ export async function buscarAtividadeDeQuemSegue(
       actor: {
         select: { name: true, username: true, image: true, bordaDoAvatar: true },
       },
-      game: { select: { title: true, slug: true } },
+      game: { select: { title: true, slug: true, coverImageId: true } },
       target: { select: { name: true, username: true } },
     },
   });
+}
+
+// "Indicados para você": para cada gênero que a pessoa mais tem na biblioteca, um
+// jogo bem avaliado que ela ainda não tem.
+export async function buscarIndicados(userId: string, quantidade = 3) {
+  const registros = await prisma.libraryEntry.findMany({
+    where: { userId },
+    select: {
+      game: { select: { genres: { select: { id: true, name: true } } } },
+    },
+  });
+
+  const contagem = new Map<number, { nome: string; total: number }>();
+  for (const registro of registros) {
+    for (const genero of registro.game.genres) {
+      const atual = contagem.get(genero.id) ?? { nome: genero.name, total: 0 };
+      atual.total += 1;
+      contagem.set(genero.id, atual);
+    }
+  }
+
+  const generos = [...contagem.entries()]
+    .sort((a, b) => b[1].total - a[1].total)
+    .slice(0, quantidade);
+
+  const indicados: {
+    genero: string;
+    jogo: { id: number; title: string; slug: string; coverImageId: string | null };
+  }[] = [];
+
+  // Um de cada vez, para não repetir o mesmo jogo em dois gêneros
+  for (const [generoId, { nome }] of generos) {
+    const jogo = await prisma.game.findFirst({
+      where: {
+        id: { notIn: indicados.map((i) => i.jogo.id) },
+        genres: { some: { id: generoId } },
+        libraryEntries: { none: { userId } },
+        coverImageId: { not: null },
+        totalRating: { not: null },
+        totalRatingCount: { gte: 100 },
+      },
+      orderBy: { totalRating: "desc" },
+      select: { id: true, title: true, slug: true, coverImageId: true },
+    });
+    if (jogo) indicados.push({ genero: nome, jogo });
+  }
+
+  return indicados;
 }

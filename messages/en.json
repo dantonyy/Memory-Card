@@ -80,7 +80,16 @@
       "atualizou": "<n>{nome}</n> updated <j>{jogo}</j>",
       "avaliou": "<n>{nome}</n> rated <j>{jogo}</j>",
       "seguiu": "<n>{nome}</n> started following <n>{alvo}</n>"
-    }
+    },
+    "feed": "Feed",
+    "feedTudo": "All",
+    "feedAvaliacoes": "Ratings",
+    "feedSemAvaliacoes": "No recent ratings from people you follow.",
+    "verTudo": "See all",
+    "lancamentos": "New releases",
+    "indicados": "Picked for you",
+    "porqueCurte": "Because you like {genero}",
+    "maisAvaliados": "Top rated"
   },
   "Jogo": {
     "lancamento": "Release",

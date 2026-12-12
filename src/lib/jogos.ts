@@ -19,33 +19,40 @@ const maisAvaliadosPrimeiro = {
   totalRatingCount: { sort: "desc", nulls: "last" },
 } as const;
 
-// "Em alta": o jogo lançado no último ano com mais avaliações.
-// Se nenhum tiver, usa o mais avaliado de todos.
-export async function buscarJogoEmAlta() {
+// "Em alta": os jogos lançados no último ano com mais avaliações.
+export async function buscarEmAlta(quantidade = 5) {
   "use cache";
   cacheLife("hours");
 
   const umAnoAtras = new Date();
   umAnoAtras.setFullYear(umAnoAtras.getFullYear() - 1);
 
-  const comCapaENota = {
-    coverImageId: { not: null },
-    totalRating: { not: null },
-  };
-
-  const recente = await prisma.game.findFirst({
+  return prisma.game.findMany({
     where: {
-      ...comCapaENota,
+      coverImageId: { not: null },
+      totalRating: { not: null },
       releasedAt: { gte: umAnoAtras, lte: new Date() },
     },
     orderBy: maisAvaliadosPrimeiro,
+    take: quantidade,
     select: camposDoCartao,
   });
-  if (recente) return recente;
+}
 
-  return prisma.game.findFirst({
-    where: comCapaENota,
-    orderBy: maisAvaliadosPrimeiro,
+// "Mais bem avaliados": as maiores notas do IGDB. O mínimo de avaliações evita
+// que um jogo com meia dúzia de notas 100 fique no topo.
+export async function buscarMaisAvaliados(quantidade = 5) {
+  "use cache";
+  cacheLife("hours");
+
+  return prisma.game.findMany({
+    where: {
+      coverImageId: { not: null },
+      totalRating: { not: null },
+      totalRatingCount: { gte: 200 },
+    },
+    orderBy: { totalRating: "desc" },
+    take: quantidade,
     select: camposDoCartao,
   });
 }
