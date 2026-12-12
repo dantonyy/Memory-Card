@@ -10,7 +10,7 @@ export default function SeguidoresPage({
 }) {
   return (
     <TransicaoPagina>
-      <main className="flex flex-col gap-5 px-4 pb-6 md:px-6">
+      <main className="pagina flex flex-col gap-5">
         <Suspense
           fallback={
             <Carregando />

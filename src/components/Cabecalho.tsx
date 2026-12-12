@@ -15,7 +15,7 @@ const DESTINOS_DA_BUSCA = [
   { chave: "biblioteca", href: "/biblioteca" },
   { chave: "configuracoes", href: "/configuracoes" },
   { chave: "aparencia", href: "/configuracoes" },
-  { chave: "conexoes", href: "/conexoes" },
+  { chave: "conexoes", href: "/configuracoes?secao=conexoes" },
 ] as const;
 
 export async function Cabecalho() {

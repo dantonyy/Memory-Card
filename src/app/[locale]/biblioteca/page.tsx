@@ -13,7 +13,7 @@ export default async function BibliotecaPage({
 
   return (
     <TransicaoPagina>
-      <main className="flex flex-col gap-5 px-4 pb-6 md:px-6">
+      <main className="pagina flex flex-col gap-5">
         <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
         <Suspense
           fallback={

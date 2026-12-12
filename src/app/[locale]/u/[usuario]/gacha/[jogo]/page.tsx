@@ -10,7 +10,7 @@ export default function EstatisticasGachaPage({
 }) {
   return (
     <TransicaoPagina>
-      <main className="flex flex-col gap-6 px-4 pb-6 md:px-6">
+      <main className="pagina flex flex-col gap-6">
         <Suspense
           fallback={
             <Carregando />

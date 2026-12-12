@@ -47,7 +47,7 @@ export default async function Home() {
 
   return (
     <TransicaoPagina>
-      <main className="px-4 pt-2 pb-6 md:px-6 md:pt-5">
+      <main className="pagina">
         <h1 className="sr-only">{t("titulo")}</h1>
 
         <div className="mb-5">

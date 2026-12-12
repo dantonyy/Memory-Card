@@ -9,10 +9,10 @@ import { buscarMinhaBio, salvarMinhaBio } from "@/lib/acoes-perfil";
 const LIMITE_BIO = 160;
 
 const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-cartao px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
+  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
 
 const classeTextarea =
-  "w-full resize-none rounded-xl border border-borda bg-cartao px-4 py-3 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
+  "w-full resize-none rounded-xl border border-borda bg-fundo px-4 py-3 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
 
 export function FormularioPerfil() {
   const t = useTranslations("Configuracoes");
@@ -58,7 +58,7 @@ export function FormularioPerfil() {
         <p className="text-texto-suave">{t("precisaEntrar")}</p>
         <Link
           href="/entrar"
-          className="flex h-11 items-center rounded-full bg-primaria px-6 text-sm font-semibold text-white"
+          className="flex h-11 items-center rounded-full bg-primaria px-6 text-sm font-semibold text-sobre-primaria"
         >
           {t("entrar")}
         </Link>
@@ -158,7 +158,7 @@ export function FormularioPerfil() {
       </label>
 
       {erro && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-primaria">
           {erro}
         </p>
       )}
@@ -171,7 +171,7 @@ export function FormularioPerfil() {
       <button
         type="submit"
         disabled={salvando}
-        className="h-12 rounded-full bg-primaria font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.5)] disabled:opacity-60"
+        className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
       >
         {salvando ? t("salvando") : t("salvar")}
       </button>

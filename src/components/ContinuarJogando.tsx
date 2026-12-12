@@ -4,7 +4,6 @@ import { Link } from "@/i18n/navigation";
 import { buscarContinuarJogando } from "@/lib/biblioteca";
 import { urlCapa } from "@/lib/jogos";
 import { obterSessao } from "@/lib/sessao";
-import { BarraProgresso } from "./BarraProgresso";
 import { RolagemHorizontal } from "./RolagemHorizontal";
 
 export async function ContinuarJogando() {
@@ -43,14 +42,6 @@ export async function ContinuarJogando() {
                   )}
                 </div>
                 <p className="mt-2 truncate text-sm font-bold">{jogo.title}</p>
-                {jogo.progresso != null && (
-                  <div className="py-1">
-                    <BarraProgresso
-                      valor={jogo.progresso}
-                      rotulo={t("progresso")}
-                    />
-                  </div>
-                )}
                 <p className="text-xs text-texto-suave">
                   {t("horasJogadas", { horas: jogo.horas })}
                 </p>

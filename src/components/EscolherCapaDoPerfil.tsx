@@ -120,7 +120,7 @@ export function EscolherCapaDoPerfil() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl font-semibold">{t("titulo")}</h2>
+        <h2 className="font-display text-lg font-bold">{t("titulo")}</h2>
         <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
@@ -131,7 +131,7 @@ export function EscolherCapaDoPerfil() {
         <div
           role="group"
           aria-label={t("gradientes")}
-          className="grid grid-cols-3 gap-3"
+          className="grid grid-cols-3 gap-3 md:grid-cols-6"
         >
           {GRADIENTES_DA_CAPA.map((chave) => {
             const ativa = carregou && capaAtiva === `grad:${chave}`;
@@ -191,7 +191,7 @@ export function EscolherCapaDoPerfil() {
           placeholder={t("buscar")}
           aria-label={t("buscar")}
           maxLength={80}
-          className="min-h-11 rounded-xl border border-borda bg-cartao px-4 text-sm text-texto placeholder:text-texto-suave"
+          className="min-h-11 rounded-xl border border-borda bg-fundo px-4 text-sm text-texto placeholder:text-texto-suave"
         />
 
         {resultados !== null && resultados.length === 0 && (
@@ -199,7 +199,7 @@ export function EscolherCapaDoPerfil() {
         )}
 
         {resultados !== null && resultados.length > 0 && (
-          <ul className="grid grid-cols-4 gap-3">
+          <ul className="grid grid-cols-4 gap-3 md:grid-cols-6">
             {resultados.map((jogo) => {
               const ativa = jogoAberto?.id === jogo.id;
               return (
@@ -264,7 +264,7 @@ export function EscolherCapaDoPerfil() {
           {artes !== null && artes.length > 0 && (
             <>
               <p className="text-xs text-texto-suave">{t("artesAjuda")}</p>
-              <ul className="grid grid-cols-2 gap-3">
+              <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {artes.map((arte) => {
                   const ativa = capaAtiva === `arte:${arte.id}`;
                   return (

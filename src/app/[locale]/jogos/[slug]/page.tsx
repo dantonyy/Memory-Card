@@ -20,7 +20,7 @@ export default function JogoPage({
 }) {
   return (
     <TransicaoPagina>
-      <main className="px-4 pb-6 md:px-6">
+      <main className="pagina">
         <Suspense
           fallback={
             <Carregando classe="h-[420px] rounded-[32px]" />

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
+import { SeletorIdioma } from "@/components/SeletorIdioma";
+import { ToggleTema } from "@/components/ToggleTema";
 
 const itens = [
   {
@@ -24,16 +26,6 @@ const itens = [
       <>
         <circle cx="12" cy="12" r="3" />
         <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
-      </>
-    ),
-  },
-  {
-    href: "/conexoes",
-    chave: "conexoes",
-    icone: (
-      <>
-        <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" />
-        <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
       </>
     ),
   },
@@ -59,6 +51,7 @@ function Icone({ children }: { children: React.ReactNode }) {
 
 export function MenuUsuario() {
   const t = useTranslations("MenuUsuario");
+  const tConfig = useTranslations("Configuracoes");
   const router = useRouter();
   const { data: sessao, isPending } = authClient.useSession();
   const [aberto, setAberto] = useState(false);
@@ -142,7 +135,7 @@ export function MenuUsuario() {
         <div
           role="menu"
           aria-label={t("titulo")}
-          className="absolute top-full right-0 z-50 mt-3 w-56 rounded-cartao bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)]"
+          className="absolute top-full right-0 z-50 mt-3 w-64 rounded-cartao bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)]"
         >
           <div role="presentation" className="px-2.5 py-2">
             <p className="truncate text-sm font-semibold">{nome}</p>
@@ -166,11 +159,29 @@ export function MenuUsuario() {
 
           <div className="mx-1 my-1.5 h-px bg-borda" />
 
+          {/* Trocas rápidas: claro/escuro e idioma, sem sair da página */}
+          <div
+            role="presentation"
+            className="flex min-h-12 items-center justify-between gap-3 px-2.5"
+          >
+            <span className="text-[15px] font-semibold">{tConfig("modo")}</span>
+            <ToggleTema />
+          </div>
+          <div
+            role="presentation"
+            className="flex min-h-12 items-center justify-between gap-3 px-2.5"
+          >
+            <span className="text-[15px] font-semibold">{tConfig("idioma")}</span>
+            <SeletorIdioma />
+          </div>
+
+          <div className="mx-1 my-1.5 h-px bg-borda" />
+
           <button
             type="button"
             role="menuitem"
             onClick={sair}
-            className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-destaque hover:bg-cartao-2"
+            className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-primaria-clara hover:bg-cartao-2"
           >
             <Icone>
               <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" />

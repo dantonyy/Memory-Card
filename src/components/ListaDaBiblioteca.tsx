@@ -81,7 +81,7 @@ export async function ListaDaBiblioteca({
       <div className="rounded-cartao bg-cartao p-5 shadow-suave">
         <p className="text-sm text-texto-suave">{t("vazio")}</p>
         <Link
-          href="/conexoes"
+          href="/configuracoes?secao=conexoes"
           className="mt-3 inline-flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
         >
           {t("importarSteam")}

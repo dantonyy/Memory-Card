@@ -9,7 +9,7 @@ export async function GET(request: Request) {
 
   function terminar(resultado: "ok" | "erro" | "em-uso") {
     const resposta = NextResponse.redirect(
-      new URL(`/conexoes?steam=${resultado}`, base),
+      new URL(`/configuracoes?secao=conexoes&steam=${resultado}`, base),
     );
     // O código vale uma vez só
     resposta.cookies.delete({ name: "steam_estado", path: "/api/steam" });

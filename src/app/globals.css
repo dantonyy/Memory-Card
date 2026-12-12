@@ -191,6 +191,18 @@
   border-radius: var(--raio-selo);
 }
 
+/*
+  Respiro padrão de toda página (no <main>): o mesmo espaço entre o topo e o
+  conteúdo e nas laterais. Para mudar o site inteiro, mude só aqui.
+*/
+@utility pagina {
+  padding: 1rem 1rem 1.5rem;
+
+  @media (width >= 48rem) {
+    padding: 1.5rem;
+  }
+}
+
 /* Títulos: a Sora é larga, então aproximamos um pouco as letras */
 .font-display {
   letter-spacing: -0.02em;

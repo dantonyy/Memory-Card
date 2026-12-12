@@ -63,11 +63,11 @@ export function EscolherBordaDoAvatar() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl font-semibold">{t("titulo")}</h2>
+        <h2 className="font-display text-lg font-bold">{t("titulo")}</h2>
         <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
-      <div role="group" aria-label={t("titulo")} className="grid grid-cols-3 gap-3">
+      <div role="group" aria-label={t("titulo")} className="grid grid-cols-3 gap-3 md:grid-cols-4">
         {opcoes.map((opcao) => {
           const ativa = opcao.chave === atual;
           return (

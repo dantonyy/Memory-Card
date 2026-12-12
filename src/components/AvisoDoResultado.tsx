@@ -37,7 +37,7 @@ export function AvisoDoResultado({
     }
 
     // Tira ?steam=..., ?discord=... e ?error=... do endereço
-    router.replace("/conexoes");
+    router.replace("/configuracoes?secao=conexoes");
   }, [steam, erroDiscord, discordOk, router, t]);
 
   return null;

@@ -5,6 +5,21 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Conexões virou uma seção das Configurações: o endereço antigo continua valendo
+  async redirects() {
+    return [
+      {
+        source: "/conexoes",
+        destination: "/configuracoes?secao=conexoes",
+        permanent: false,
+      },
+      {
+        source: "/:locale(pt-BR|en)/conexoes",
+        destination: "/:locale/configuracoes?secao=conexoes",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.discordapp.com" },

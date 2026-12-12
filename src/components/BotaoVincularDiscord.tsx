@@ -18,7 +18,7 @@ export function BotaoVincularDiscord() {
     const { error } = await authClient.linkSocial({
       provider: "discord",
       // O "?discord=ok" faz a página mostrar o aviso de sucesso quando a pessoa volta
-      callbackURL: "/conexoes?discord=ok",
+      callbackURL: "/configuracoes?secao=conexoes&discord=ok",
     });
 
     if (error) {

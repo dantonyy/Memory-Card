@@ -35,7 +35,7 @@ export async function PedidosDeSeguidor() {
       <div className="flex flex-col gap-1">
         <h2
           id="pedidos-titulo"
-          className="font-display text-2xl font-semibold"
+          className="font-display text-lg font-bold"
         >
           {t("pedidosTitulo")}
           {pedidos.length > 0 && (
@@ -50,7 +50,7 @@ export async function PedidosDeSeguidor() {
       {pedidos.length === 0 ? (
         <p className="text-sm text-texto-suave">{t("semPedidos")}</p>
       ) : (
-        <ul className="divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
+        <ul className="divide-y divide-borda rounded-2xl bg-cartao-2">
           {pedidos.map(({ follower }) => (
             <li key={follower.id} className="flex items-center gap-3 p-4">
               <Avatar

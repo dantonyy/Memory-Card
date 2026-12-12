@@ -9,7 +9,7 @@ export default async function CriarContaPage() {
 
   return (
     <TransicaoPagina>
-      <main className="mx-auto flex w-full max-w-md flex-col gap-6 p-6">
+      <main className="pagina mx-auto flex w-full max-w-md flex-col gap-6">
         <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
         <BotaoDiscord />
         <div className="flex items-center gap-3 text-sm text-texto-suave">

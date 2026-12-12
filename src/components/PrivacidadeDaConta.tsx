@@ -82,7 +82,7 @@ export function PrivacidadeDaConta() {
       <div className="flex flex-col gap-1">
         <h2
           id="privacidade-titulo"
-          className="font-display text-2xl font-semibold"
+          className="font-display text-lg font-bold"
         >
           {t("secao")}
         </h2>

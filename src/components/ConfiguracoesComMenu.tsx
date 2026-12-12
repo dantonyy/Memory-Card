@@ -3,6 +3,9 @@ import { Carregando } from "./Carregando";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Aparencia } from "./Aparencia";
+import { Conexoes } from "./Conexoes";
+import { ContasDeJogos } from "./ContasDeJogos";
+import { VisibilidadeDasConexoes } from "./VisibilidadeDasConexoes";
 import { EscolherBordaDoAvatar } from "./EscolherBordaDoAvatar";
 import { EscolherFotoDoPerfil } from "./EscolherFotoDoPerfil";
 import { EscolherCapaDoPerfil } from "./EscolherCapaDoPerfil";
@@ -12,7 +15,13 @@ import { PedidosDeSeguidor } from "./PedidosDeSeguidor";
 import { PrivacidadeDaConta } from "./PrivacidadeDaConta";
 import { SegurancaDaConta } from "./SegurancaDaConta";
 
-const SECOES = ["perfil", "conta", "privacidade", "personalizacao"] as const;
+const SECOES = [
+  "perfil",
+  "conta",
+  "privacidade",
+  "conexoes",
+  "personalizacao",
+] as const;
 type Secao = (typeof SECOES)[number];
 
 // Links antigos (?secao=geral, avatar, capa) caem em "perfil"
@@ -32,7 +41,7 @@ function lerSecao(valor?: string): Secao {
 export async function ConfiguracoesComMenu({
   searchParams,
 }: {
-  searchParams: Promise<{ secao?: string }>;
+  searchParams: Promise<{ secao?: string; steam?: string; discord?: string; error?: string }>;
 }) {
   const t = await getTranslations("Configuracoes");
   const { secao } = await searchParams;
@@ -42,14 +51,18 @@ export async function ConfiguracoesComMenu({
     perfil: t("secaoPerfil"),
     conta: t("secaoConta"),
     privacidade: t("secaoPrivacidade"),
+    conexoes: t("secaoConexoes"),
     personalizacao: t("secaoPersonalizacao"),
   };
 
+  // Cada bloco vira um cartão. Se o componente não mostrar nada, o cartão some.
+  const cartao = "rounded-cartao bg-cartao p-4 empty:hidden md:p-6";
+
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
       <nav
         aria-label={t("menuDasSecoes")}
-        className="-mx-6 flex gap-2 overflow-x-auto px-6 md:mx-0 md:w-64 md:shrink-0 md:flex-col md:overflow-visible md:px-0"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:flex-col lg:overflow-visible lg:rounded-cartao lg:bg-cartao lg:p-3"
       >
         {SECOES.map((item) => (
           <Link
@@ -57,10 +70,10 @@ export async function ConfiguracoesComMenu({
             href={`/configuracoes?secao=${item}`}
             scroll={false}
             aria-current={item === ativa ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-2xl border px-4 text-sm font-semibold ${
+            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-semibold ${
               item === ativa
-                ? "border-primaria-clara bg-primaria/20"
-                : "border-transparent bg-cartao shadow-suave"
+                ? "bg-primaria text-sobre-primaria"
+                : "bg-cartao text-texto lg:hover:bg-cartao-2"
             }`}
           >
             {titulos[item]}
@@ -68,11 +81,11 @@ export async function ConfiguracoesComMenu({
         ))}
       </nav>
 
-      {/* Cada subseção tem o seu próprio título grande; o nome da seção aberta já
-          aparece destacado no menu, então aqui ele fica só para leitores de tela. */}
+      {/* O nome da seção aberta já aparece destacado no menu,
+          então aqui ele fica só para leitores de tela. */}
       <section
         aria-labelledby="secao-titulo"
-        className="flex min-w-0 max-w-xl flex-1 flex-col gap-10"
+        className="flex min-w-0 max-w-4xl flex-col gap-4"
       >
         <h2 id="secao-titulo" className="sr-only">
           {titulos[ativa]}
@@ -82,37 +95,69 @@ export async function ConfiguracoesComMenu({
           <>
             <section
               aria-labelledby="dados-titulo"
-              className="flex flex-col gap-4"
+              className={`${cartao} flex flex-col gap-4`}
             >
-              <h2
-                id="dados-titulo"
-                className="font-display text-2xl font-semibold"
-              >
+              <h2 id="dados-titulo" className="font-display text-lg font-bold">
                 {t("dadosDoPerfil")}
               </h2>
               <FormularioPerfil />
             </section>
-            <EscolherFotoDoPerfil />
-            <EscolherBordaDoAvatar />
-            <EscolherCapaDoPerfil />
+            <div className={cartao}>
+              <EscolherFotoDoPerfil />
+            </div>
+            <div className={cartao}>
+              <EscolherBordaDoAvatar />
+            </div>
+            <div className={cartao}>
+              <EscolherCapaDoPerfil />
+            </div>
           </>
         )}
 
-        {ativa === "conta" && <SegurancaDaConta />}
+        {ativa === "conta" && (
+          <div className={cartao}>
+            <SegurancaDaConta />
+          </div>
+        )}
 
         {ativa === "privacidade" && (
           <>
-            <PrivacidadeDaConta />
+            <div className={cartao}>
+              <PrivacidadeDaConta />
+            </div>
+            <div className={cartao}>
+              <Suspense fallback={<Carregando classe="h-24 rounded-2xl" />}>
+                <PedidosDeSeguidor />
+              </Suspense>
+            </div>
+            <div className={cartao}>
+              <Suspense fallback={<Carregando classe="h-24 rounded-2xl" />}>
+                <MeusSeguidores />
+              </Suspense>
+            </div>
+          </>
+        )}
+
+        {/* Os blocos de Conexões já vêm em cartões próprios */}
+        {ativa === "conexoes" && (
+          <>
             <Suspense fallback={<Carregando classe="h-24 rounded-cartao" />}>
-              <PedidosDeSeguidor />
+              <Conexoes searchParams={searchParams} />
             </Suspense>
             <Suspense fallback={<Carregando classe="h-24 rounded-cartao" />}>
-              <MeusSeguidores />
+              <ContasDeJogos />
+            </Suspense>
+            <Suspense fallback={<Carregando classe="h-24 rounded-cartao" />}>
+              <VisibilidadeDasConexoes />
             </Suspense>
           </>
         )}
 
-        {ativa === "personalizacao" && <Aparencia />}
+        {ativa === "personalizacao" && (
+          <div className={cartao}>
+            <Aparencia />
+          </div>
+        )}
       </section>
     </div>
   );

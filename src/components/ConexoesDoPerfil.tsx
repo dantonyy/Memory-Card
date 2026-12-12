@@ -135,7 +135,7 @@ export async function ConexoesDoPerfil({
         <h2 className="font-display text-lg font-bold">{t("conexoes")}</h2>
         {souEu && (
           <Link
-            href="/conexoes"
+            href="/configuracoes?secao=conexoes"
             className="text-sm font-semibold text-primaria-clara"
           >
             {t("gerenciar")}

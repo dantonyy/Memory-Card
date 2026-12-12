@@ -7,7 +7,7 @@ import { buscarTemSenha, criarSenha } from "@/lib/acoes-senha";
 import { authClient } from "@/lib/auth-client";
 
 const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-cartao px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
 
 const MINIMO = 8;
 
@@ -105,7 +105,7 @@ export function SegurancaDaConta() {
       aria-labelledby="seguranca-titulo"
       className="flex flex-col gap-4"
     >
-      <h2 id="seguranca-titulo" className="font-display text-2xl font-semibold">
+      <h2 id="seguranca-titulo" className="font-display text-lg font-bold">
         {t("titulo")}
       </h2>
 
@@ -185,7 +185,7 @@ export function SegurancaDaConta() {
           </label>
 
           {erro && (
-            <p role="alert" className="text-sm text-rose-300">
+            <p role="alert" className="text-sm text-primaria">
               {erro}
             </p>
           )}
