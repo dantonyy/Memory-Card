@@ -31,12 +31,12 @@ export function EscolherBordaDoAvatar() {
       : lerBordaDeAvatar(sessao.user.bordaDoAvatar);
 
   const nomes: Record<BordaDeAvatar, string> = {
-    violeta: t("violeta"),
-    ciano: t("ciano"),
+    brasa: t("brasa"),
+    menta: t("menta"),
     ouro: t("ouro"),
     duplo: t("duplo"),
-    neon: t("neon"),
-    "arco-iris": t("arcoIris"),
+    neon: t("brilho"),
+    "arco-iris": t("porDoSol"),
   };
 
   function escolher(borda: BordaDeAvatar | null) {

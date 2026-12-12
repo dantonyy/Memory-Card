@@ -106,16 +106,16 @@ export function EscolherCapaDoPerfil() {
   }
 
   const nomes: Record<GradienteDaCapa, string> = {
-    aurora: t("aurora"),
+    fogueira: t("fogueira"),
     "por-do-sol": t("porDoSol"),
-    oceano: t("oceano"),
-    neon: t("neon"),
+    violeta: t("violeta"),
+    arcade: t("arcade"),
     floresta: t("floresta"),
     noite: t("noite"),
   };
 
-  // Sem escolha salva, o perfil usa a aurora
-  const capaAtiva = capa ?? "grad:aurora";
+  // Sem escolha salva, o perfil usa a fogueira
+  const capaAtiva = capa ?? "grad:fogueira";
 
   return (
     <div className="flex flex-col gap-4">

@@ -13,7 +13,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { AdicionarDestaques } from "./AdicionarDestaques";
 
-// Quadradinhos fixados ao lado dos números da biblioteca, no cabeçalho do perfil.
+// Quadradinhos fixados abaixo dos números, no cartão lateral do perfil.
 // Regra de segurança: card de Genshin só aparece para visitantes se o card
 // for público E o histórico de Genshin também for público. O dono vê tudo.
 export async function DestaquesDoPerfil({
@@ -122,18 +122,18 @@ export async function DestaquesDoPerfil({
   });
 
   return (
-    <div className="grid grid-cols-3 gap-3 md:flex md:flex-wrap">
+    <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
       {cards.map((card) => (
         <div
           key={card.tipo}
           title={textos[card.tipo].titulo}
-          className="relative flex flex-col-reverse items-center rounded-2xl bg-cartao-2 px-4 py-3 text-center md:min-w-[110px] md:items-start md:text-left"
+          className="relative flex min-w-0 flex-col-reverse items-center justify-center rounded-2xl bg-cartao-2 px-2 py-3 text-center"
         >
           <span className="text-xs text-texto-suave">
             {textos[card.tipo].rotulo}
           </span>
           <span
-            className={`font-display text-2xl font-bold ${valores[card.tipo].cor}`}
+            className={`font-display text-xl font-bold ${valores[card.tipo].cor}`}
           >
             {valores[card.tipo].valor}
           </span>

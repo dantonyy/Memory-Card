@@ -103,10 +103,11 @@ export async function CabecalhoDoPerfil({
     );
 
   return (
-    <section className="flex flex-col gap-4 rounded-cartao bg-cartao/80 p-4 backdrop-blur-md md:p-6">
+    <section className="flex min-w-0 flex-col gap-4 rounded-cartao bg-cartao/80 p-4 backdrop-blur-md md:p-6 lg:p-5">
       {souEu && <MarcarSecaoPerfil />}
 
-      <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
+      {/* Só este bloco é centralizado: a janela dos destaques continua à esquerda */}
+      <div className="flex flex-col items-center gap-3 text-center">
         <Avatar
           image={pessoa.image}
           nome={pessoa.name}
@@ -114,7 +115,51 @@ export async function CabecalhoDoPerfil({
           tamanho="grande"
         />
 
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-3 md:order-4 md:ml-0">
+        <div className="flex w-full min-w-0 flex-col items-center gap-1">
+          <h1 className="max-w-full font-display text-2xl font-bold break-words">
+            {pessoa.name}
+          </h1>
+          <p className="max-w-full text-sm break-words text-texto-suave">
+            @{arroba}
+          </p>
+          <p className="text-xs text-texto-suave">
+            {t("membroDesde", {
+              data: format.dateTime(pessoa.createdAt, {
+                month: "long",
+                year: "numeric",
+              }),
+            })}
+          </p>
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+            {contador(
+              `${caminhoDoPerfil}/seguidores`,
+              pessoa._count.followers,
+              t("seguidores", { total: pessoa._count.followers }),
+            )}
+            {contador(
+              `${caminhoDoPerfil}/seguindo`,
+              pessoa._count.following,
+              t("seguindo"),
+            )}
+          </p>
+        </div>
+
+        {pessoa.bio ? (
+          <p className="max-w-xl text-[15px] leading-relaxed break-words">
+            {pessoa.bio}
+          </p>
+        ) : (
+          souEu && (
+            <Link
+              href="/configuracoes"
+              className="text-sm text-texto-suave hover:text-texto hover:underline"
+            >
+              {t("escrevaSobreMim")}
+            </Link>
+          )
+        )}
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {souEu && (
             <Link
               href="/configuracoes"
@@ -149,58 +194,16 @@ export async function CabecalhoDoPerfil({
               </Link>
             ))}
         </div>
-
-        <div className="flex w-full min-w-0 flex-col gap-1 md:order-2 md:w-auto md:flex-1">
-          <h1 className="font-display text-2xl font-bold break-words">
-            {pessoa.name}
-          </h1>
-          <p className="text-sm text-texto-suave">
-            @{arroba} ·{" "}
-            {t("membroDesde", {
-              data: format.dateTime(pessoa.createdAt, {
-                month: "long",
-                year: "numeric",
-              }),
-            })}
-          </p>
-          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {contador(
-              `${caminhoDoPerfil}/seguidores`,
-              pessoa._count.followers,
-              t("seguidores", { total: pessoa._count.followers }),
-            )}
-            {contador(
-              `${caminhoDoPerfil}/seguindo`,
-              pessoa._count.following,
-              t("seguindo"),
-            )}
-          </p>
-          {pessoa.bio ? (
-            <p className="max-w-xl text-[15px] leading-relaxed break-words">
-              {pessoa.bio}
-            </p>
-          ) : (
-            souEu && (
-              <Link
-                href="/configuracoes"
-                className="text-sm text-texto-suave hover:text-texto hover:underline"
-              >
-                {t("escrevaSobreMim")}
-              </Link>
-            )
-          )}
-        </div>
-
-        {/* Números ao lado do nome (no celular, embaixo dele).
-            Biblioteca privada: só a própria pessoa vê. */}
-        {podeVer && (pessoa.libraryPublic || souEu) && (
-          <div className="w-full md:order-3 md:w-auto md:self-center md:pr-4">
-            <Suspense fallback={null}>
-              <NumerosDaBiblioteca pessoaId={pessoa.id} />
-            </Suspense>
-          </div>
-        )}
       </div>
+
+      {/* Biblioteca privada: só a própria pessoa vê os números */}
+      {podeVer && (pessoa.libraryPublic || souEu) && (
+        <div className="border-t border-borda pt-4">
+          <Suspense fallback={null}>
+            <NumerosDaBiblioteca pessoaId={pessoa.id} />
+          </Suspense>
+        </div>
+      )}
 
       {/* Destaques fixados pela pessoa (as conquistas entram nesta linha) */}
       {podeVer && (

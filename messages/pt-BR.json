@@ -48,6 +48,8 @@
   },
   "Inicio": {
     "titulo": "Início",
+    "criterioAvaliados": "Maiores notas do IGDB, com 200 avaliações ou mais",
+    "criterioEmAlta": "Os mais marcados como “Jogando” no IGDB",
     "emAlta": "Em alta",
     "avaliacoes": "{count, plural, one {# avaliação} other {# avaliações}}",
     "verJogo": "Ver jogo",
@@ -496,11 +498,8 @@
     "seloAmigos": "Amigos",
     "seloAmigosDica": "Vocês se seguem",
     "seloSegueVoce": "Segue você",
-    "diarioTitulo": "Diário",
-    "diarioVerTudo": "Ver tudo",
-    "diarioZeradoEm": "Zerado em {data}",
-    "diarioZerado": "Zerado",
-    "diarioAvaliado": "Avaliado"
+    "atividadesTitulo": "Atividades",
+    "atividadesVerMais": "Ver mais"
   },
   "Gacha": {
     "titulo": "Contas de gacha",
@@ -762,25 +761,25 @@
     "cardPrivado": "Só você vê este destaque."
   },
   "BordasDeAvatar": {
+    "brasa": "Brasa",
+    "menta": "Menta",
+    "brilho": "Brilho",
+    "porDoSol": "Pôr do sol",
     "titulo": "Borda da foto",
     "ajuda": "Aparece na sua foto em todo o app: perfil, menu do topo, listas e atividade. A mudança é salva na hora.",
     "nenhuma": "Sem borda",
-    "violeta": "Violeta",
-    "ciano": "Ciano",
     "ouro": "Ouro",
     "duplo": "Duplo",
-    "neon": "Neon",
-    "arcoIris": "Arco-íris",
     "erro": "Não foi possível salvar a borda. Tente de novo."
   },
   "CapaDoPerfil": {
+    "fogueira": "Fogueira",
+    "violeta": "Violeta",
+    "arcade": "Arcade",
     "titulo": "Capa do perfil",
     "ajuda": "É o fundo da página do seu perfil, de ponta a ponta. Escolha um gradiente ou uma arte de um jogo da sua biblioteca. A mudança é salva na hora.",
     "gradientes": "Gradientes",
-    "aurora": "Aurora",
     "porDoSol": "Pôr do sol",
-    "oceano": "Oceano",
-    "neon": "Neon",
     "floresta": "Floresta",
     "noite": "Noite",
     "arte": "Arte de um jogo",

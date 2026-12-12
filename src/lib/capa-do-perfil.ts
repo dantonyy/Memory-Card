@@ -11,10 +11,10 @@ export function urlDaImagemIgdb(imagemId: string, tamanho: string) {
 }
 
 export const GRADIENTES_DA_CAPA = [
-  "aurora",
+  "fogueira",
   "por-do-sol",
-  "oceano",
-  "neon",
+  "violeta",
+  "arcade",
   "floresta",
   "noite",
 ] as const;
@@ -22,16 +22,23 @@ export const GRADIENTES_DA_CAPA = [
 export type GradienteDaCapa = (typeof GRADIENTES_DA_CAPA)[number];
 
 // Quem não escolheu nada vê este
-export const GRADIENTE_PADRAO: GradienteDaCapa = "aurora";
+export const GRADIENTE_PADRAO: GradienteDaCapa = "fogueira";
 
-// CSS de cada gradiente (cores da paleta do app, sem depender do tema claro/escuro)
+// CSS de cada gradiente: um ou dois "focos de luz" sobre um fundo escuro,
+// nas cores dos três temas do app
 export const FUNDO_DOS_GRADIENTES: Record<GradienteDaCapa, string> = {
-  aurora: "linear-gradient(120deg, #8b5cf6 0%, #6366f1 45%, #22d3ee 100%)",
-  "por-do-sol": "linear-gradient(120deg, #f43f5e 0%, #fb923c 50%, #8b5cf6 100%)",
-  oceano: "linear-gradient(120deg, #1d4ed8 0%, #0ea5e9 55%, #5eead4 100%)",
-  neon: "linear-gradient(120deg, #ec4899 0%, #8b5cf6 50%, #22d3ee 100%)",
-  floresta: "linear-gradient(120deg, #166534 0%, #2fd3a0 60%, #22d3ee 100%)",
-  noite: "linear-gradient(120deg, #1e1b4b 0%, #4c1d95 55%, #7c3aed 100%)",
+  fogueira:
+    "radial-gradient(120% 90% at 50% 0%, #ff8a5c 0%, transparent 60%), linear-gradient(160deg, #b8431a 0%, #5a2340 55%, #231f29 100%)",
+  "por-do-sol":
+    "radial-gradient(90% 80% at 80% 10%, #ffc857 0%, transparent 55%), linear-gradient(160deg, #ff8a5c 0%, #b82a62 50%, #3a2352 100%)",
+  violeta:
+    "radial-gradient(100% 90% at 20% 0%, #9d85ff 0%, transparent 60%), linear-gradient(160deg, #5b3df5 0%, #2b2160 60%, #14121f 100%)",
+  arcade:
+    "radial-gradient(100% 90% at 80% 0%, #4fd8c4 0%, transparent 60%), linear-gradient(160deg, #0a766a 0%, #14405a 60%, #101418 100%)",
+  floresta:
+    "radial-gradient(90% 80% at 25% 0%, #a3d977 0%, transparent 55%), linear-gradient(160deg, #2f7d4f 0%, #14463c 55%, #121a17 100%)",
+  noite:
+    "radial-gradient(60% 60% at 75% 15%, #ffc857 0%, transparent 45%), linear-gradient(160deg, #3b3560 0%, #221d33 55%, #17141a 100%)",
 };
 
 export type CapaDoPerfil =
@@ -40,7 +47,14 @@ export type CapaDoPerfil =
   | { tipo: "jogo"; jogoId: number };
 
 export function lerGradienteDaCapa(valor: unknown): GradienteDaCapa | null {
-  return GRADIENTES_DA_CAPA.find((chave) => chave === valor) ?? null;
+  // Nomes antigos que ainda podem estar salvos no banco
+  const antigos: Record<string, GradienteDaCapa> = {
+    aurora: "fogueira",
+    neon: "violeta",
+    oceano: "arcade",
+  };
+  const atual = typeof valor === "string" ? (antigos[valor] ?? valor) : valor;
+  return GRADIENTES_DA_CAPA.find((chave) => chave === atual) ?? null;
 }
 
 // Lê o texto guardado no banco (ou vindo do navegador). Inválido = null.

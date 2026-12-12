@@ -48,6 +48,8 @@
   },
   "Inicio": {
     "titulo": "Home",
+    "criterioAvaliados": "Top IGDB scores, with 200 ratings or more",
+    "criterioEmAlta": "Most marked as “Playing” on IGDB",
     "emAlta": "Trending",
     "avaliacoes": "{count, plural, one {# rating} other {# ratings}}",
     "verJogo": "View game",
@@ -496,11 +498,8 @@
     "seloAmigos": "Friends",
     "seloAmigosDica": "You follow each other",
     "seloSegueVoce": "Follows you",
-    "diarioTitulo": "Diary",
-    "diarioVerTudo": "See all",
-    "diarioZeradoEm": "Finished on {data}",
-    "diarioZerado": "Finished",
-    "diarioAvaliado": "Rated"
+    "atividadesTitulo": "Activity",
+    "atividadesVerMais": "Show more"
   },
   "Gacha": {
     "titulo": "Gacha accounts",
@@ -762,25 +761,25 @@
     "cardPrivado": "Only you can see this highlight."
   },
   "BordasDeAvatar": {
+    "brasa": "Ember",
+    "menta": "Mint",
+    "brilho": "Glow",
+    "porDoSol": "Sunset",
     "titulo": "Photo border",
     "ajuda": "Shows on your photo across the app: profile, top menu, lists and activity. Changes are saved right away.",
     "nenhuma": "No border",
-    "violeta": "Violet",
-    "ciano": "Cyan",
     "ouro": "Gold",
     "duplo": "Double",
-    "neon": "Neon",
-    "arcoIris": "Rainbow",
     "erro": "Could not save the border. Please try again."
   },
   "CapaDoPerfil": {
+    "fogueira": "Campfire",
+    "violeta": "Violet",
+    "arcade": "Arcade",
     "titulo": "Profile cover",
     "ajuda": "It is the background of your profile page, edge to edge. Pick a gradient or art from a game in your library. Changes are saved right away.",
     "gradientes": "Gradients",
-    "aurora": "Aurora",
     "porDoSol": "Sunset",
-    "oceano": "Ocean",
-    "neon": "Neon",
     "floresta": "Forest",
     "noite": "Night",
     "arte": "Game art",

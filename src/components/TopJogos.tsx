@@ -11,8 +11,10 @@ export async function TopJogos() {
     buscarEmAlta(),
   ]);
 
-  const lista = (jogos: typeof avaliados) => (
+  // A legenda diz qual é o critério de cada lista
+  const lista = (jogos: typeof avaliados, legenda: string) => (
     <ul className="flex flex-col gap-3">
+      <li className="text-xs text-texto-suave">{legenda}</li>
       {jogos.map((jogo) => (
         <li key={jogo.id}>
           <LinhaDeJogo
@@ -30,8 +32,8 @@ export async function TopJogos() {
   return (
     <AbasLaterais
       abas={[
-        { rotulo: t("maisAvaliados"), conteudo: lista(avaliados) },
-        { rotulo: t("emAlta"), conteudo: lista(emAlta) },
+        { rotulo: t("maisAvaliados"), conteudo: lista(avaliados, t("criterioAvaliados")) },
+        { rotulo: t("emAlta"), conteudo: lista(emAlta, t("criterioEmAlta")) },
       ]}
     />
   );

@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { consultarIgdb } from "./igdb";
 import { prisma } from "./prisma";
 
 // Monta a URL da capa no IGDB. Tamanhos: t_cover_small, t_cover_big, t_720p...
@@ -19,24 +20,34 @@ const maisAvaliadosPrimeiro = {
   totalRatingCount: { sort: "desc", nulls: "last" },
 } as const;
 
-// "Em alta": os jogos lançados no último ano com mais avaliações.
+// "Em alta": o ranking de popularidade do próprio IGDB (PopScore), atualizado por
+// eles a cada 24 h. O tipo 3 conta os jogos marcados como "Jogando" no IGDB
+// (1 seria o de visitas à página, se um dia quisermos trocar).
+const POPULARIDADE_JOGANDO = 3;
+
 export async function buscarEmAlta(quantidade = 5) {
   "use cache";
   cacheLife("hours");
 
-  const umAnoAtras = new Date();
-  umAnoAtras.setFullYear(umAnoAtras.getFullYear() - 1);
+  // Pede 50 porque nem todo jogo do ranking está no nosso catálogo
+  const ranking = await consultarIgdb<{ game_id: number }[]>(
+    "popularity_primitives",
+    `fields game_id, value;
+     where popularity_type = ${POPULARIDADE_JOGANDO};
+     sort value desc;
+     limit 50;`,
+  );
+  const ids = ranking.map((item) => item.game_id);
 
-  return prisma.game.findMany({
-    where: {
-      coverImageId: { not: null },
-      totalRating: { not: null },
-      releasedAt: { gte: umAnoAtras, lte: new Date() },
-    },
-    orderBy: maisAvaliadosPrimeiro,
-    take: quantidade,
-    select: camposDoCartao,
+  const jogos = await prisma.game.findMany({
+    where: { igdbId: { in: ids }, coverImageId: { not: null } },
+    select: { ...camposDoCartao, igdbId: true },
   });
+
+  // O banco não devolve na ordem do ranking: reordena aqui
+  return jogos
+    .sort((a, b) => ids.indexOf(a.igdbId) - ids.indexOf(b.igdbId))
+    .slice(0, quantidade);
 }
 
 // "Mais bem avaliados": as maiores notas do IGDB. O mínimo de avaliações evita
