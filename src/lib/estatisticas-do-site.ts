@@ -103,3 +103,23 @@ export async function registrarFotoDoDia(): Promise<{
 
   return { dia, numeros };
 }
+
+const TRES_HORAS_EM_MS = 3 * 60 * 60 * 1000;
+
+// Garante que existe a foto de hoje e que ela não está velha (mais de 3 horas).
+// É chamada quando alguém logado abre o site (ver marcarPresenca): assim o histórico
+// cresce sozinho, sem tarefa agendada. A foto do dia vai sendo atualizada e a última
+// do dia fica como a do dia. Nunca derruba quem chamou: qualquer erro é ignorado.
+export async function garantirFotoDeHoje(): Promise<void> {
+  try {
+    const dia = new Date(`${diaDeHoje()}T00:00:00.000Z`);
+    const foto = await prisma.siteStatDaily.findUnique({
+      where: { dia },
+      select: { updatedAt: true },
+    });
+    if (foto && Date.now() - foto.updatedAt.getTime() < TRES_HORAS_EM_MS) return;
+    await registrarFotoDoDia();
+  } catch {
+    // duas pessoas ao mesmo tempo podem tentar criar a foto: a segunda perde e tudo bem
+  }
+}
