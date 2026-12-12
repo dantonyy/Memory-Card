@@ -5,9 +5,14 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { buscarJogoPorSlug, urlCapa } from "@/lib/jogos";
 import { AcaoBiblioteca } from "./AcaoBiblioteca";
 import { ChipNota } from "./ChipNota";
+import { FundoDoJogo } from "./FundoDoJogo";
 
 const classeEtiqueta =
   "rounded-full bg-cartao-2 px-3 py-1 text-sm font-semibold text-texto";
+
+// Cartões levemente transparentes, para a arte do fundo aparecer atrás
+const classeCartao = "rounded-cartao bg-cartao/85 p-4 backdrop-blur-md md:p-6";
+const classeTitulo = "font-display text-lg font-bold";
 
 export async function DetalhesDoJogo({ slug }: { slug: string }) {
   const t = await getTranslations("Jogo");
@@ -37,114 +42,114 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
     { chave: "ritmoCompleto", horas: emHoras(jogo.timeToBeatCompletely) },
   ].filter((tempo) => tempo.horas !== null);
 
+  // Computador: lateral (capa e seu registro) à esquerda, informações à direita.
+  // Celular: título, depois o registro, depois o resto.
   return (
-    <article className="flex flex-col gap-6">
-      {/* Topo: capa e informações principais */}
-      <header className="flex flex-col gap-5 rounded-[32px] bg-cartao p-5 shadow-suave md:flex-row md:gap-8 md:p-7">
-        {jogo.coverImageId && (
-          <div className="caixa-pixel relative mx-auto h-fit shrink-0 bg-cartao-2 md:mx-0">
-            <Image
-              src={urlCapa(jogo.coverImageId)}
-              alt=""
-              width={264}
-              height={374}
-              priority
-              className="block h-auto w-44 md:w-[240px]"
-            />
+    <article className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-cols-[380px_minmax(0,1fr)]">
+      <Suspense fallback={null}>
+        <FundoDoJogo igdbId={jogo.igdbId} capaId={jogo.coverImageId} />
+      </Suspense>
+
+      <header className={`${classeCartao} flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1`}>
+        <h1 className="font-display text-3xl leading-tight font-bold wrap-break-word md:text-4xl">
+          {jogo.title}
+        </h1>
+
+        <p className="text-sm font-semibold text-texto-suave">
+          {t("lancamento")}: {lancamento}
+        </p>
+
+        {jogo.genres.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-texto-suave">
+              {t("generos")}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {jogo.genres.map((genero) => (
+                <li key={genero.id} className={classeEtiqueta}>
+                  {genero.name}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <h1 className="font-display text-4xl leading-none wrap-break-word md:text-6xl">
-            {jogo.title}
-          </h1>
-
-          <p className="text-sm font-semibold text-texto-suave">
-            {t("lancamento")}: {lancamento}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
-            {jogo.totalRating != null && <ChipNota nota={jogo.totalRating} />}
-            {jogo.totalRatingCount ? (
-              <span className="text-texto-suave">
-                {t("avaliacoes", { count: jogo.totalRatingCount })}
-              </span>
-            ) : null}
+        {jogo.platforms.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-texto-suave">
+              {t("plataformas")}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {jogo.platforms.map((plataforma) => (
+                <li key={plataforma.id} className={classeEtiqueta}>
+                  {plataforma.name}
+                </li>
+              ))}
+            </ul>
           </div>
-
-          {jogo.genres.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-texto-suave">
-                {t("generos")}
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {jogo.genres.map((genero) => (
-                  <li key={genero.id} className={classeEtiqueta}>
-                    {genero.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {jogo.platforms.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h2 className="text-sm font-semibold text-texto-suave">
-                {t("plataformas")}
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {jogo.platforms.map((plataforma) => (
-                  <li key={plataforma.id} className={classeEtiqueta}>
-                    {plataforma.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
+        )}
       </header>
 
-      {/* Biblioteca da pessoa: cartão próprio, em destaque. Depende de quem está logado, por isso tem o próprio Suspense */}
-      <section
-        aria-labelledby="biblioteca-titulo"
-        className="flex flex-col gap-4 rounded-cartao bg-cartao p-5 shadow-suave"
-      >
-        <h2 id="biblioteca-titulo" className="font-display text-2xl">
-          {t("minhaBiblioteca")}
-        </h2>
-        <Suspense
-          fallback={
-            <div className="h-10 w-full max-w-md animate-pulse rounded-full bg-cartao-2" />
-          }
-        >
-          <AcaoBiblioteca gameId={jogo.id} />
-        </Suspense>
-      </section>
+      <aside className={`${classeCartao} flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-span-2 lg:row-start-1`}>
+        {jogo.coverImageId && (
+          <Image
+            src={urlCapa(jogo.coverImageId)}
+            alt=""
+            width={264}
+            height={374}
+            priority
+            className="mx-auto h-auto w-44 rounded-xl lg:w-full lg:max-w-[264px]"
+          />
+        )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
+          {jogo.totalRating != null && <ChipNota nota={jogo.totalRating} />}
+          {jogo.totalRatingCount ? (
+            <span className="text-texto-suave">
+              {t("avaliacoes", { count: jogo.totalRatingCount })}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Depende de quem está logado, por isso tem o próprio Suspense */}
+        <section
+          aria-labelledby="biblioteca-titulo"
+          className="flex flex-col gap-4 border-t border-borda pt-4"
+        >
+          <h2 id="biblioteca-titulo" className={classeTitulo}>
+            {t("minhaBiblioteca")}
+          </h2>
+          <Suspense
+            fallback={
+              <div className="h-32 w-full animate-pulse rounded-2xl bg-cartao-2" />
+            }
+          >
+            <AcaoBiblioteca gameId={jogo.id} />
+          </Suspense>
+        </section>
+      </aside>
+
+      <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-2">
         {/* Resumo */}
         {jogo.summary && (
-          <section
-            aria-labelledby="resumo-titulo"
-            className="rounded-cartao bg-cartao p-5 shadow-suave"
-          >
-            <h2 id="resumo-titulo" className="font-display text-2xl">
+          <section aria-labelledby="resumo-titulo" className={classeCartao}>
+            <h2 id="resumo-titulo" className={classeTitulo}>
               {t("sobre")}
             </h2>
-            <p className="mt-3 leading-relaxed whitespace-pre-line">
+            <p className="mt-3 max-w-3xl leading-relaxed whitespace-pre-line">
               {jogo.summary}
             </p>
             <p className="mt-3 text-xs text-texto-suave">{t("resumoIngles")}</p>
           </section>
         )}
 
-        <div className="flex flex-col gap-6">
+        <div className="grid items-start gap-6 md:grid-cols-2">
           {/* Tempo para zerar */}
           <section
             aria-labelledby="tempo-titulo"
-            className="rounded-cartao bg-cartao p-5 shadow-suave"
+            className={classeCartao}
           >
-            <h2 id="tempo-titulo" className="font-display text-2xl">
+            <h2 id="tempo-titulo" className={classeTitulo}>
               {t("tempoParaZerar")}
             </h2>
 
@@ -155,7 +160,7 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
                     key={tempo.chave}
                     className="flex flex-col gap-1 rounded-xl bg-cartao-2 p-3"
                   >
-                    <span className="font-display text-2xl leading-none">
+                    <span className="font-display text-xl leading-none">
                       {t("horasAprox", { horas: tempo.horas ?? 0 })}
                     </span>
                     <span className="text-xs text-texto-suave">
@@ -173,9 +178,9 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
           {(desenvolvedoras.length > 0 || publicadoras.length > 0) && (
             <section
               aria-labelledby="empresas-titulo"
-              className="rounded-cartao bg-cartao p-5 shadow-suave"
+              className={classeCartao}
             >
-              <h2 id="empresas-titulo" className="font-display text-2xl">
+              <h2 id="empresas-titulo" className={classeTitulo}>
                 {t("empresas")}
               </h2>
               <dl className="mt-3 flex flex-col gap-3 text-sm">
@@ -197,7 +202,6 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
             </section>
           )}
         </div>
-      </div>
 
       {/* Fonte dos dados (o IGDB pede essa atribuição) */}
       <p className="text-xs text-texto-suave">
@@ -215,6 +219,7 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
           "IGDB"
         )}
       </p>
+      </div>
     </article>
   );
 }

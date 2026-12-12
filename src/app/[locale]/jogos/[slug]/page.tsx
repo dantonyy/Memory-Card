@@ -23,7 +23,7 @@ export default function JogoPage({
       <main className="pagina">
         <Suspense
           fallback={
-            <Carregando classe="h-[420px] rounded-[32px]" />
+            <Carregando classe="h-[420px] rounded-cartao" />
           }
         >
           <ConteudoDoJogo params={params} />

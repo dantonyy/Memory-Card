@@ -96,6 +96,7 @@ export async function buscarJogoPorSlug(slug: string) {
     where: { slug },
     select: {
       id: true,
+      igdbId: true,
       title: true,
       slug: true,
       summary: true,
@@ -118,4 +119,28 @@ export async function buscarJogoPorSlug(slug: string) {
       },
     },
   });
+}
+
+// Arte larga do jogo (ou um print), para o fundo da página. O banco não guarda
+// essas imagens: vêm do IGDB e ficam em cache. Se o IGDB falhar, fica sem arte.
+export async function buscarArteDoJogo(igdbId: number): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+
+  try {
+    const [jogo] = await consultarIgdb<
+      {
+        artworks?: { image_id: string }[];
+        screenshots?: { image_id: string }[];
+      }[]
+    >(
+      "games",
+      `fields artworks.image_id, screenshots.image_id; where id = ${igdbId};`,
+    );
+    return (
+      jogo?.artworks?.[0]?.image_id ?? jogo?.screenshots?.[0]?.image_id ?? null
+    );
+  } catch {
+    return null;
+  }
 }
