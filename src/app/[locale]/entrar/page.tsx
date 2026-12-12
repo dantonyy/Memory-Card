@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { BotaoDiscord } from "@/components/BotaoDiscord";
 import { FormularioEntrar } from "@/components/FormularioEntrar";
+import { CartaoDeAcesso } from "@/components/CartaoDeAcesso";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
 export default async function EntrarPage() {
@@ -9,8 +10,7 @@ export default async function EntrarPage() {
 
   return (
     <TransicaoPagina>
-      <main className="pagina mx-auto flex w-full max-w-md flex-col gap-6">
-        <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
+      <CartaoDeAcesso titulo={t("titulo")}>
         <BotaoDiscord />
         <div className="flex items-center gap-3 text-sm text-texto-suave">
           <span className="h-px flex-1 bg-borda" />
@@ -18,7 +18,7 @@ export default async function EntrarPage() {
           <span className="h-px flex-1 bg-borda" />
         </div>
         <FormularioEntrar />
-      </main>
+      </CartaoDeAcesso>
     </TransicaoPagina>
   );
 }

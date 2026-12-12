@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { Link } from "@/i18n/navigation";
 
 const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-cartao px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
+  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
 
 export function FormularioEsqueciSenha() {
   const t = useTranslations("EsqueciSenha");
@@ -44,7 +44,7 @@ export function FormularioEsqueciSenha() {
       <p className="text-sm text-texto-suave">{t("explicacao")}</p>
 
       {enviado ? (
-        <p role="status" className="rounded-xl bg-cartao p-4 text-sm">
+        <p role="status" className="rounded-xl bg-cartao-2 p-4 text-sm">
           {t("enviado")}
         </p>
       ) : (
@@ -63,7 +63,7 @@ export function FormularioEsqueciSenha() {
           <button
             type="submit"
             disabled={enviando}
-            className="h-12 rounded-full bg-primaria font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.5)] disabled:opacity-60"
+            className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
           >
             {enviando ? t("enviando") : t("botao")}
           </button>

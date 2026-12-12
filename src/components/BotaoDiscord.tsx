@@ -20,7 +20,7 @@ export function BotaoDiscord() {
     <button
       type="button"
       onClick={entrar}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-borda bg-cartao font-semibold text-texto"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-borda bg-cartao-2 font-semibold text-texto"
     >
       <IconeDoServico servico="discord" altura={22} />
       {t("discord")}
