@@ -16,7 +16,6 @@ import { PrivacidadeDaConta } from "./PrivacidadeDaConta";
 import { SegurancaDaConta } from "./SegurancaDaConta";
 
 const SECOES = [
-  "perfil",
   "conta",
   "privacidade",
   "conexoes",
@@ -24,16 +23,17 @@ const SECOES = [
 ] as const;
 type Secao = (typeof SECOES)[number];
 
-// Links antigos (?secao=geral, avatar, capa) caem em "perfil"
+// Links antigos continuam abrindo o lugar certo
 const SECOES_ANTIGAS: Record<string, Secao> = {
-  geral: "perfil",
-  avatar: "perfil",
-  capa: "perfil",
+  geral: "conta",
+  perfil: "conta",
+  avatar: "personalizacao",
+  capa: "personalizacao",
 };
 
 function lerSecao(valor?: string): Secao {
   if (valor && SECOES_ANTIGAS[valor]) return SECOES_ANTIGAS[valor];
-  return SECOES.find((secao) => secao === valor) ?? "perfil";
+  return SECOES.find((secao) => secao === valor) ?? "conta";
 }
 
 // Configurações em seções, com menu na lateral (no celular vira uma faixa
@@ -48,7 +48,6 @@ export async function ConfiguracoesComMenu({
   const ativa = lerSecao(secao);
 
   const titulos: Record<Secao, string> = {
-    perfil: t("secaoPerfil"),
     conta: t("secaoConta"),
     privacidade: t("secaoPrivacidade"),
     conexoes: t("secaoConexoes"),
@@ -91,7 +90,7 @@ export async function ConfiguracoesComMenu({
           {titulos[ativa]}
         </h2>
 
-        {ativa === "perfil" && (
+        {ativa === "conta" && (
           <>
             <section
               aria-labelledby="dados-titulo"
@@ -106,18 +105,9 @@ export async function ConfiguracoesComMenu({
               <EscolherFotoDoPerfil />
             </div>
             <div className={cartao}>
-              <EscolherBordaDoAvatar />
-            </div>
-            <div className={cartao}>
-              <EscolherCapaDoPerfil />
+              <SegurancaDaConta />
             </div>
           </>
-        )}
-
-        {ativa === "conta" && (
-          <div className={cartao}>
-            <SegurancaDaConta />
-          </div>
         )}
 
         {ativa === "privacidade" && (
@@ -154,9 +144,17 @@ export async function ConfiguracoesComMenu({
         )}
 
         {ativa === "personalizacao" && (
-          <div className={cartao}>
-            <Aparencia />
-          </div>
+          <>
+            <div className={cartao}>
+              <Aparencia />
+            </div>
+            <div className={cartao}>
+              <EscolherBordaDoAvatar />
+            </div>
+            <div className={cartao}>
+              <EscolherCapaDoPerfil />
+            </div>
+          </>
         )}
       </section>
     </div>
