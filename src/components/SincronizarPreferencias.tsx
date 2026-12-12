@@ -48,9 +48,9 @@ export function SincronizarPreferencias() {
       faltaNaConta.modo = modoAtual;
     }
 
-    // Cor do site: a da conta manda; sem cor na conta, fica a padrão (fogueira)
-    const corDaConta = lerCorDoSite(usuario.corDoSite);
-    if (corDaConta) aplicarCorDoSite(corDaConta);
+    // Cor do site: a da conta manda. Sem cor na conta, limpa o que o navegador
+    // tiver guardado (ex.: de uma versão antiga do site) e volta à padrão.
+    aplicarCorDoSite(lerCorDoSite(usuario.corDoSite));
 
     // Idioma
     const idiomaSalvo = routing.locales.find((l) => l === usuario.idioma);

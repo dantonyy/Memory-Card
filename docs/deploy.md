@@ -112,22 +112,27 @@ dia a dia não apontar para o banco online por engano.
   variável `ENABLE_EXPERIMENTAL_COREPACK=1` e refazer o deploy.
 - O aviso de SSL do `pg` ao rodar scripts contra a Neon é inofensivo.
 
-## Checklist do próximo deploy
+## Checklist de cada deploy
 
-O site online está na versão do último `git push origin main:producao`. Tudo o que foi
-feito depois ainda **não está no ar**. Antes de publicar:
+Última publicação: 12/12/2026 (commit `c365bc0`).
 
-1. Listar as migrations novas desde aquele push (`git log --oneline -- prisma/migrations`) e
-   aplicar **todas** na Neon, com o procedimento acima. Já conhecidas: `cor_do_site` e
-   `perfil_privado`; conferir também a do enum de jogos (`ENDFIELD`) e qualquer outra
-2. Cadastrar na Vercel `RESEND_API_KEY`, `EMAIL_REMETENTE` e `EMAIL_DE_TESTE` (só se o
-   e-mail for ao ar) e fazer **Redeploy**
-3. Publicar o código (`git push origin main:producao`)
-4. Rodar contra a Neon (com o truque da sessão) os scripts de catálogo que faltarem:
-   `gacha-catalogo-sincronizar.ts` (Genshin) e, depois que alguém importar desejos do
-   HSR, `gacha-catalogo-hsr-sincronizar.ts`
-5. Testar online: cadastro, entrar, Steam, foto, perfil privado, esqueci minha senha (só
-   funciona para o e-mail de teste) e a importação do HSR
+1. `pnpm build` no PC: confere os tipos antes de publicar
+2. Se há migration nova, aplicar na Neon (procedimento acima)
+3. `git push origin main:producao`
+4. Testar online: entrar, visual, página de um jogo e Configurações
+
+**Se o site sair com visual quebrado** (ex.: páginas sem o espaçamento) e o build local
+estiver certo: na Vercel, **Deployments > ⋯ > Redeploy** com **Use existing Build Cache
+desmarcado**. Em 12/12/2026 o primeiro deploy saiu sem a regra CSS `.pagina`
+(provavelmente cache de build antigo) e isso resolveu.
+
+Pendências antigas, a conferir quando fizerem falta:
+
+- Cadastrar na Vercel `RESEND_API_KEY`, `EMAIL_REMETENTE` e `EMAIL_DE_TESTE` (só se o
+  e-mail for ao ar) e fazer **Redeploy**
+- Rodar contra a Neon os scripts de catálogo do gacha: `gacha-catalogo-sincronizar.ts`
+  (Genshin) e, depois que alguém importar desejos do HSR,
+  `gacha-catalogo-hsr-sincronizar.ts`
 
 ## Ainda falta para abrir ao público
 
