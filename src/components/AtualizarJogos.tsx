@@ -17,12 +17,13 @@ export function AtualizarJogos() {
         for (;;) {
           const resposta = await atualizarJogosDoIgdb();
           if (!resposta.ok) break;
-          const { atualizados, total, falhas, terminou } = resposta.progresso;
+          const { atualizados, alterados, total, falhas, terminou } =
+            resposta.progresso;
           if (terminou) {
-            setMensagem(t("jogosPronto", { atualizados, falhas }));
+            setMensagem(t("jogosPronto", { atualizados, alterados, falhas }));
             return;
           }
-          setMensagem(t("jogosAndamento", { atualizados, total }));
+          setMensagem(t("jogosAndamento", { atualizados, alterados, total }));
         }
       } catch {
         // Queda de conexão ou tempo esgotado: o progresso já está salvo

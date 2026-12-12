@@ -1021,8 +1021,8 @@
     "jogos": "Game catalog",
     "jogosAjuda": "Brings in what changed on IGDB since the last update. It may take a while; keep the page open. If you close it, it resumes later.",
     "jogosProcurando": "Looking for changes...",
-    "jogosAndamento": "Updated {atualizados} of {total}...",
-    "jogosPronto": "Done: {atualizados} games updated · {falhas} failures",
+    "jogosAndamento": "Checked {atualizados} of {total} · {alterados} changed...",
+    "jogosPronto": "Done: {atualizados} games checked · {alterados} changed · {falhas} failures",
     "jogosErro": "The update stopped. Click Update to continue.",
     "numero": {
       "usuarios": "Users",

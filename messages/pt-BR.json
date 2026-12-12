@@ -1021,8 +1021,8 @@
     "jogos": "Catálogo de jogos",
     "jogosAjuda": "Traz do IGDB o que mudou desde a última atualização. Pode demorar; deixe a página aberta. Se fechar, continua de onde parou.",
     "jogosProcurando": "Procurando o que mudou...",
-    "jogosAndamento": "Atualizados {atualizados} de {total}...",
-    "jogosPronto": "Pronto: {atualizados} jogos atualizados · {falhas} falhas",
+    "jogosAndamento": "Conferidos {atualizados} de {total} · {alterados} com mudanças...",
+    "jogosPronto": "Pronto: {atualizados} jogos conferidos · {alterados} com mudanças · {falhas} falhas",
     "jogosErro": "A atualização parou. Clique em Atualizar para continuar.",
     "numero": {
       "usuarios": "Usuários",

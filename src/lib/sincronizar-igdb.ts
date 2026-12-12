@@ -6,6 +6,7 @@ import {
   salvarJogo,
 } from "./importar-jogo";
 import { prisma } from "./prisma";
+import { salvarLoteDeJogos } from "./salvar-lote-de-jogos";
 import { gravarEstado, lerEstado } from "./sync-state";
 
 const CHAVE_ULTIMO_INICIO = "atualizacao.ultimo_inicio";
@@ -144,10 +145,12 @@ export async function atualizarJogos(
 // o catálogo continua no script scripts/igdb-atualizar.ts.
 
 const CHAVE_PROGRESSO = "atualizacao.admin_progresso";
-const TAMANHO_DO_LOTE = 40;
+const TAMANHO_DO_LOTE = 300;
 
 export interface ProgressoDaAtualizacao {
+  // Jogos já conferidos e, entre eles, os que mudaram de fato
   atualizados: number;
+  alterados: number;
   total: number;
   falhas: number;
   terminou: boolean;
@@ -158,6 +161,7 @@ type ProgressoSalvo = {
   desde: string;
   aposId: number;
   atualizados: number;
+  alterados?: number;
   total: number;
   falhas: number;
 };
@@ -195,18 +199,10 @@ export async function atualizarLoteDeJogos(): Promise<ProgressoDaAtualizacao> {
 
   if (pagina.length > 0) {
     const tempos = await buscarTempos(pagina.map((jogo) => jogo.id));
-    for (const jogo of pagina) {
-      try {
-        await salvarJogo(jogo, tempos.get(jogo.id));
-        progresso.atualizados++;
-      } catch (erro) {
-        progresso.falhas++;
-        console.error(
-          `Falha no jogo ${jogo.id} (${jogo.name}):`,
-          erro instanceof Error ? erro.message : erro,
-        );
-      }
-    }
+    const resultado = await salvarLoteDeJogos(pagina, tempos);
+    progresso.atualizados += pagina.length - resultado.falhas;
+    progresso.alterados = (progresso.alterados ?? 0) + resultado.alterados;
+    progresso.falhas += resultado.falhas;
     progresso.aposId = pagina[pagina.length - 1].id;
   }
 
@@ -221,6 +217,6 @@ export async function atualizarLoteDeJogos(): Promise<ProgressoDaAtualizacao> {
     await gravarEstado(CHAVE_PROGRESSO, JSON.stringify(progresso));
   }
 
-  const { atualizados, total, falhas } = progresso;
-  return { atualizados, total, falhas, terminou };
+  const { atualizados, alterados = 0, total, falhas } = progresso;
+  return { atualizados, alterados, total, falhas, terminou };
 }
