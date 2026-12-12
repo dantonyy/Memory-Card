@@ -3,18 +3,22 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { definirHoras } from "@/lib/acoes-biblioteca";
+import { IconeDoServico } from "./IconeDoServico";
 
 export function HorasJogadas({
   gameId,
   minutosIniciais,
   viaSteam,
   estimativaInicial,
+  minutosVerificados,
 }: {
   gameId: number;
   minutosIniciais: number;
   // O número atual veio da importação da Steam
   viaSteam: boolean;
   estimativaInicial: boolean;
+  // Confirmados pela Steam (0 = nada confirmado)
+  minutosVerificados: number;
 }) {
   const t = useTranslations("Jogo");
   const format = useFormatter();
@@ -124,8 +128,25 @@ export function HorasJogadas({
         )}
       </div>
 
-      {daSteam && !alterado && (
-        <p className="text-xs text-texto-suave">{t("horasDaSteam")}</p>
+      {/* Total confirmado pela Steam: fica visível mesmo depois de editar à mão */}
+      {minutosVerificados > 0 ? (
+        <div className="flex items-center gap-3 rounded-xl border border-borda bg-cartao-2 px-4 py-3">
+          <IconeDoServico servico="steam" altura={24} />
+          <span className="min-w-0 flex-1 text-sm font-semibold">
+            {t("horasVerificadas")}
+          </span>
+          <span className="font-display text-lg font-bold whitespace-nowrap">
+            {format.number(minutosVerificados / 60, {
+              maximumFractionDigits: 1,
+            })}{" "}
+            h
+          </span>
+        </div>
+      ) : (
+        daSteam &&
+        !alterado && (
+          <p className="text-xs text-texto-suave">{t("horasDaSteam")}</p>
+        )
       )}
 
       {erro && (

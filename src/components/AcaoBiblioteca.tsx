@@ -32,6 +32,7 @@ export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
       minutesPlayed: true,
       playtimeSource: true,
       playtimeIsEstimate: true,
+      verifiedMinutes: true,
     },
   });
 
@@ -50,6 +51,7 @@ export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
               entrada.playtimeSource === "STEAM" && entrada.minutesPlayed > 0
             }
             estimativaInicial={entrada.playtimeIsEstimate}
+            minutosVerificados={entrada.verifiedMinutes}
           />
         </>
       )}
