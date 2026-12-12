@@ -4,6 +4,7 @@ import { AtividadeDeAmigos } from "@/components/AtividadeDeAmigos";
 import { ContinuarJogando } from "@/components/ContinuarJogando";
 import { DestaqueEmAlta } from "@/components/DestaqueEmAlta";
 import { NovosJogos } from "@/components/NovosJogos";
+import { NumerosDoSite } from "@/components/NumerosDoSite";
 import { SuasHoras } from "@/components/SuasHoras";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
@@ -72,6 +73,13 @@ export default async function Home() {
               <AtividadeDeAmigos />
             </Bloco>
           </div>
+        </div>
+
+        {/* Totais do site inteiro, embaixo das duas colunas */}
+        <div className="mt-6">
+          <Bloco altura="h-[190px] md:h-[150px]">
+            <NumerosDoSite />
+          </Bloco>
         </div>
       </main>
     </TransicaoPagina>

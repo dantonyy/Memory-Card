@@ -928,5 +928,14 @@
   },
   "Carregando": {
     "texto": "Carregando…"
+  },
+  "NumerosDoSite": {
+    "titulo": "O Memory Card em números",
+    "usuarios": "Usuários",
+    "ativos": "Ativos na semana",
+    "jogosNasBibliotecas": "Jogos nas bibliotecas",
+    "zerados": "Jogos zerados",
+    "horas": "Horas jogadas",
+    "avaliacoes": "Notas dadas"
   }
 }

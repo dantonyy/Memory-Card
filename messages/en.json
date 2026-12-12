@@ -928,5 +928,14 @@
   },
   "Carregando": {
     "texto": "Loading…"
+  },
+  "NumerosDoSite": {
+    "titulo": "Memory Card in numbers",
+    "usuarios": "Users",
+    "ativos": "Active this week",
+    "jogosNasBibliotecas": "Games in libraries",
+    "zerados": "Games completed",
+    "horas": "Hours played",
+    "avaliacoes": "Ratings given"
   }
 }
