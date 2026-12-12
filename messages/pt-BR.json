@@ -996,6 +996,25 @@
     "atualizar": "Atualizar",
     "atualizando": "Atualizando...",
     "resultado": "Novos: {novos} · Atualizados: {atualizados} · Sem imagem: {semIcone}",
-    "erro": "Não foi possível atualizar. Tente de novo."
+    "erro": "Não foi possível atualizar. Tente de novo.",
+    "cargos": "Cargos",
+    "cargosAjuda": "Defina quem é moderador ou administrador.",
+    "gerenciar": "Gerenciar cargos",
+    "voltar": "← Administração",
+    "buscar": "Buscar",
+    "buscarDica": "Nome ou nome de usuário",
+    "resultados": "Resultados",
+    "comCargo": "Quem tem cargo",
+    "ninguem": "Ninguém encontrado.",
+    "voce": "Você não muda o próprio cargo.",
+    "cargoDe": "Cargo de {nome}",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "erroCargo": "Não foi possível salvar."
+  },
+  "Cargos": {
+    "ADMIN": "Admin",
+    "MODERADOR": "Moderador",
+    "USUARIO": "Usuário"
   }
 }

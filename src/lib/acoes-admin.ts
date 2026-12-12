@@ -1,6 +1,10 @@
 "use server";
 
-import { ehAdmin } from "@/lib/admin";
+import { revalidatePath } from "next/cache";
+import type { Papel } from "@/components/SeloDeCargo";
+import { buscarMeuPapel, ehAdmin } from "@/lib/admin";
+import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
 import {
   sincronizarCatalogoGenshin,
   sincronizarCatalogoHsr,
@@ -27,7 +31,35 @@ export async function atualizarCatalogoGacha(
   }
 }
 
-// Só para o menu decidir se mostra o link (a página confere de novo)
-export async function souAdmin(): Promise<boolean> {
-  return ehAdmin();
+// Só para o menu mostrar o selo e o link (a /admin confere a permissão de novo)
+export async function meuPapel(): Promise<Papel> {
+  return buscarMeuPapel();
+}
+
+const PAPEIS: Papel[] = ["USUARIO", "MODERADOR", "ADMIN"];
+
+// Muda o papel de outra pessoa. Só admin, e nunca o próprio papel: assim o site
+// não fica sem nenhum administrador por um clique errado.
+export async function definirPapel(
+  pessoaId: string,
+  papel: Papel,
+): Promise<{ ok: boolean }> {
+  // Os argumentos vêm do navegador, então tudo é conferido aqui
+  if (!(await ehAdmin())) return { ok: false };
+  if (typeof pessoaId !== "string" || !PAPEIS.includes(papel)) {
+    return { ok: false };
+  }
+  const sessao = await obterSessao();
+  if (!sessao || sessao.user.id === pessoaId) return { ok: false };
+
+  const resultado = await prisma.user.updateMany({
+    where: { id: pessoaId },
+    data: { papel },
+  });
+  if (resultado.count !== 1) return { ok: false };
+
+  console.log(`Papel alterado: ${sessao.user.id} definiu ${pessoaId} como ${papel}`);
+  // O selo aparece em várias páginas
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

@@ -8,6 +8,7 @@ import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { ChipNota } from "./ChipNota";
 import { FiltroDoFeed } from "./FiltroDoFeed";
+import { SeloDeCargo } from "./SeloDeCargo";
 
 export async function AtividadeDeAmigos() {
   const t = await getTranslations("Inicio");
@@ -28,10 +29,8 @@ export async function AtividadeDeAmigos() {
     // quem foi seguido. Sem username não existe página: fica só o texto.
     let nomesDesenhados = 0;
     const negrito = (chunks: ReactNode) => {
-      const usuario =
-        nomesDesenhados === 0
-          ? item.actor.username
-          : (item.target?.username ?? null);
+      const pessoa = nomesDesenhados === 0 ? item.actor : item.target;
+      const usuario = pessoa?.username ?? null;
       nomesDesenhados += 1;
 
       return (
@@ -42,6 +41,11 @@ export async function AtividadeDeAmigos() {
             </Link>
           ) : (
             chunks
+          )}
+          {pessoa && pessoa.papel !== "USUARIO" && (
+            <span className="ml-1">
+              <SeloDeCargo papel={pessoa.papel} />
+            </span>
           )}
         </strong>
       );

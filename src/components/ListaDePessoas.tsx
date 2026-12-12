@@ -9,6 +9,7 @@ import { BotaoRemoverSeguidor } from "./BotaoRemoverSeguidor";
 import { BotaoSeguir } from "./BotaoSeguir";
 import { PerfilPrivado } from "./PerfilPrivado";
 import { SeloDeAmizade } from "./SeloDeAmizade";
+import { SeloDeCargo } from "./SeloDeCargo";
 
 export async function ListaDePessoas({
   params,
@@ -53,7 +54,10 @@ export async function ListaDePessoas({
             borda={dono.bordaDoAvatar}
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold">{dono.name}</p>
+            <p className="flex items-center gap-1.5 font-semibold">
+              <span className="truncate">{dono.name}</span>
+              <SeloDeCargo papel={dono.papel} />
+            </p>
             <p className="truncate text-sm text-texto-suave">@{arrobaDoDono}</p>
           </div>
         </div>
@@ -115,8 +119,9 @@ export async function ListaDePessoas({
               <>
                 {avatar}
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold text-texto">
-                    {pessoa.name}
+                  <span className="flex items-center gap-1.5 font-semibold text-texto">
+                    <span className="truncate">{pessoa.name}</span>
+                    <SeloDeCargo papel={pessoa.papel} />
                   </span>
                   {arroba && (
                     <span className="block truncate text-sm text-texto-suave">

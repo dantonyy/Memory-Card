@@ -14,6 +14,7 @@ const PESSOA = {
   displayUsername: true,
   image: true,
   bordaDoAvatar: true,
+  papel: true,
   profilePublic: true,
 } as const;
 
@@ -34,6 +35,7 @@ export async function buscarListaDePessoas(
       profilePublic: true,
       image: true,
       bordaDoAvatar: true,
+      papel: true,
     },
   });
   if (!dono) return null;

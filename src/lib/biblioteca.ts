@@ -106,10 +106,16 @@ export async function buscarAtividadeDeQuemSegue(
       rating: true,
       createdAt: true,
       actor: {
-        select: { name: true, username: true, image: true, bordaDoAvatar: true },
+        select: {
+          name: true,
+          username: true,
+          image: true,
+          bordaDoAvatar: true,
+          papel: true,
+        },
       },
       game: { select: { title: true, slug: true, coverImageId: true } },
-      target: { select: { name: true, username: true } },
+      target: { select: { name: true, username: true, papel: true } },
     },
   });
 }

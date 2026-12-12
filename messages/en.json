@@ -996,6 +996,25 @@
     "atualizar": "Update",
     "atualizando": "Updating...",
     "resultado": "New: {novos} · Updated: {atualizados} · No image: {semIcone}",
-    "erro": "Could not update. Please try again."
+    "erro": "Could not update. Please try again.",
+    "cargos": "Roles",
+    "cargosAjuda": "Choose who is a moderator or an administrator.",
+    "gerenciar": "Manage roles",
+    "voltar": "← Administration",
+    "buscar": "Search",
+    "buscarDica": "Name or username",
+    "resultados": "Results",
+    "comCargo": "People with a role",
+    "ninguem": "No one found.",
+    "voce": "You can't change your own role.",
+    "cargoDe": "Role of {nome}",
+    "salvar": "Save",
+    "salvando": "Saving...",
+    "erroCargo": "Could not save."
+  },
+  "Cargos": {
+    "ADMIN": "Admin",
+    "MODERADOR": "Moderator",
+    "USUARIO": "User"
   }
 }

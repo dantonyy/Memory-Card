@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotaoRemoverSeguidor } from "./BotaoRemoverSeguidor";
+import { SeloDeCargo } from "./SeloDeCargo";
 
 // Quem me segue, com a opção de remover (em Configurações > Privacidade)
 export async function MeusSeguidores() {
@@ -25,6 +26,7 @@ export async function MeusSeguidores() {
           displayUsername: true,
           image: true,
           bordaDoAvatar: true,
+          papel: true,
         },
       },
     },
@@ -57,8 +59,9 @@ export async function MeusSeguidores() {
                 borda={follower.bordaDoAvatar}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">
-                  {follower.name}
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <span className="truncate">{follower.name}</span>
+                  <SeloDeCargo papel={follower.papel} />
                 </span>
                 <span className="block truncate text-sm text-texto-suave">
                   @{follower.displayUsername ?? follower.username}

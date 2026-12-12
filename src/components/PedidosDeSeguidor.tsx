@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotoesDoPedido } from "./BotoesDoPedido";
+import { SeloDeCargo } from "./SeloDeCargo";
 
 // Pedidos para seguir esperando a minha resposta (só existem com perfil privado)
 export async function PedidosDeSeguidor() {
@@ -25,6 +26,7 @@ export async function PedidosDeSeguidor() {
           displayUsername: true,
           image: true,
           bordaDoAvatar: true,
+          papel: true,
         },
       },
     },
@@ -59,8 +61,9 @@ export async function PedidosDeSeguidor() {
                 borda={follower.bordaDoAvatar}
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">
-                  {follower.name}
+                <span className="flex items-center gap-1.5 font-semibold">
+                  <span className="truncate">{follower.name}</span>
+                  <SeloDeCargo papel={follower.papel} />
                 </span>
                 <span className="block truncate text-sm text-texto-suave">
                   @{follower.displayUsername ?? follower.username}

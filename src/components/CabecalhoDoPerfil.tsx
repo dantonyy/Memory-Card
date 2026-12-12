@@ -8,6 +8,7 @@ import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
 import { NumerosDaBiblioteca } from "@/components/NumerosDaBiblioteca";
 import { SeloDeAmizade } from "@/components/SeloDeAmizade";
+import { SeloDeCargo } from "@/components/SeloDeCargo";
 import { Link } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,7 @@ export async function CabecalhoDoPerfil({
       displayUsername: true,
       image: true,
       bordaDoAvatar: true,
+      papel: true,
       libraryPublic: true,
       profilePublic: true,
       bio: true,
@@ -122,6 +124,7 @@ export async function CabecalhoDoPerfil({
           <p className="max-w-full text-sm break-words text-texto-suave">
             @{arroba}
           </p>
+          <SeloDeCargo papel={pessoa.papel} comTexto />
           <p className="text-xs text-texto-suave">
             {t("membroDesde", {
               data: format.dateTime(pessoa.createdAt, {

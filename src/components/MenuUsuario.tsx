@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { souAdmin } from "@/lib/acoes-admin";
+import { meuPapel } from "@/lib/acoes-admin";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
+import { SeloDeCargo, type Papel } from "@/components/SeloDeCargo";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { ToggleTema } from "@/components/ToggleTema";
 
@@ -57,13 +58,13 @@ export function MenuUsuario() {
   const { data: sessao, isPending } = authClient.useSession();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
-  // Guarda o id de quem é admin: se trocar de conta, o link some sozinho
-  const [adminId, setAdminId] = useState<string | null>(null);
+  // Guarda de quem é o cargo: se trocar de conta, o selo some sozinho
+  const [cargo, setCargo] = useState<{ id: string; papel: Papel } | null>(null);
   const meuId = sessao?.user.id;
 
   useEffect(() => {
     if (!meuId) return;
-    souAdmin().then((sim) => setAdminId(sim ? meuId : null));
+    meuPapel().then((papel) => setCargo({ id: meuId, papel }));
   }, [meuId]);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ export function MenuUsuario() {
   }
 
   const nome = sessao.user.name;
+  const papel = cargo?.id === sessao.user.id ? cargo.papel : null;
   const identificacao = sessao.user.username
     ? `@${sessao.user.username}`
     : sessao.user.email;
@@ -135,8 +137,9 @@ export function MenuUsuario() {
           borda={sessao.user.bordaDoAvatar}
           tamanho="pequeno"
         />
-        <span className="hidden max-w-32 truncate text-sm font-semibold lg:block">
-          {nome.split(" ")[0]}
+        <span className="hidden items-center gap-1 text-sm font-semibold lg:flex">
+          <span className="max-w-32 truncate">{nome.split(" ")[0]}</span>
+          <SeloDeCargo papel={papel} />
         </span>
       </button>
 
@@ -147,7 +150,10 @@ export function MenuUsuario() {
           className="absolute top-full right-0 z-50 mt-3 w-64 rounded-cartao bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)]"
         >
           <div role="presentation" className="px-2.5 py-2">
-            <p className="truncate text-sm font-semibold">{nome}</p>
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <span className="truncate">{nome}</span>
+              <SeloDeCargo papel={papel} />
+            </p>
             <p className="truncate text-xs text-texto-suave">{identificacao}</p>
           </div>
 
@@ -166,7 +172,7 @@ export function MenuUsuario() {
             </Link>
           ))}
 
-          {adminId === sessao.user.id && (
+          {papel === "ADMIN" && (
             <Link
               href="/admin"
               role="menuitem"
