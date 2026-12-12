@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ImportarDoPaimon } from "./ImportarDoPaimon";
+import { ImportarDoStarRailStation } from "./ImportarDoStarRailStation";
 
 type StatusDaImportacao =
   | "WAITING"
@@ -300,6 +302,13 @@ export function ImportadorDeHistorico({
         <p role="alert" className="text-xs font-semibold text-destaque">
           {erroDeCriacao}
         </p>
+      )}
+
+      {jogo === "GENSHIN" && !sessao && (
+        <ImportarDoPaimon accountId={accountId} />
+      )}
+      {jogo === "HSR" && !sessao && (
+        <ImportarDoStarRailStation accountId={accountId} />
       )}
 
       {sessao && (

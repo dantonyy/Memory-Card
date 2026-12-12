@@ -505,6 +505,26 @@
     "atividadesVerMais": "Show more"
   },
   "Gacha": {
+    "paimonTitulo": "Or bring it from Paimon.moe",
+    "paimonAjuda": "On paimon.moe, open Settings and export your data (paimon-moe-local-data.json). Only wishes older than the ones already saved here are added.",
+    "paimonEscolher": "Choose JSON file",
+    "paimonEnviando": "Importing…",
+    "paimonConcluido": "{novos} wishes imported and {cobertos} already covered by your history.",
+    "paimonErroArquivo": "This is not a Paimon.moe data JSON file.",
+    "paimonErroGrande": "This history is too large to send at once.",
+    "paimonErroUid": "The UID in the file is not this account's. Check the UID in Paimon.moe settings.",
+    "paimonErroServidor": "I could not recognize this account's server.",
+    "paimonErroItens": "There are items I don't know yet: {itens}",
+    "paimonErroGeral": "Could not import. Try again.",
+    "srsTitulo": "Or bring it from Star Rail Station",
+    "srsAjuda": "On starrailstation.com, open the Warp Tracker gear, go to Developer Tools and click Export as CSV. The file has no UID, so check that it belongs to this account.",
+    "srsEscolher": "Choose CSV file",
+    "srsEnviando": "Importing…",
+    "srsConcluido": "{novos} new warps and {conhecidos} already saved.",
+    "srsErroArquivo": "This is not a Star Rail Station CSV file.",
+    "srsErroGrande": "The file is too large (900 KB max).",
+    "srsErroCatalogo": "Could not download the item names. Try again in a moment.",
+    "srsErroGeral": "Could not import. Try again.",
     "titulo": "Gacha accounts",
     "aviso": "UID entered by the player, not verified",
     "vazio": "No accounts linked yet.",
@@ -734,34 +754,47 @@
     "secao": "Highlights",
     "adicionar": "Pin a highlight",
     "titulo": "Profile highlights",
-    "ajuda": "Choose which cards show up in your Overview. Genshin cards only show to visitors if your Genshin history is also public.",
+    "ajuda": "Choose which cards show up in your Overview. A game's cards only show to visitors if that history is public. Overall cards add up public histories only.",
     "fixar": "Pin",
     "desafixar": "Remove",
     "fechar": "Close",
     "erro": "Could not save. Please try again.",
     "semOpcoes": "All available cards are already pinned.",
-    "exigeGenshin": "Connect Genshin Impact to pin this card.",
     "vazioDono": "You haven't pinned any highlights yet. Use the + button to choose.",
-    "historicoPrivado": "Your Genshin history is private, so visitors don't see this card.",
+    "historicoPrivado": "This game's history is private, so visitors don't see this card.",
     "privacidadeCard": "Highlight card",
     "tipos": {
-      "PITY_GENSHIN": {
-        "titulo": "Pity summary",
-        "descricao": "Your current pity on each Genshin Impact banner.",
-        "rotulo": "pity · Genshin"
+      "JOGO_GENSHIN": {
+        "titulo": "Genshin Impact",
+        "descricao": "Current pity, 50/50 and pulls per 5★ on the character banner."
       },
-      "CINQUENTA_GENSHIN": {
-        "titulo": "50/50",
-        "descricao": "How many 50/50s you won and lost in Genshin Impact.",
-        "rotulo": "50/50 · Genshin"
+      "JOGO_HSR": {
+        "titulo": "Honkai: Star Rail",
+        "descricao": "Current pity and warps per 5★ on the character banner."
       },
-      "SORTE_GENSHIN": {
-        "titulo": "Your luck",
-        "descricao": "Your average pulls per 5★ in Genshin Impact.",
-        "rotulo": "pulls per 5★ · Genshin"
+      "DESEJOS_GERAL": {
+        "titulo": "Total pulls",
+        "descricao": "All your pulls, adding up every game with a history.",
+        "rotulo": "pulls · overall"
+      },
+      "MEDIA_GERAL": {
+        "titulo": "Overall luck",
+        "descricao": "Your average pulls per 5★ across all games and banners.",
+        "rotulo": "pulls per 5★ · overall"
       }
     },
-    "cardPrivado": "Only you can see this highlight."
+    "cardPrivado": "Only you can see this highlight.",
+    "exigeHistorico": "Import a gacha history to pin this card.",
+    "somaParcial": "You have a private history: it is not included in the total visitors see.",
+    "exigeJogo": "Connect {jogo} to pin this card.",
+    "pity": "pity",
+    "cinquenta": "50/50",
+    "media": {
+      "GENSHIN": "pulls per 5★",
+      "HSR": "warps per 5★"
+    },
+    "ajudaOrdem": "Drag by the dots to change the order.",
+    "arrastar": "Reorder {nome}"
   },
   "BordasDeAvatar": {
     "brasa": "Ember",

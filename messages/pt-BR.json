@@ -505,6 +505,26 @@
     "atividadesVerMais": "Ver mais"
   },
   "Gacha": {
+    "paimonTitulo": "Ou traga do Paimon.moe",
+    "paimonAjuda": "Em paimon.moe, abra as configurações e exporte os seus dados (arquivo paimon-moe-local-data.json). Entram só os desejos mais antigos que os já salvos aqui.",
+    "paimonEscolher": "Escolher arquivo JSON",
+    "paimonEnviando": "Importando…",
+    "paimonConcluido": "{novos} desejos importados e {cobertos} que o histórico já cobria.",
+    "paimonErroArquivo": "Esse arquivo não é o JSON de dados do Paimon.moe.",
+    "paimonErroGrande": "O histórico é grande demais para enviar de uma vez.",
+    "paimonErroUid": "O UID do arquivo não é o desta conta. Confira o UID nas configurações do Paimon.moe.",
+    "paimonErroServidor": "Não reconheci o servidor desta conta.",
+    "paimonErroItens": "Há itens que ainda não conheço: {itens}",
+    "paimonErroGeral": "Não foi possível importar. Tente de novo.",
+    "srsTitulo": "Ou traga do Star Rail Station",
+    "srsAjuda": "Em starrailstation.com, abra a engrenagem do Warp Tracker, vá até Developer Tools e clique em Export as CSV. O arquivo não informa o UID, então confira se ele é desta conta.",
+    "srsEscolher": "Escolher arquivo CSV",
+    "srsEnviando": "Importando…",
+    "srsConcluido": "{novos} saltos novos e {conhecidos} que já estavam salvos.",
+    "srsErroArquivo": "Esse arquivo não é o CSV do Star Rail Station.",
+    "srsErroGrande": "O arquivo é grande demais (máximo de 900 KB).",
+    "srsErroCatalogo": "Não consegui baixar os nomes dos itens. Tente de novo em instantes.",
+    "srsErroGeral": "Não foi possível importar. Tente de novo.",
     "titulo": "Contas de gacha",
     "aviso": "UID informado pela pessoa, não verificado",
     "vazio": "Nenhuma conta vinculada ainda.",
@@ -734,34 +754,47 @@
     "secao": "Destaques",
     "adicionar": "Fixar destaque",
     "titulo": "Destaques do perfil",
-    "ajuda": "Escolha quais cards aparecem na sua Visão geral. Os cards de Genshin só aparecem para visitantes se o histórico de Genshin também for público.",
+    "ajuda": "Escolha quais cards aparecem na sua Visão geral. Os cards de um jogo só aparecem para visitantes se o histórico dele for público. Os gerais somam apenas os históricos públicos.",
     "fixar": "Fixar",
     "desafixar": "Remover",
     "fechar": "Fechar",
     "erro": "Não foi possível salvar. Tente de novo.",
     "semOpcoes": "Todos os cards disponíveis já estão fixados.",
-    "exigeGenshin": "Conecte o Genshin Impact para fixar este card.",
     "vazioDono": "Você ainda não fixou destaques. Use o botão + para escolher.",
-    "historicoPrivado": "O histórico de Genshin está privado, então visitantes não veem este card.",
+    "historicoPrivado": "O histórico deste jogo está privado, então visitantes não veem este card.",
     "privacidadeCard": "Card de destaque",
     "tipos": {
-      "PITY_GENSHIN": {
-        "titulo": "Resumo de pity",
-        "descricao": "Seu pity atual em cada banner de Genshin Impact.",
-        "rotulo": "pity · Genshin"
+      "JOGO_GENSHIN": {
+        "titulo": "Genshin Impact",
+        "descricao": "Pity atual, 50/50 e desejos por 5★ do banner de personagem."
       },
-      "CINQUENTA_GENSHIN": {
-        "titulo": "50/50",
-        "descricao": "Quantos 50/50 você ganhou e perdeu em Genshin Impact.",
-        "rotulo": "50/50 · Genshin"
+      "JOGO_HSR": {
+        "titulo": "Honkai: Star Rail",
+        "descricao": "Pity atual e saltos por 5★ do banner de personagem."
       },
-      "SORTE_GENSHIN": {
-        "titulo": "Sua sorte",
-        "descricao": "Sua média de desejos por 5★ em Genshin Impact.",
-        "rotulo": "desejos por 5★ · Genshin"
+      "DESEJOS_GERAL": {
+        "titulo": "Total de desejos",
+        "descricao": "Todos os seus desejos, somando os jogos com histórico.",
+        "rotulo": "desejos · geral"
+      },
+      "MEDIA_GERAL": {
+        "titulo": "Sorte geral",
+        "descricao": "Sua média de desejos por 5★, somando todos os jogos e banners.",
+        "rotulo": "desejos por 5★ · geral"
       }
     },
-    "cardPrivado": "Só você vê este destaque."
+    "cardPrivado": "Só você vê este destaque.",
+    "exigeHistorico": "Importe um histórico de gacha para fixar este card.",
+    "somaParcial": "Você tem histórico privado: ele não entra na soma que os visitantes veem.",
+    "exigeJogo": "Conecte o {jogo} para fixar este card.",
+    "pity": "pity",
+    "cinquenta": "50/50",
+    "media": {
+      "GENSHIN": "desejos por 5★",
+      "HSR": "saltos por 5★"
+    },
+    "ajudaOrdem": "Arraste pelos pontinhos para mudar a ordem.",
+    "arrastar": "Mudar a ordem de {nome}"
   },
   "BordasDeAvatar": {
     "brasa": "Brasa",

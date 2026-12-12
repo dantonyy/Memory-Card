@@ -1,9 +1,12 @@
 "use server";
 
 import {
-  destaqueDependeDoGenshin,
+  destaqueEhGeral,
+  JOGO_DO_DESTAQUE,
   lerTipoDeDestaque,
+  TIPOS_DE_DESTAQUE,
 } from "@/lib/destaques";
+import { JOGOS_COM_HISTORICO } from "@/lib/gacha-geral";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 
@@ -28,10 +31,23 @@ export async function definirDestaque(
     return { ok: true };
   }
 
-  // Cards do Genshin só fazem sentido para quem tem conta de Genshin
-  if (destaqueDependeDoGenshin(valido)) {
+  // Card de um jogo só faz sentido para quem tem conta daquele jogo
+  if (!destaqueEhGeral(valido)) {
     const conta = await prisma.gachaAccount.findFirst({
-      where: { userId, game: "GENSHIN" },
+      where: { userId, game: JOGO_DO_DESTAQUE[valido] },
+      select: { id: true },
+    });
+    if (!conta) return { ok: false };
+  }
+
+  // Cards gerais precisam de algum histórico importado
+  if (destaqueEhGeral(valido)) {
+    const conta = await prisma.gachaAccount.findFirst({
+      where: {
+        userId,
+        game: { in: JOGOS_COM_HISTORICO },
+        pulls: { some: {} },
+      },
       select: { id: true },
     });
     if (!conta) return { ok: false };
@@ -70,4 +86,32 @@ export async function definirPrivacidadeDoDestaque(
   });
 
   return { ok: resultado.count === 1 };
+}
+
+// Grava a nova ordem dos cards fixados (a posição na lista vira a posicao)
+export async function reordenarDestaques(
+  tipos: string[],
+): Promise<{ ok: boolean }> {
+  if (!Array.isArray(tipos) || tipos.length > TIPOS_DE_DESTAQUE.length) {
+    return { ok: false };
+  }
+  const validos = tipos.flatMap((tipo) => lerTipoDeDestaque(tipo) ?? []);
+  if (validos.length !== tipos.length || new Set(validos).size !== tipos.length) {
+    return { ok: false };
+  }
+
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false };
+  const userId = sessao.user.id;
+
+  // $transaction: ou grava todas as posições, ou nenhuma
+  await prisma.$transaction(
+    validos.map((tipo, posicao) =>
+      prisma.perfilDestaque.updateMany({
+        where: { userId, tipo },
+        data: { posicao },
+      }),
+    ),
+  );
+  return { ok: true };
 }

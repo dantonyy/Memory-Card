@@ -1,21 +1,29 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import {
-  destaqueDependeDoGenshin,
+  destaqueEhGeral,
+  JOGO_DO_DESTAQUE,
   lerTipoDeDestaque,
   TIPOS_DE_DESTAQUE,
-  type TipoDeDestaque,
+  type TipoDeJogo,
+  type TipoGeral,
 } from "@/lib/destaques";
 import {
+  buscarContasComHistorico,
+  calcularNumerosGerais,
+} from "@/lib/gacha-geral";
+import type { JogoComHistorico } from "@/lib/gacha-regras";
+import {
   calcularSorte,
-  carregarDadosDoGenshin,
+  carregarDadosGacha,
   resumirCinquenta,
 } from "@/lib/gacha-resumo-genshin";
 import { prisma } from "@/lib/prisma";
 import { AdicionarDestaques } from "./AdicionarDestaques";
 
-// Quadradinhos fixados abaixo dos números, no cartão lateral do perfil.
-// Regra de segurança: card de Genshin só aparece para visitantes se o card
-// for público E o histórico de Genshin também for público. O dono vê tudo.
+// Destaques fixados abaixo dos números, no cartão lateral do perfil.
+// Regra de segurança: card de um jogo só aparece para visitantes se o card
+// for público E o histórico daquele jogo também for público. Os cards gerais
+// somam, para visitantes, apenas os históricos públicos. O dono vê tudo.
 export async function DestaquesDoPerfil({
   pessoaId,
   souEu,
@@ -28,144 +36,228 @@ export async function DestaquesDoPerfil({
     getFormatter(),
   ]);
 
-  const [linhas, conta] = await Promise.all([
+  const [linhas, contas, comHistorico] = await Promise.all([
     prisma.perfilDestaque.findMany({
       where: { userId: pessoaId },
       orderBy: [{ posicao: "asc" }, { id: "asc" }],
       select: { tipo: true, publico: true },
     }),
-    // Mesma escolha de conta do resumo de Genshin
-    prisma.gachaAccount.findFirst({
-      where: { userId: pessoaId, game: "GENSHIN" },
+    // Mesma ordem do resumo de cada jogo: a primeira conta é a mostrada
+    prisma.gachaAccount.findMany({
+      where: { userId: pessoaId },
       orderBy: [
         { historyImportedAt: { sort: "desc", nulls: "last" } },
         { createdAt: "asc" },
       ],
-      select: { id: true, historyPublic: true },
+      select: { id: true, game: true, historyPublic: true },
     }),
+    buscarContasComHistorico(pessoaId),
   ]);
+  const contaDoJogo = (jogo: JogoComHistorico) =>
+    contas.find((c) => c.game === jogo);
 
-  const textos = {
-    PITY_GENSHIN: {
-      titulo: t("tipos.PITY_GENSHIN.titulo"),
-      descricao: t("tipos.PITY_GENSHIN.descricao"),
-      rotulo: t("tipos.PITY_GENSHIN.rotulo"),
-    },
-    CINQUENTA_GENSHIN: {
-      titulo: t("tipos.CINQUENTA_GENSHIN.titulo"),
-      descricao: t("tipos.CINQUENTA_GENSHIN.descricao"),
-      rotulo: t("tipos.CINQUENTA_GENSHIN.rotulo"),
-    },
-    SORTE_GENSHIN: {
-      titulo: t("tipos.SORTE_GENSHIN.titulo"),
-      descricao: t("tipos.SORTE_GENSHIN.descricao"),
-      rotulo: t("tipos.SORTE_GENSHIN.rotulo"),
-    },
-  } satisfies Record<
-    TipoDeDestaque,
-    { titulo: string; descricao: string; rotulo: string }
-  >;
+  // Contas que entram na soma geral para quem está olhando
+  const contasDaSoma = souEu
+    ? comHistorico
+    : comHistorico.filter((c) => c.historyPublic);
+  const temHistoricoPrivado = comHistorico.some((c) => !c.historyPublic);
 
-  const cards = linhas.flatMap((linha) => {
+  const cardsDeJogo: { tipo: TipoDeJogo; aviso: string | null }[] = [];
+  const cardsGerais: { tipo: TipoGeral; aviso: string | null }[] = [];
+
+  for (const linha of linhas) {
     const tipo = lerTipoDeDestaque(linha.tipo);
-    if (!tipo) return [];
-    const genshin = destaqueDependeDoGenshin(tipo);
-    // Card de Genshin sem conta de Genshin não tem o que mostrar
-    if (genshin && !conta) return [];
-    const historicoPrivado = genshin && conta !== null && !conta.historyPublic;
-    const visivel = linha.publico && !historicoPrivado;
-    if (!souEu && !visivel) return [];
-    return [{ tipo, publico: linha.publico, historicoPrivado }];
-  });
+    // Tipos antigos que saíram do catálogo são ignorados
+    if (!tipo) continue;
+    if (!souEu && !linha.publico) continue;
+
+    if (destaqueEhGeral(tipo)) {
+      if (comHistorico.length === 0) continue;
+      if (!souEu && contasDaSoma.length === 0) continue;
+      // Só o dono é avisado de que parte da soma fica de fora para os outros
+      const aviso = !linha.publico
+        ? t("cardPrivado")
+        : temHistoricoPrivado
+          ? t("somaParcial")
+          : null;
+      cardsGerais.push({ tipo, aviso: souEu ? aviso : null });
+    } else {
+      const conta = contaDoJogo(JOGO_DO_DESTAQUE[tipo]);
+      // Card de um jogo sem conta não tem o que mostrar
+      if (!conta) continue;
+      if (!souEu && !conta.historyPublic) continue;
+      const aviso = !conta.historyPublic
+        ? t("historicoPrivado")
+        : !linha.publico
+          ? t("cardPrivado")
+          : null;
+      cardsDeJogo.push({ tipo, aviso: souEu ? aviso : null });
+    }
+  }
 
   // Visitante sem nada para ver: não aparece nada
-  if (!souEu && cards.length === 0) return null;
+  if (!souEu && cardsDeJogo.length + cardsGerais.length === 0) return null;
 
-  // Números do Genshin (só calcula se há algum card para mostrar)
-  const resumo = cards.length > 0 && conta ? await carregarDadosDoGenshin(conta.id) : null;
-  const personagem = resumo?.estatisticas.porBanner.find(
-    (b) => b.tipo === "personagem",
+  // Números de cada jogo fixado (só calcula o que vai aparecer)
+  const jogos = await Promise.all(
+    cardsDeJogo.map(async ({ tipo, aviso }) => {
+      const jogo = JOGO_DO_DESTAQUE[tipo];
+      const conta = contaDoJogo(jogo)!;
+      const dados = await carregarDadosGacha(jogo, conta.id);
+      // Os três números são do banner de personagem
+      const personagem = dados?.estatisticas.porBanner.find(
+        (b) => b.tipo === "personagem",
+      );
+      const sorte = calcularSorte(personagem);
+      const { taxa } = resumirCinquenta(personagem);
+
+      const numeros = [
+        {
+          rotulo: t("pity"),
+          valor:
+            personagem && personagem.pityMaximoCinco !== null
+              ? `${personagem.pityAtualCinco}/${personagem.pityMaximoCinco}`
+              : "—",
+          cor: "text-primaria",
+        },
+        // O 50/50 do Honkai depende do banner padrão, que ainda não cadastramos
+        ...(jogo === "GENSHIN"
+          ? [
+              {
+                rotulo: t("cinquenta"),
+                valor: taxa === null ? "—" : `${taxa}%`,
+                cor: "text-menta",
+              },
+            ]
+          : []),
+        {
+          rotulo: t(`media.${jogo}`),
+          valor: sorte
+            ? format.number(sorte.media, { maximumFractionDigits: 1 })
+            : "—",
+          cor: "text-nota",
+        },
+      ];
+
+      return { tipo, aviso, titulo: t(`tipos.${tipo}.titulo`), numeros };
+    }),
   );
-  const sorte = calcularSorte(personagem);
-  const { taxa } = resumirCinquenta(personagem);
 
-  const valores: Record<TipoDeDestaque, { valor: string; cor: string }> = {
-    PITY_GENSHIN: {
-      valor:
-        personagem && personagem.pityMaximoCinco !== null
-          ? `${personagem.pityAtualCinco}/${personagem.pityMaximoCinco}`
-          : "—",
-      cor: "text-primaria",
-    },
-    CINQUENTA_GENSHIN: {
-      valor: taxa === null ? "—" : `${taxa}%`,
-      cor: "text-menta",
-    },
-    SORTE_GENSHIN: {
-      valor: sorte
-        ? format.number(sorte.media, { maximumFractionDigits: 1 })
-        : "—",
-      cor: "text-nota",
-    },
+  const geral =
+    cardsGerais.length > 0 ? await calcularNumerosGerais(contasDaSoma) : null;
+  const gerais = cardsGerais.map(({ tipo, aviso }) => ({
+    tipo,
+    aviso,
+    titulo: t(`tipos.${tipo}.titulo`),
+    rotulo: t(`tipos.${tipo}.rotulo`),
+    valor: !geral
+      ? "—"
+      : tipo === "DESEJOS_GERAL"
+        ? format.number(geral.total)
+        : geral.media === null
+          ? "—"
+          : format.number(geral.media, { maximumFractionDigits: 1 }),
+    cor: tipo === "DESEJOS_GERAL" ? "text-primaria" : "text-nota",
+  }));
+
+  // Na janela, os fixados vêm primeiro, na ordem escolhida pela pessoa
+  const lugar = (tipo: string) => {
+    const indice = linhas.findIndex((l) => l.tipo === tipo);
+    return indice === -1 ? linhas.length : indice;
   };
+  const opcoes = [...TIPOS_DE_DESTAQUE]
+    .sort((a, b) => lugar(a) - lugar(b))
+    .map((tipo) => {
+      const linha = linhas.find((l) => l.tipo === tipo);
+      return {
+        tipo,
+        titulo: t(`tipos.${tipo}.titulo`),
+        descricao: t(`tipos.${tipo}.descricao`),
+        ativo: linha !== undefined,
+        publico: linha?.publico ?? true,
+        disponivel: destaqueEhGeral(tipo)
+          ? comHistorico.length > 0
+          : contaDoJogo(JOGO_DO_DESTAQUE[tipo]) !== undefined,
+        exigencia: destaqueEhGeral(tipo)
+          ? t("exigeHistorico")
+          : t("exigeJogo", { jogo: t(`tipos.${tipo}.titulo`) }),
+      };
+    });
 
-  const opcoes = TIPOS_DE_DESTAQUE.map((tipo) => {
-    const linha = linhas.find((l) => l.tipo === tipo);
-    return {
-      tipo,
-      titulo: textos[tipo].titulo,
-      descricao: textos[tipo].descricao,
-      ativo: linha !== undefined,
-      publico: linha?.publico ?? true,
-      disponivel: !destaqueDependeDoGenshin(tipo) || conta !== null,
-    };
-  });
-
+  // flex-wrap mantém a ordem escolhida sem deixar buracos: o card de jogo
+  // ocupa a linha toda e um card pequeno sozinho estica
   return (
-    <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
-      {cards.map((card) => (
-        <div
-          key={card.tipo}
-          title={textos[card.tipo].titulo}
-          className="relative flex min-w-0 flex-col-reverse items-center justify-center rounded-2xl bg-cartao-2 px-2 py-3 text-center"
-        >
-          <span className="text-xs text-texto-suave">
-            {textos[card.tipo].rotulo}
-          </span>
-          <span
-            className={`font-display text-xl font-bold ${valores[card.tipo].cor}`}
-          >
-            {valores[card.tipo].valor}
-          </span>
-          {/* Só o dono vê este aviso: o card está escondido dos visitantes */}
-          {souEu && (!card.publico || card.historicoPrivado) && (
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              role="img"
-              aria-label={
-                card.historicoPrivado ? t("historicoPrivado") : t("cardPrivado")
-              }
-              className="absolute top-2 right-2 text-destaque"
+    <div className="flex flex-wrap gap-2">
+      {linhas.map((linha) => {
+        const jogo = jogos.find((c) => c.tipo === linha.tipo);
+        if (jogo) {
+          return (
+            <div
+              key={jogo.tipo}
+              className="relative flex min-w-0 basis-full flex-col gap-2 rounded-2xl bg-cartao-2 px-3 py-3 text-center"
             >
-              <title>
-                {card.historicoPrivado
-                  ? t("historicoPrivado")
-                  : t("cardPrivado")}
-              </title>
-              <rect x="4" y="11" width="16" height="9" rx="2" />
-              <path d="M8 11V8a4 4 0 018 0v3" />
-            </svg>
-          )}
-        </div>
-      ))}
+              <span className="px-5 text-sm font-semibold">{jogo.titulo}</span>
+              <dl className="flex items-start justify-around gap-2">
+                {jogo.numeros.map((numero) => (
+                  <div
+                    key={numero.rotulo}
+                    className="flex min-w-0 flex-1 flex-col-reverse"
+                  >
+                    <dt className="text-xs text-texto-suave">
+                      {numero.rotulo}
+                    </dt>
+                    <dd
+                      className={`font-display text-xl font-bold ${numero.cor}`}
+                    >
+                      {numero.valor}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {jogo.aviso && <Cadeado aviso={jogo.aviso} />}
+            </div>
+          );
+        }
+        const card = gerais.find((c) => c.tipo === linha.tipo);
+        if (!card) return null;
+        return (
+          <div
+            key={card.tipo}
+            title={card.titulo}
+            className="relative flex min-w-[90px] flex-1 flex-col-reverse items-center justify-center rounded-2xl bg-cartao-2 px-2 py-3 text-center"
+          >
+            <span className="text-xs text-texto-suave">{card.rotulo}</span>
+            <span className={`font-display text-xl font-bold ${card.cor}`}>
+              {card.valor}
+            </span>
+            {card.aviso && <Cadeado aviso={card.aviso} />}
+          </div>
+        );
+      })}
       {souEu && <AdicionarDestaques opcoes={opcoes} />}
     </div>
+  );
+}
+
+// Só o dono vê: avisa que o card (ou parte dele) está escondido dos visitantes
+function Cadeado({ aviso }: { aviso: string }) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={aviso}
+      className="absolute top-2 right-2 text-destaque"
+    >
+      <title>{aviso}</title>
+      <rect x="4" y="11" width="16" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 018 0v3" />
+    </svg>
   );
 }

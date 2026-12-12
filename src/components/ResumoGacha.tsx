@@ -19,6 +19,7 @@ import { obterSessao } from "@/lib/sessao";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
 import { DetalhesGachaGenshin } from "./DetalhesGachaGenshin";
 import { IconeDoItem } from "./IconeDoItem";
+import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
 import { SemHistoricoDoGenshin } from "./SemHistoricoDoGenshin";
 
 const classeDoRotulo =
@@ -325,6 +326,9 @@ export async function ResumoGacha({
             </div>
           )}
         </div>
+
+        {/* Quem já tem histórico também traz os saltos novos por aqui */}
+        {souEu && <ImportadorDeHistorico accountId={conta.id} jogo={jogo} />}
       </div>
       <details className="group flex flex-col gap-4">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:px-6 [&::-webkit-details-marker]:hidden">
