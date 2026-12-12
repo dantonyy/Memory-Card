@@ -135,8 +135,83 @@ export async function ListaDeJogos({
     );
   const mostraAvisoDeNota = ordem === "nota" || notaMinima !== undefined;
 
+  // Computador: filtros na lateral esquerda, jogos à direita.
+  // Celular: filtros em duas colunas, em cima dos jogos.
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+      <section
+        aria-labelledby="filtros-titulo"
+        className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="filtros-titulo" className="font-display text-lg font-bold">
+            {t("filtros")}
+          </h2>
+          {temFiltro && (
+            <Link
+              href={montarUrl({ busca: "", ordem, pagina: 1 })}
+              className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara underline"
+            >
+              {t("limparFiltros")}
+            </Link>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+          <SeletorFiltro
+            empilhado
+            nome="genero"
+            atual={genero}
+            rotulo={t("genero")}
+            todos={t("todosGeneros")}
+            opcoes={opcoesDeGenero}
+            rota="/jogos"
+            mantidos={exceto("genero")}
+          />
+          <SeletorFiltro
+            empilhado
+            nome="plataforma"
+            atual={plataforma}
+            rotulo={t("plataforma")}
+            todos={t("todasPlataformas")}
+            grupos={gruposDePlataforma}
+            rota="/jogos"
+            mantidos={exceto("plataforma")}
+          />
+          <SeletorFiltro
+            empilhado
+            nome="ano"
+            atual={ano}
+            rotulo={t("ano")}
+            todos={t("todosAnos")}
+            grupos={gruposDeAno}
+            rota="/jogos"
+            mantidos={exceto("ano")}
+          />
+          <SeletorFiltro
+            empilhado
+            nome="nota"
+            atual={notaMinima !== undefined ? String(notaMinima) : undefined}
+            rotulo={t("nota")}
+            todos={t("todasNotas")}
+            opcoes={opcoesDeNota}
+            rota="/jogos"
+            mantidos={exceto("nota")}
+          />
+          <SeletorFiltro
+            empilhado
+            nome="duracao"
+            atual={duracao}
+            rotulo={t("duracao")}
+            todos={t("qualquerDuracao")}
+            opcoes={opcoesDeDuracao}
+            rota="/jogos"
+            mantidos={exceto("duracao")}
+          />
+        </div>
+      </section>
+
+      <div className="flex min-w-0 flex-col gap-5">
       {/* A busca é feita pela barra do topo; aqui só mostra o termo atual */}
       {busca && (
         <div className="flex">
@@ -164,54 +239,6 @@ export async function ListaDeJogos({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SeletorFiltro
-          nome="genero"
-          atual={genero}
-          rotulo={t("genero")}
-          todos={t("todosGeneros")}
-          opcoes={opcoesDeGenero}
-          rota="/jogos"
-          mantidos={exceto("genero")}
-        />
-        <SeletorFiltro
-          nome="plataforma"
-          atual={plataforma}
-          rotulo={t("plataforma")}
-          todos={t("todasPlataformas")}
-          grupos={gruposDePlataforma}
-          rota="/jogos"
-          mantidos={exceto("plataforma")}
-        />
-        <SeletorFiltro
-          nome="ano"
-          atual={ano}
-          rotulo={t("ano")}
-          todos={t("todosAnos")}
-          grupos={gruposDeAno}
-          rota="/jogos"
-          mantidos={exceto("ano")}
-        />
-        <SeletorFiltro
-          nome="nota"
-          atual={notaMinima !== undefined ? String(notaMinima) : undefined}
-          rotulo={t("nota")}
-          todos={t("todasNotas")}
-          opcoes={opcoesDeNota}
-          rota="/jogos"
-          mantidos={exceto("nota")}
-        />
-        <SeletorFiltro
-          nome="duracao"
-          atual={duracao}
-          rotulo={t("duracao")}
-          todos={t("qualquerDuracao")}
-          opcoes={opcoesDeDuracao}
-          rota="/jogos"
-          mantidos={exceto("duracao")}
-        />
-      </div>
-
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-sm text-texto-suave">
@@ -238,7 +265,7 @@ export async function ListaDeJogos({
       </div>
 
       {jogos.length === 0 ? (
-        <div className="rounded-cartao bg-cartao p-5 shadow-suave">
+        <div className="rounded-cartao bg-cartao p-5">
           <p className="text-sm text-texto-suave">
             {soBusca
               ? t("vazioBusca", { busca })
@@ -246,17 +273,9 @@ export async function ListaDeJogos({
                 ? t("vazioFiltro")
                 : t("vazio")}
           </p>
-          {temFiltro && (
-            <Link
-              href={montarUrl({ busca: "", ordem, pagina: 1 })}
-              className="mt-3 inline-flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
-            >
-              {t("limparFiltros")}
-            </Link>
-          )}
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {jogos.map((jogo) => (
             <li key={jogo.id}>
               <CartaoJogo jogo={jogo} />
@@ -305,6 +324,7 @@ export async function ListaDeJogos({
           )}
         </nav>
       )}
+      </div>
     </div>
   );
 }

@@ -19,6 +19,8 @@ type Props = {
   rota: string;
   // Parâmetros que continuam na URL ao trocar o filtro (busca, ordem...)
   mantidos?: Record<string, string | undefined>;
+  // Rótulo em cima e campo na largura toda (usado na lateral do catálogo)
+  empilhado?: boolean;
 };
 
 export function SeletorFiltro({
@@ -30,6 +32,7 @@ export function SeletorFiltro({
   grupos,
   rota,
   mantidos,
+  empilhado = false,
 }: Props) {
   const router = useRouter();
 
@@ -46,12 +49,22 @@ export function SeletorFiltro({
   }
 
   return (
-    <label className="flex items-center gap-2">
+    <label
+      className={
+        empilhado ? "flex min-w-0 flex-col gap-1" : "flex items-center gap-2"
+      }
+    >
       <span className="text-sm font-semibold text-texto-suave">{rotulo}</span>
       <select
         value={atual ?? ""}
         onChange={(evento) => trocar(evento.target.value)}
-        className="h-10 max-w-52 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+        className={
+          empilhado
+            ? `h-11 w-full min-w-0 rounded-full border bg-cartao-2 px-3 text-sm font-semibold text-texto ${
+                atual ? "border-primaria" : "border-transparent"
+              }`
+            : "h-10 max-w-52 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+        }
       >
         <option value="">{todos}</option>
 

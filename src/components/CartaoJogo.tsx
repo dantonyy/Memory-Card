@@ -31,7 +31,7 @@ export async function CartaoJogo({ jogo, lancamento }: Props) {
   return (
     <Link
       href={`/jogos/${jogo.slug}`}
-      className="relative block aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
+      className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-cartao shadow-suave"
     >
       {jogo.coverImageId && (
         <Image
@@ -44,19 +44,19 @@ export async function CartaoJogo({ jogo, lancamento }: Props) {
       )}
 
       {jogo.totalRating != null && (
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-2 left-2">
           <ChipNota nota={jogo.totalRating} />
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 text-white">
-        <span className="block font-display text-xl leading-none">
+      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-2.5 pt-10 text-white">
+        <span className="line-clamp-2 font-display text-sm leading-tight font-bold">
           {jogo.title}
         </span>
         {dataLancamento && (
           <time
             dateTime={lancamento!.toISOString()}
-            className="mt-1.5 block text-xs font-semibold text-white/80"
+            className="mt-1 block text-xs font-semibold text-white/80"
           >
             {dataLancamento}
           </time>

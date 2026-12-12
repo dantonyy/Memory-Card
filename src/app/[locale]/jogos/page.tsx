@@ -14,7 +14,7 @@ export default async function JogosPage({
   return (
     <TransicaoPagina>
       <main className="pagina flex flex-col gap-5">
-        <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
+        <h1 className="font-display text-2xl font-bold">{t("titulo")}</h1>
         <Suspense
           fallback={
             <Carregando />
