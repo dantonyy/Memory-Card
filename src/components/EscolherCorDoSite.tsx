@@ -12,23 +12,21 @@ import {
   type CorDoSite,
 } from "@/lib/cores-do-site";
 
-// Escolha da cor de destaque do site. A troca aparece na hora; logada, a cor
+// Escolha do tema de cores do site. A troca aparece na hora; logada, a cor
 // também é guardada na conta para acompanhar a pessoa entre dispositivos.
 export function EscolherCorDoSite() {
   const t = useTranslations("Configuracoes");
   const { data: sessao } = authClient.useSession();
-  // undefined = ainda não mexeu: vale o que veio da conta (ou violeta)
+  // undefined = ainda não mexeu: vale o que veio da conta (ou fogueira)
   const [escolhida, setEscolhida] = useState<CorDoSite | undefined>(undefined);
 
   const atual: CorDoSite =
-    escolhida ?? lerCorDoSite(sessao?.user.corDoSite) ?? "violeta";
+    escolhida ?? lerCorDoSite(sessao?.user.corDoSite) ?? "fogueira";
 
   const nomes: Record<CorDoSite, string> = {
+    fogueira: t("corFogueira"),
     violeta: t("corVioleta"),
-    ciano: t("corCiano"),
-    verde: t("corVerde"),
-    rosa: t("corRosa"),
-    laranja: t("corLaranja"),
+    arcade: t("corArcade"),
   };
 
   async function escolher(cor: CorDoSite) {
@@ -61,7 +59,7 @@ export function EscolherCorDoSite() {
       <div
         role="group"
         aria-label={t("corDoSite")}
-        className="grid grid-cols-3 gap-3 sm:grid-cols-5"
+        className="grid grid-cols-3 gap-3"
       >
         {CORES_DO_SITE.map((cor) => {
           const ativa = cor === atual;

@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { IconePixel, type NomeIcone } from "./IconePixel";
+import { Logo } from "./Logo";
 import "./BarraNavegacao.css";
 
 const itens: { href: string; chave: string; icone: NomeIcone }[] = [
@@ -108,13 +109,14 @@ export function BarraNavegacao() {
           />
         </div>
 
-        {/* Logo (só no desktop) */}
-        <div
-          aria-hidden="true"
-          className="caixa-pixel absolute top-[26px] left-[18px] hidden size-[42px] items-center justify-center bg-primaria text-sobre-primaria md:flex"
+        {/* Logo (só no desktop). Leva ao Início. */}
+        <Link
+          href="/"
+          aria-label={t("inicio")}
+          className="absolute top-[24px] left-[18px] z-10 hidden md:block"
         >
-          <IconePixel nome="jogos" tamanho={26} />
-        </div>
+          <Logo tamanho={48} />
+        </Link>
 
         <ul className="absolute inset-0 grid grid-cols-4 md:top-24 md:bottom-auto md:grid-cols-1 md:auto-rows-[84px]">
           {itens.map((item, indice) => {
@@ -134,7 +136,7 @@ export function BarraNavegacao() {
                       className="absolute -top-5 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-cartao text-primaria shadow-suave md:top-1/2 md:right-[-16px] md:left-auto md:translate-x-0 md:-translate-y-1/2"
                     >
                       <IconePixel nome={item.icone} tamanho={28} />
-                      <span className="absolute top-2 right-2 size-1.5 bg-destaque" />
+                      <span className="absolute top-2 right-2 size-1.5 rounded-full bg-destaque" />
                     </span>
                     <span aria-hidden="true" className="h-6 md:hidden" />
                     <span className="md:sr-only">{t(item.chave)}</span>

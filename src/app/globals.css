@@ -25,100 +25,131 @@
 }
 
 /*
-  TEMA PADRÃO, modo claro.
-  Um tema novo no futuro sobrescreve estas variáveis (cores, forma e fonte).
+  TEMAS. Três paletas (Fogueira é a padrão), cada uma com modo claro e escuro.
+  data-theme="dark" no <html> = noite; data-cor="violeta"/"arcade" = outra paleta.
   Componentes nunca usam cor ou tamanho fixo: sempre estas variáveis.
 */
 :root {
   color-scheme: light;
 
-  /* cores */
-  --fundo: #f2eeff;
-  --cartao: #ffffff;
-  --cartao-2: #f7f4ff;
-  --borda: #e2dcff;
-  --texto: #1b1740;
-  --texto-suave: #6b6892;
-  --primaria: #5b3df5;
-  --primaria-clara: #4b2fd0;
-  --sobre-primaria: #ffffff;
-  --destaque: #ff5c8a;
-  --amarelo: #ffd84d;
-  --menta: #2fd3a0;
-  --nota: #1b1740;
-  --tinta: #1b1740; /* texto sobre superfícies sempre claras (selo amarelo, botão branco) */
-  --sombra: rgba(60, 40, 160, 0.16);
-
   /* forma */
-  --raio-cartao: 24px;
-  --pixel-tam: 3px; /* espessura da borda pixel; 0 = sem borda pixel */
-  --pixel-cor: #1b1740;
+  --raio-cartao: 18px;
+  --raio-selo: 10px; /* avatares, selos e miniaturas */
+  --pixel-tam: 0px; /* borda pixel desligada (volta num tema futuro) */
+  --pixel-cor: transparent;
+  --fonte-titulo: var(--font-sora);
 
-  /* fonte dos títulos */
-  --fonte-titulo: var(--font-pixel);
+  /* Fogueira, dia */
+  --fundo: #fbf6f1;
+  --cartao: #ffffff;
+  --cartao-2: #f5ede6;
+  --borda: #e8dbd0;
+  --texto: #241c22;
+  --texto-suave: #6e6169;
+  --primaria: #b8431a;
+  --primaria-clara: #9e3813;
+  --sobre-primaria: #ffffff;
+  --destaque: #6d4fd6;
+  --amarelo: #ffc857;
+  --menta: #0f7a57;
+  --nota: #241c22;
+  --tinta: #241c22;
+  --sombra: rgba(92, 52, 32, 0.14);
 }
 
-/* Modo escuro do tema padrão */
+/* Fogueira, noite */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --fundo: #110f29;
-  --cartao: #1d1a44;
-  --cartao-2: #27235a;
-  --borda: #34306b;
-  --texto: #f2efff;
-  --texto-suave: #a9a5d2;
-  --primaria: #8466ff;
-  --primaria-clara: #a78bfa;
-  --sobre-primaria: #ffffff;
-  --destaque: #ff6f9b;
-  --amarelo: #ffd84d;
+  --fundo: #17141a;
+  --cartao: #231f29;
+  --cartao-2: #2d2833;
+  --borda: #3b3542;
+  --texto: #f5f0ea;
+  --texto-suave: #b5acb8;
+  --primaria: #ff8a5c;
+  --primaria-clara: #ffa47e;
+  --sobre-primaria: #2a1208;
+  --destaque: #a78bfa;
+  --amarelo: #ffc857;
   --menta: #2fd3a0;
-  --nota: #ffd84d;
+  --nota: #ffc857;
+  --tinta: #241c22;
+  --sombra: rgba(0, 0, 0, 0.45);
+}
+
+/* Noite violeta: claro (o escuro vem depois, para ganhar a prioridade) */
+[data-cor="violeta"] {
+  --fundo: #f4f2fe;
+  --cartao: #ffffff;
+  --cartao-2: #edeafc;
+  --borda: #ddd8f6;
+  --texto: #1b1740;
+  --texto-suave: #5f5c85;
+  --primaria: #5b3df5;
+  --primaria-clara: #4b2fd0;
+  --sobre-primaria: #ffffff;
+  --destaque: #0b756a;
+  --amarelo: #ffc857;
+  --menta: #0f7a57;
+  --nota: #1b1740;
+  --tinta: #1b1740;
+  --sombra: rgba(60, 40, 160, 0.16);
+}
+
+[data-theme="dark"][data-cor="violeta"] {
+  --fundo: #14121f;
+  --cartao: #1f1c30;
+  --cartao-2: #29253d;
+  --borda: #39345a;
+  --texto: #f3f1fc;
+  --texto-suave: #aca7c8;
+  --primaria: #9d85ff;
+  --primaria-clara: #b7a5ff;
+  --sobre-primaria: #140c33;
+  --destaque: #4fd8c4;
+  --amarelo: #ffc857;
+  --menta: #2fd3a0;
+  --nota: #ffc857;
   --tinta: #1b1740;
   --sombra: rgba(0, 0, 0, 0.45);
-
-  --pixel-cor: #cfc6ff;
 }
 
-/*
-  COR DE DESTAQUE ESCOLHIDA PELA PESSOA (Configurações > Personalização).
-  O atributo data-cor fica no <html>; sem ele vale o violeta de cima.
-  Só trocam as cores de destaque (primária); o resto do tema continua igual.
-  Primeiro os valores do modo claro, depois os do escuro (que precisam vir depois).
-*/
-[data-cor="ciano"] {
-  --primaria: #0e7490;
-  --primaria-clara: #155e75;
-}
-[data-cor="verde"] {
-  --primaria: #047857;
-  --primaria-clara: #065f46;
-}
-[data-cor="rosa"] {
-  --primaria: #db2777;
-  --primaria-clara: #be185d;
-}
-[data-cor="laranja"] {
-  --primaria: #c2410c;
-  --primaria-clara: #9a3412;
+/* Arcade calmo: claro (o escuro vem depois, para ganhar a prioridade) */
+[data-cor="arcade"] {
+  --fundo: #f0f6f7;
+  --cartao: #ffffff;
+  --cartao-2: #e5f0f1;
+  --borda: #d0e1e4;
+  --texto: #12222a;
+  --texto-suave: #536770;
+  --primaria: #0a766a;
+  --primaria-clara: #07615a;
+  --sobre-primaria: #ffffff;
+  --destaque: #b82a62;
+  --amarelo: #ffc857;
+  --menta: #0f7a57;
+  --nota: #12222a;
+  --tinta: #12222a;
+  --sombra: rgba(20, 70, 80, 0.14);
 }
 
-[data-theme="dark"][data-cor="ciano"] {
-  --primaria: #0891b2;
-  --primaria-clara: #22d3ee;
-}
-[data-theme="dark"][data-cor="verde"] {
-  --primaria: #059669;
-  --primaria-clara: #34d399;
-}
-[data-theme="dark"][data-cor="rosa"] {
-  --primaria: #db2777;
-  --primaria-clara: #f472b6;
-}
-[data-theme="dark"][data-cor="laranja"] {
-  --primaria: #ea580c;
-  --primaria-clara: #fb923c;
+[data-theme="dark"][data-cor="arcade"] {
+  --fundo: #101418;
+  --cartao: #1a2027;
+  --cartao-2: #232b34;
+  --borda: #303a45;
+  --texto: #eef3f5;
+  --texto-suave: #a3afb8;
+  --primaria: #4fd8c4;
+  --primaria-clara: #7ee5d6;
+  --sobre-primaria: #06231f;
+  --destaque: #ff85ae;
+  --amarelo: #ffc857;
+  --menta: #2fd3a0;
+  --nota: #ffc857;
+  --tinta: #12222a;
+  --sombra: rgba(0, 0, 0, 0.45);
 }
 
 /* Expõe as variáveis como classes do Tailwind (bg-fundo, rounded-cartao, shadow-suave...) */
@@ -148,8 +179,7 @@
 
 /*
   Borda pixel: quatro sombras deslocadas desenham os "degraus" nos cantos.
-  A margem compensa o espaço das sombras, que ficam fora da caixa.
-  Com --pixel-tam: 0, a classe não faz nada.
+  Com --pixel-tam: 0, só arredonda os cantos (--raio-selo).
 */
 @utility caixa-pixel {
   box-shadow:
@@ -158,12 +188,12 @@
     calc(var(--pixel-tam) * -1) 0 0 0 var(--pixel-cor),
     var(--pixel-tam) 0 0 0 var(--pixel-cor);
   margin: var(--pixel-tam);
-  border-radius: 0;
+  border-radius: var(--raio-selo);
 }
 
-/* Fonte pixel só tem o peso normal: sem "negrito falso", que borra os pixels */
+/* Títulos: a Sora é larga, então aproximamos um pouco as letras */
 .font-display {
-  font-synthesis: none;
+  letter-spacing: -0.02em;
 }
 
 body {

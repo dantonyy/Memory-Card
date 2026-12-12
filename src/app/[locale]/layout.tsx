@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Inter, Jersey_10, Space_Grotesk } from "next/font/google";
+import { Inter, Sora, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -23,19 +23,18 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
-// Fonte pixel dos títulos. Para testar outra, troque só esta linha e o import acima.
-const fontePixel = Jersey_10({
+// Fonte dos títulos. Para testar outra, troque só esta linha e o import acima.
+const sora = Sora({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-pixel",
+  variable: "--font-sora",
 });
 
 // Roda antes da página aparecer: aplica o tema salvo (ou o do sistema)
 // para o site não piscar no tema errado.
 const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
 
-// Também antes da página aparecer: aplica a cor de destaque escolhida (violeta = padrão, sem atributo)
-const scriptCor = `(function(){try{var c=localStorage.getItem("cor");if(["ciano","verde","rosa","laranja"].indexOf(c)>-1){document.documentElement.dataset.cor=c}}catch(e){}})()`;
+// Também antes da página aparecer: aplica a cor de destaque escolhida (fogueira = padrão, sem atributo)
+const scriptCor = `(function(){try{var c=localStorage.getItem("cor");if(["violeta","arcade"].indexOf(c)>-1){document.documentElement.dataset.cor=c}}catch(e){}})()`;
 
 // Também antes da página aparecer: se o menu lateral foi escondido, esconde já
 const scriptMenu = `(function(){try{if(localStorage.getItem("menu-lateral")==="oculto"){document.documentElement.dataset.menu="oculto"}}catch(e){}})()`;
@@ -62,7 +61,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${spaceGrotesk.variable} ${fontePixel.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${sora.variable}`}
       suppressHydrationWarning
     >
       <head>

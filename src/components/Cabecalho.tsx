@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { CampoBusca } from "./CampoBusca";
-import { IconePixel } from "./IconePixel";
+import { Link } from "@/i18n/navigation";
+import { Logo } from "./Logo";
 import { MenuUsuario } from "./MenuUsuario";
 import { Notificacoes } from "./Notificacoes";
 import { Saudacao } from "./Saudacao";
@@ -28,18 +29,13 @@ export async function Cabecalho() {
 
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 md:flex-nowrap md:gap-4 md:px-6 md:pt-5">
-      {/* Logo: só no celular (no desktop o ícone já está na barra lateral) */}
-      <div className="order-1 flex items-center gap-2 md:hidden">
-        <span
-          aria-hidden="true"
-          className="caixa-pixel flex size-[34px] items-center justify-center bg-primaria text-sobre-primaria"
-        >
-          <IconePixel nome="jogos" tamanho={22} />
-        </span>
-        <span className="hidden font-display text-[22px] font-bold tracking-tight sm:inline">
+      {/* Logo: só no celular (no desktop ele já está na barra lateral). Leva ao Início. */}
+      <Link href="/" className="order-1 flex min-h-11 items-center gap-2 md:hidden">
+        <Logo tamanho={36} />
+        <span className="sr-only font-display text-xl font-bold sm:not-sr-only">
           Memory<span className="text-primaria-clara">Card</span>
         </span>
-      </div>
+      </Link>
 
       {/* Controles: no celular ficam na primeira linha; no desktop, à direita.
           Idioma e tema ficam em Configurações > Aparência. */}

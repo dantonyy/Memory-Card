@@ -48,7 +48,7 @@ export function SincronizarPreferencias() {
       faltaNaConta.modo = modoAtual;
     }
 
-    // Cor do site: a da conta manda; sem cor na conta, fica a padrão (violeta)
+    // Cor do site: a da conta manda; sem cor na conta, fica a padrão (fogueira)
     const corDaConta = lerCorDoSite(usuario.corDoSite);
     if (corDaConta) aplicarCorDoSite(corDaConta);
 
