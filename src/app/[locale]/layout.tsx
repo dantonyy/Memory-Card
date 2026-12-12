@@ -8,6 +8,7 @@ import { Cabecalho } from "@/components/Cabecalho";
 import { BarraNavegacao } from "@/components/BarraNavegacao";
 import { ScriptInline } from "@/components/ScriptInline";
 import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
+import { MarcarPresenca } from "@/components/MarcarPresenca";
 import { ExigirNomeDeUsuario } from "@/components/ExigirNomeDeUsuario";
 import { Avisos } from "@/components/Avisos";
 import "../globals.css";
@@ -82,6 +83,11 @@ export default async function LocaleLayout({
               que bloqueia o site até escolher um */}
           <Suspense fallback={null}>
             <ExigirNomeDeUsuario />
+          </Suspense>
+
+          {/* Marca a presença de quem está logado (conta os usuários ativos) */}
+          <Suspense fallback={null}>
+            <MarcarPresenca />
           </Suspense>
 
           {/* Largura máxima: em telas muito largas o conteúdo não estica */}
