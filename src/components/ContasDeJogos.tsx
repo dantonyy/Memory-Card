@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
+import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
 import { buscarJogosGachaDaBiblioteca } from "@/lib/gacha-jogos";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
 import { obterSessao } from "@/lib/sessao";
 import { BotoesDaContaGacha } from "./BotoesDaContaGacha";
 import { FormularioContaGacha } from "./FormularioContaGacha";
+import { IconeDoJogo } from "./IconeDoJogo";
 import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
 
 const classeDoRotulo =
@@ -19,10 +21,12 @@ export async function ContasDeJogos() {
   // Sem login, a página de Conexões já mostra o convite para entrar.
   if (!sessao) return null;
 
-  const [contas, jogosDisponiveis] = await Promise.all([
+  const [contas, jogosDisponiveis, capas] = await Promise.all([
     buscarContasGacha(sessao.user.id),
     // Só dá para vincular os jogos de gacha que a pessoa tem na biblioteca
     buscarJogosGachaDaBiblioteca(sessao.user.id),
+    // Capa de cada jogo (do catálogo); sem capa, o ícone mostra a sigla do jogo
+    buscarCapasDosJogosGacha(),
   ]);
 
   return (
@@ -38,14 +42,21 @@ export async function ContasDeJogos() {
               key={conta.id}
               className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
             >
-              <div className="flex flex-col gap-1">
-                <p className={classeDoRotulo}>{NOME_DO_JOGO[conta.game]}</p>
-                <p className="font-display text-2xl leading-tight font-bold break-words">
-                  {conta.nickname ?? conta.uid}
-                </p>
-                <p className="text-sm text-texto-suave">
-                  {t("uid", { uid: conta.uid })}
-                </p>
+              <div className="flex items-center gap-4">
+                <IconeDoJogo
+                  jogo={conta.game}
+                  capaId={capas[conta.game]}
+                  tamanho="grande"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <p className={classeDoRotulo}>{NOME_DO_JOGO[conta.game]}</p>
+                  <p className="font-display text-2xl leading-tight font-bold break-words">
+                    {conta.nickname ?? conta.uid}
+                  </p>
+                  <p className="text-sm text-texto-suave">
+                    {t("uid", { uid: conta.uid })}
+                  </p>
+                </div>
               </div>
 
               <BotoesDaContaGacha
