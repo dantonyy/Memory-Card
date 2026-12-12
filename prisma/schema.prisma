@@ -128,6 +128,10 @@ model LibraryEntry {
   // Minutos confirmados pela Steam. Só a importação grava; editar as horas não mexe.
   // É o que vale para conquistas de tempo de jogo.
   verifiedMinutes    Int            @default(0)
+  // Conquistas da Steam neste jogo. Vazio = ainda não consultado; total 0 = o jogo não tem.
+  achievementsUnlocked Int?
+  achievementsTotal    Int?
+  achievementsSyncedAt DateTime?
   // Quantas vezes zerou (é assim que o "rejogando" vira dado, sem ser um status)
   timesCompleted     Int            @default(0)
   startedAt          DateTime?

@@ -33,6 +33,16 @@ export function BotaoImportarSteam() {
           return;
         }
 
+        const { conquistas } = resultado;
+        const detalhes = [
+          conquistas.privado
+            ? t("conquistasPrivadas")
+            : t("conquistasOk", { count: conquistas.atualizados }),
+          resultado.semCatalogo > 0
+            ? t("importacaoSemCatalogo", { count: resultado.semCatalogo })
+            : "",
+        ];
+
         toast.success(
           t("importacaoOk", {
             importados: resultado.importados,
@@ -40,11 +50,8 @@ export function BotaoImportarSteam() {
           }),
           {
             id: aviso,
-            duration: 8000,
-            description:
-              resultado.semCatalogo > 0
-                ? t("importacaoSemCatalogo", { count: resultado.semCatalogo })
-                : undefined,
+            duration: 10000,
+            description: detalhes.filter(Boolean).join(" "),
           },
         );
         router.refresh();

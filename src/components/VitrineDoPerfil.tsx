@@ -59,7 +59,13 @@ async function DetalhesDoMomento({
     mostrarBiblioteca
       ? prisma.libraryEntry.findUnique({
           where: { userId_gameId: { userId: donoId, gameId: jogoId } },
-          select: { status: true, minutesPlayed: true, rating: true },
+          select: {
+            status: true,
+            minutesPlayed: true,
+            rating: true,
+            achievementsUnlocked: true,
+            achievementsTotal: true,
+          },
         })
       : null,
   ]);
@@ -90,6 +96,14 @@ async function DetalhesDoMomento({
             {t("vitrineHoras", { horas: format.number(horas) })}
           </li>
         )}
+        {entrada?.achievementsTotal ? (
+          <li className={classeEtiqueta}>
+            {t("vitrineConquistas", {
+              feitas: entrada.achievementsUnlocked ?? 0,
+              total: entrada.achievementsTotal,
+            })}
+          </li>
+        ) : null}
         {entrada && entrada.rating !== null && (
           <li className={classeEtiqueta}>
             {t("vitrineNota")}

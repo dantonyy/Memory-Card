@@ -251,7 +251,9 @@
     "desvinculadaSteam": "Conta Steam desvinculada.",
     "desvinculadaDiscord": "Conta Discord desvinculada.",
     "conectandoDiscord": "Abrindo o Discord para você entrar...",
-    "resultadoDiscordOk": "Conta Discord vinculada."
+    "resultadoDiscordOk": "Conta Discord vinculada.",
+    "conquistasOk": "Conquistas conferidas em {count, plural, one {# jogo} other {# jogos}}.",
+    "conquistasPrivadas": "Não deu para ler as conquistas: deixe os \"Detalhes dos jogos\" públicos na Steam."
   },
   "BuscaGlobal": {
     "jogos": "Jogos",
@@ -507,7 +509,8 @@
     "buscarNaBiblioteca": "Buscar nesta biblioteca",
     "buscaSemResultado": "Nenhum jogo encontrado aqui.",
     "vitrineHoras": "{horas} h jogadas",
-    "vitrineNota": "Nota"
+    "vitrineNota": "Nota",
+    "vitrineConquistas": "{feitas} de {total} conquistas"
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",

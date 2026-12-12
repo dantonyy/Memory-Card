@@ -1,3 +1,7 @@
+import {
+  sincronizarConquistas,
+  type ResultadoConquistas,
+} from "./conquistas-steam";
 import { prisma } from "./prisma";
 
 interface JogoDaSteam {
@@ -12,6 +16,7 @@ export type ResultadoImportacao =
       importados: number;
       atualizados: number;
       semCatalogo: number;
+      conquistas: ResultadoConquistas;
     }
   | { ok: false; erro: "sem-steam" | "privado" | "falha" };
 
@@ -168,11 +173,17 @@ export async function importarBibliotecaSteam(
     data: { lastSyncedAt: new Date() },
   });
 
+  // Se as conquistas falharem, a importação das horas continua valendo
+  const conquistas = await sincronizarConquistas(userId, conta.externalId).catch(
+    () => ({ atualizados: 0, privado: false }),
+  );
+
   return {
     ok: true,
     total: jogos.length,
     importados: novos.length,
     atualizados: atualizacoes.length,
     semCatalogo,
+    conquistas,
   };
 }

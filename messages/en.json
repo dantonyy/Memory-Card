@@ -251,7 +251,9 @@
     "desvinculadaSteam": "Steam account unlinked.",
     "desvinculadaDiscord": "Discord account unlinked.",
     "conectandoDiscord": "Opening Discord so you can sign in...",
-    "resultadoDiscordOk": "Discord account linked."
+    "resultadoDiscordOk": "Discord account linked.",
+    "conquistasOk": "Achievements checked in {count, plural, one {# game} other {# games}}.",
+    "conquistasPrivadas": "Couldn't read achievements: set \"Game details\" to public on Steam."
   },
   "BuscaGlobal": {
     "jogos": "Games",
@@ -507,7 +509,8 @@
     "buscarNaBiblioteca": "Search this library",
     "buscaSemResultado": "No games found here.",
     "vitrineHoras": "{horas} h played",
-    "vitrineNota": "Rating"
+    "vitrineNota": "Rating",
+    "vitrineConquistas": "{feitas} of {total} achievements"
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",
