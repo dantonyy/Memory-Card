@@ -30,25 +30,64 @@ export async function ListaDePessoas({
   );
   if (!resultado) notFound();
 
-  const { dono, pessoas } = resultado;
+  const { dono, pessoas, totais } = resultado;
   const arrobaDoDono = dono.displayUsername ?? dono.username;
   const acesso = await buscarAcessoAoPerfil(dono, sessao?.user.id ?? null);
   // Na minha própria lista de seguidores posso remover alguém
   const podeRemover = tipo === "seguidores" && sessao?.user.id === dono.id;
 
+  const abas = [
+    { chave: "seguidores", rotulo: t("listaSeguidores") },
+    { chave: "seguindo", rotulo: t("listaSeguindo") },
+  ] as const;
+
+  // Computador: quem é a pessoa e as duas listas na lateral, pessoas à direita.
+  // Celular: a lateral vira o topo da página.
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold">
-          {tipo === "seguidores" ? t("listaSeguidores") : t("listaSeguindo")}
-        </h1>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+      <section className="flex min-w-0 flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
+        <div className="flex items-center gap-3">
+          <Avatar
+            image={dono.image}
+            nome={dono.name}
+            borda={dono.bordaDoAvatar}
+          />
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{dono.name}</p>
+            <p className="truncate text-sm text-texto-suave">@{arrobaDoDono}</p>
+          </div>
+        </div>
+
+        <nav className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+          {abas.map((aba) => (
+            <Link
+              key={aba.chave}
+              href={`/u/${dono.username}/${aba.chave}`}
+              aria-current={aba.chave === tipo ? "page" : undefined}
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-full px-5 text-sm font-semibold ${
+                aba.chave === tipo
+                  ? "bg-primaria text-sobre-primaria"
+                  : "bg-cartao-2 text-texto"
+              }`}
+            >
+              <span>{aba.rotulo}</span>
+              <span>{totais[aba.chave]}</span>
+            </Link>
+          ))}
+        </nav>
+
         <Link
           href={`/u/${dono.username}`}
-          className="text-sm font-semibold text-primaria-clara hover:underline"
+          className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara hover:underline"
         >
-          {t("voltarAoPerfil", { nome: dono.name })} (@{arrobaDoDono})
+          {t("voltarAoPerfil", { nome: dono.name })}
         </Link>
-      </div>
+      </section>
+
+      <div className="flex min-w-0 flex-col gap-4">
+        <h1 className="font-display text-2xl font-bold">
+          {tipo === "seguidores" ? t("listaSeguidores") : t("listaSeguindo")}
+        </h1>
 
       {!acesso.pode ? (
         <PerfilPrivado
@@ -56,11 +95,11 @@ export async function ListaDePessoas({
           pedidoEnviado={acesso.pedidoEnviado}
         />
       ) : pessoas.length === 0 ? (
-        <p className="text-sm text-texto-suave">
+        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
           {tipo === "seguidores" ? t("semSeguidores") : t("semSeguindo")}
         </p>
       ) : (
-        <ul className="divide-y divide-borda rounded-cartao bg-cartao shadow-suave">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {pessoas.map((pessoa) => {
             const arroba = pessoa.displayUsername ?? pessoa.username;
 
@@ -94,7 +133,10 @@ export async function ListaDePessoas({
             );
 
             return (
-              <li key={pessoa.id} className="flex items-center gap-3 p-4">
+              <li
+                key={pessoa.id}
+                className="flex min-w-0 items-center gap-3 rounded-cartao bg-cartao p-4"
+              >
                 {/* Sem username não existe página de perfil: fica só o texto */}
                 {pessoa.username ? (
                   <Link
@@ -110,7 +152,7 @@ export async function ListaDePessoas({
                 )}
 
                 {sessao && !pessoa.souEu && (
-                  <div className="flex shrink-0 flex-col items-stretch gap-2 md:flex-row md:items-center">
+                  <div className="flex shrink-0 flex-col items-stretch gap-2 text-sm">
                     <BotaoSeguir
                       alvoId={pessoa.id}
                       estado={pessoa.estado}
@@ -129,6 +171,7 @@ export async function ListaDePessoas({
           })}
         </ul>
       )}
+      </div>
     </div>
   );
 }

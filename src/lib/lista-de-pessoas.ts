@@ -32,9 +32,21 @@ export async function buscarListaDePessoas(
       username: true,
       displayUsername: true,
       profilePublic: true,
+      image: true,
+      bordaDoAvatar: true,
     },
   });
   if (!dono) return null;
+
+  // Os dois totais, para as opções da lateral
+  const [seguidores, seguindo] = await Promise.all([
+    prisma.follow.count({
+      where: { followingId: dono.id, status: "ACCEPTED" },
+    }),
+    prisma.follow.count({
+      where: { followerId: dono.id, status: "ACCEPTED" },
+    }),
+  ]);
 
   const pessoas =
     tipo === "seguidores"
@@ -90,6 +102,7 @@ export async function buscarListaDePessoas(
 
   return {
     dono,
+    totais: { seguidores, seguindo },
     pessoas: pessoas.map((pessoa) => ({
       ...pessoa,
       estado: (meuEstado.get(pessoa.id) === "ACCEPTED"
