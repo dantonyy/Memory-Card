@@ -40,7 +40,7 @@ function CartaoDaVitrine({
 }) {
   if (!jogo) {
     return (
-      <div className="flex aspect-[3/4] items-center justify-center rounded-cartao border-2 border-dashed border-borda p-2 text-center text-xs text-texto-suave">
+      <div className="flex aspect-[3/4] items-center justify-center rounded-xl border-2 border-dashed border-borda p-2 text-center text-xs text-texto-suave">
         {textoVazio}
       </div>
     );
@@ -49,7 +49,7 @@ function CartaoDaVitrine({
   return (
     <Link
       href={`/jogos/${jogo.slug}`}
-      className="relative block aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
+      className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-cartao"
     >
       {jogo.coverImageId && (
         <Image
@@ -108,24 +108,12 @@ export async function VitrineDoPerfil({
 
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="font-display text-2xl font-bold">{t("vitrineTitulo")}</h2>
+      <h2 className="font-display text-lg font-bold">{t("vitrineTitulo")}</h2>
 
       {mostrarMomento && (
-        <div className="relative isolate overflow-hidden rounded-cartao border border-primaria-clara/60 bg-cartao p-4 shadow-[0_18px_60px_-12px] shadow-primaria/40 md:p-6">
-          {/* Fundo: a própria capa, desfocada, para dar brilho ao bloco */}
-          {momento?.coverImageId && (
-            <Image
-              src={urlCapa(momento.coverImageId)}
-              alt=""
-              fill
-              sizes="(min-width: 768px) 700px, 100vw"
-              aria-hidden="true"
-              className="-z-10 scale-125 object-cover opacity-30 blur-2xl"
-            />
-          )}
-
+        <div className="rounded-cartao bg-cartao p-3.5">
           <div className="flex items-center gap-4 md:gap-8">
-            <div className="w-28 shrink-0 md:w-48">
+            <div className="w-24 shrink-0 md:w-28">
               <CartaoDaVitrine
                 jogo={momento}
                 textoVazio={t("favoritoEscolher")}
@@ -140,7 +128,7 @@ export async function VitrineDoPerfil({
               {momento && (
                 <Link
                   href={`/jogos/${momento.slug}`}
-                  className="font-display text-xl leading-tight font-bold md:text-4xl"
+                  className="font-display text-xl leading-tight font-bold"
                 >
                   {momento.title}
                 </Link>
@@ -159,8 +147,6 @@ export async function VitrineDoPerfil({
 
       {temFavoritoParaMostrar && (
         <>
-          <hr className="border-borda" />
-
           <ul className="grid grid-cols-3 gap-3 md:grid-cols-5 md:gap-4">
             {SLOTS_DA_LISTA.map((slot) => {
               const jogo = porSlot.get(slot) ?? null;

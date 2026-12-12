@@ -36,14 +36,14 @@ export async function NumerosDaBiblioteca({ pessoaId }: { pessoaId: string }) {
   ];
 
   return (
-    <dl className="grid grid-cols-3 gap-3 md:flex md:flex-wrap">
+    <dl className="flex gap-6 md:gap-8">
       {numeros.map((numero) => (
         <div
           key={numero.rotulo}
-          className="flex flex-col-reverse items-center rounded-2xl bg-cartao-2 px-4 py-3 text-center md:min-w-[110px] md:items-start md:text-left"
+          className="flex flex-col-reverse md:items-center"
         >
-          <dt className="text-xs text-texto-suave">{numero.rotulo}</dt>
-          <dd className={`font-display text-2xl font-bold ${numero.cor}`}>
+          <dt className="text-[11px] text-texto-suave md:text-xs">{numero.rotulo}</dt>
+          <dd className={`font-display text-lg font-bold md:text-2xl ${numero.cor}`}>
             {numero.valor}
           </dd>
         </div>

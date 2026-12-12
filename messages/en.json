@@ -495,7 +495,12 @@
     "perfilPrivadoEntrar": "Sign in to request to follow and see the full profile.",
     "seloAmigos": "Friends",
     "seloAmigosDica": "You follow each other",
-    "seloSegueVoce": "Follows you"
+    "seloSegueVoce": "Follows you",
+    "diarioTitulo": "Diary",
+    "diarioVerTudo": "See all",
+    "diarioZeradoEm": "Finished on {data}",
+    "diarioZerado": "Finished",
+    "diarioAvaliado": "Rated"
   },
   "Gacha": {
     "titulo": "Gacha accounts",

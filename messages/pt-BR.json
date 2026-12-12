@@ -495,7 +495,12 @@
     "perfilPrivadoEntrar": "Entre na sua conta para pedir para seguir e ver o perfil completo.",
     "seloAmigos": "Amigos",
     "seloAmigosDica": "Vocês se seguem",
-    "seloSegueVoce": "Segue você"
+    "seloSegueVoce": "Segue você",
+    "diarioTitulo": "Diário",
+    "diarioVerTudo": "Ver tudo",
+    "diarioZeradoEm": "Zerado em {data}",
+    "diarioZerado": "Zerado",
+    "diarioAvaliado": "Avaliado"
   },
   "Gacha": {
     "titulo": "Contas de gacha",

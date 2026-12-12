@@ -1,7 +1,7 @@
 import { classeDaBordaDeAvatar } from "@/lib/bordas-de-avatar";
 
 const TAMANHOS = {
-  grande: "size-24 rounded-2xl text-4xl",
+  grande: "size-24 rounded-2xl text-4xl md:size-28",
   medio: "size-12 rounded-xl text-xl",
   pequeno: "size-10 rounded-xl text-xl",
 } as const;

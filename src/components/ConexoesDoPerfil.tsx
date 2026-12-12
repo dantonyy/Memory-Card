@@ -12,9 +12,6 @@ import { ModalDeConexoes } from "./ModalDeConexoes";
 // Quantas conexões aparecem na lista; as outras vão para o "Ver todas"
 const LIMITE = 5;
 
-const classeDoRotulo =
-  "text-xs font-bold tracking-wide text-texto-suave uppercase";
-
 type Conexao = {
   chave: string;
   icone: ReactNode;
@@ -133,13 +130,13 @@ export async function ConexoesDoPerfil({
   );
 
   return (
-    <div className="flex flex-col gap-2 border-t border-cartao-2 pt-4 md:w-72 md:shrink-0 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+    <div className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={classeDoRotulo}>{t("conexoes")}</p>
+        <h2 className="font-display text-lg font-bold">{t("conexoes")}</h2>
         {souEu && (
           <Link
             href="/conexoes"
-            className="text-sm font-semibold text-primaria"
+            className="text-sm font-semibold text-primaria-clara"
           >
             {t("gerenciar")}
           </Link>

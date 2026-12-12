@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { BibliotecaDoPerfil } from "./BibliotecaDoPerfil";
+import { ConexoesDoPerfil } from "./ConexoesDoPerfil";
+import { DiarioDoPerfil } from "./DiarioDoPerfil";
 import { EstatisticasDoPerfil } from "./EstatisticasDoPerfil";
 import { PerfilPrivado } from "./PerfilPrivado";
 import { VitrineDoPerfil } from "./VitrineDoPerfil";
@@ -76,7 +78,7 @@ export async function AbasDoPerfil({
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <nav
         aria-label={t("abasDoPerfil")}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0"
@@ -100,10 +102,33 @@ export async function AbasDoPerfil({
         ))}
       </nav>
 
+      {/* Computador: vitrine e diário à esquerda, conexões à direita */}
       {ativa === "visao" && (
-        <Suspense fallback={<Carregando />}>
-          <VitrineDoPerfil params={params} />
-        </Suspense>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <Suspense fallback={<Carregando />}>
+              <VitrineDoPerfil params={params} />
+            </Suspense>
+            {/* O diário é parte da biblioteca: respeita a mesma privacidade */}
+            {dono && veBiblioteca && (
+              <Suspense fallback={null}>
+                <DiarioDoPerfil
+                  pessoaId={dono.id}
+                  hrefDaBiblioteca={`/u/${usuario}?aba=biblioteca`}
+                />
+              </Suspense>
+            )}
+          </div>
+
+          {dono && (
+            <Suspense fallback={null}>
+              <ConexoesDoPerfil
+                pessoaId={dono.id}
+                souEu={sessao?.user.id === dono.id}
+              />
+            </Suspense>
+          )}
+        </div>
       )}
 
       {ativa === "estatisticas" && (

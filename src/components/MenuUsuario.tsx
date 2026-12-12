@@ -96,7 +96,7 @@ export function MenuUsuario() {
     return (
       <div
         aria-hidden="true"
-        className="size-10 animate-pulse rounded-full bg-cartao"
+        className="size-10 animate-pulse rounded-xl bg-cartao"
       />
     );
   }

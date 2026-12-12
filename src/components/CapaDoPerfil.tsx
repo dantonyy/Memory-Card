@@ -8,8 +8,8 @@ import {
 import { prisma } from "@/lib/prisma";
 import { FundoDaPagina } from "./FundoDaPagina";
 
-// Fundo da página do perfil: a capa escolhida pela pessoa, na janela inteira,
-// atrás de tudo. Não ocupa espaço no layout (o desenho vai para o <body>).
+// Fundo da página do perfil: a capa escolhida pela pessoa, na janela inteira.
+// Não ocupa espaço no layout (o desenho vai para o <body>).
 export async function CapaDoPerfil({
   params,
 }: {
@@ -25,16 +25,6 @@ export async function CapaDoPerfil({
 
   const lida = lerCapa(pessoa.capa);
 
-  // Arte oficial do jogo: imagem larga, mostrada nítida
-  if (lida?.tipo === "arte") {
-    return (
-      <FundoDaPagina
-        imagem={urlDaImagemIgdb(lida.imagemId, "t_1080p")}
-        nitida
-      />
-    );
-  }
-
   const jogo =
     lida?.tipo === "jogo"
       ? await prisma.game.findUnique({
@@ -43,6 +33,16 @@ export async function CapaDoPerfil({
         })
       : null;
 
+  // Arte oficial é larga e aparece nítida; capa de jogo é vertical, então é
+  // ampliada e desfocada; sem nenhuma das duas, um gradiente.
+  if (lida?.tipo === "arte") {
+    return (
+      <FundoDaPagina
+        imagem={urlDaImagemIgdb(lida.imagemId, "t_1080p")}
+        nitida
+      />
+    );
+  }
   if (jogo?.coverImageId) {
     return <FundoDaPagina imagem={urlCapa(jogo.coverImageId, "t_720p")} />;
   }
