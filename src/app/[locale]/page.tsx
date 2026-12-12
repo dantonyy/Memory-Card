@@ -5,6 +5,7 @@ import { ContinuarJogando } from "@/components/ContinuarJogando";
 import { DestaqueEmAlta } from "@/components/DestaqueEmAlta";
 import { NovosJogos } from "@/components/NovosJogos";
 import { NumerosDoSite } from "@/components/NumerosDoSite";
+import { Saudacao } from "@/components/Saudacao";
 import { SuasHoras } from "@/components/SuasHoras";
 import { TransicaoPagina } from "@/components/TransicaoPagina";
 
@@ -45,8 +46,12 @@ export default async function Home() {
 
   return (
     <TransicaoPagina>
-      <main className="px-4 pb-6 md:px-6">
+      <main className="px-4 pt-2 pb-6 md:px-6 md:pt-5">
         <h1 className="sr-only">{t("titulo")}</h1>
+
+        <div className="mb-5">
+          <Saudacao />
+        </div>
 
         {/* Duas colunas no desktop; no celular tudo empilha */}
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

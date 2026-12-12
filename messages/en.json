@@ -34,8 +34,8 @@
     "jogos": "Games",
     "biblioteca": "Library",
     "perfil": "Profile",
-    "esconderMenu": "Hide menu",
-    "mostrarMenu": "Show menu"
+    "registrar": "Log",
+    "registrarJogo": "Log a game"
   },
   "MenuUsuario": {
     "abrir": "Open user menu",
@@ -930,5 +930,13 @@
     "zerados": "Games completed",
     "horas": "Hours played",
     "avaliacoes": "Ratings given"
+  },
+  "Registrar": {
+    "titulo": "Log a game",
+    "explicacao": "Find the game, then set its status and rating on its page.",
+    "rotuloBusca": "Which game?",
+    "dica": "Type at least 2 letters.",
+    "buscando": "Searching…",
+    "nenhum": "No games found."
   }
 }

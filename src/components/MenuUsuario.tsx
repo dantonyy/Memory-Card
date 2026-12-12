@@ -96,7 +96,7 @@ export function MenuUsuario() {
     return (
       <div
         aria-hidden="true"
-        className="m-[var(--pixel-tam)] size-10 animate-pulse bg-cartao"
+        className="size-10 animate-pulse rounded-full bg-cartao"
       />
     );
   }
@@ -125,7 +125,7 @@ export function MenuUsuario() {
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}
-        className="flex size-10 items-center justify-center"
+        className="flex min-h-10 items-center gap-2.5"
       >
         <Avatar
           image={sessao.user.image}
@@ -133,6 +133,9 @@ export function MenuUsuario() {
           borda={sessao.user.bordaDoAvatar}
           tamanho="pequeno"
         />
+        <span className="hidden max-w-32 truncate text-sm font-semibold lg:block">
+          {nome.split(" ")[0]}
+        </span>
       </button>
 
       {aberto && (

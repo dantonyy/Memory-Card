@@ -34,8 +34,8 @@
     "jogos": "Jogos",
     "biblioteca": "Biblioteca",
     "perfil": "Perfil",
-    "esconderMenu": "Esconder menu",
-    "mostrarMenu": "Mostrar menu"
+    "registrar": "Registrar",
+    "registrarJogo": "Registrar jogo"
   },
   "MenuUsuario": {
     "abrir": "Abrir menu do usuário",
@@ -930,5 +930,13 @@
     "zerados": "Jogos zerados",
     "horas": "Horas jogadas",
     "avaliacoes": "Notas dadas"
+  },
+  "Registrar": {
+    "titulo": "Registrar jogo",
+    "explicacao": "Encontre o jogo e marque o status e a nota na página dele.",
+    "rotuloBusca": "Qual jogo?",
+    "dica": "Digite pelo menos 2 letras.",
+    "buscando": "Buscando…",
+    "nenhum": "Nenhum jogo encontrado."
   }
 }

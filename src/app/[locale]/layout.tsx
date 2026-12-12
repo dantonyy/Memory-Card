@@ -36,9 +36,6 @@ const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="l
 // Também antes da página aparecer: aplica a cor de destaque escolhida (fogueira = padrão, sem atributo)
 const scriptCor = `(function(){try{var c=localStorage.getItem("cor");if(["violeta","arcade"].indexOf(c)>-1){document.documentElement.dataset.cor=c}}catch(e){}})()`;
 
-// Também antes da página aparecer: se o menu lateral foi escondido, esconde já
-const scriptMenu = `(function(){try{if(localStorage.getItem("menu-lateral")==="oculto"){document.documentElement.dataset.menu="oculto"}}catch(e){}})()`;
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -67,9 +64,8 @@ export default async function LocaleLayout({
       <head>
         <ScriptInline html={scriptTema} />
         <ScriptInline html={scriptCor} />
-        <ScriptInline html={scriptMenu} />
       </head>
-      <body className="pb-24 md:pb-0 md:pl-32">
+      <body className="pb-24 md:pb-0">
         <NextIntlClientProvider>
           {/* Os dois componentes abaixo leem o endereço da página (usePathname).
               Em rotas como /jogos/[slug] ele só existe na requisição, então ficam
