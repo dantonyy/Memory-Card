@@ -44,7 +44,8 @@
     "configuracoes": "Configurações",
     "conexoes": "Conexões",
     "sair": "Sair",
-    "entrar": "Entrar"
+    "entrar": "Entrar",
+    "admin": "Administração"
   },
   "Inicio": {
     "titulo": "Início",
@@ -987,5 +988,14 @@
     "dica": "Digite pelo menos 2 letras.",
     "buscando": "Buscando…",
     "nenhum": "Nenhum jogo encontrado."
+  },
+  "Admin": {
+    "titulo": "Administração",
+    "catalogo": "Catálogo do gacha",
+    "catalogoAjuda": "Busca na Enka os itens e as imagens que faltam. Pode levar alguns minutos; deixe a página aberta.",
+    "atualizar": "Atualizar",
+    "atualizando": "Atualizando...",
+    "resultado": "Novos: {novos} · Atualizados: {atualizados} · Sem imagem: {semIcone}",
+    "erro": "Não foi possível atualizar. Tente de novo."
   }
 }

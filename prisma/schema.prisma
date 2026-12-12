@@ -233,12 +233,21 @@ model ExternalAccount {
   @@map("external_accounts")
 }
 
+// O que a conta pode fazer no site. A permissão é sempre conferida no servidor, e
+// não há tela para se promover: o primeiro admin é definido direto no banco.
+enum Papel {
+  USUARIO // tudo o que o site já oferece
+  MODERADOR // modera o fórum (quando ele existir)
+  ADMIN // tudo acima, mais a página de administração
+}
+
 model User {
   gachaAccounts       GachaAccount[]
   gachaImportSessions GachaImportSession[]
   favoriteGames       FavoriteGame[]
   id                  String               @id
   name                String
+  papel               Papel                @default(USUARIO)
   email               String               @unique
   emailVerified       Boolean              @default(false)
   image               String?

@@ -1,0 +1,287 @@
+// Atualiza o catálogo de itens do gacha (tabela gacha_items) a partir dos dados
+// públicos da Enka.Network. Usado pelos scripts em scripts/ e pela página /admin.
+import { chaveDoNome } from "./gacha-regras";
+import { prisma } from "./prisma";
+
+export type ResultadoDaSincronia = {
+  novos: number;
+  atualizados: number;
+  // Nomes dos itens que ficaram sem imagem
+  semIcone: string[];
+};
+
+const DADOS_GENSHIN =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi/";
+const DADOS_HSR =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/hsr/";
+const CDN = "https://enka.network";
+// Pausa entre pedidos à Enka, para não sobrecarregar o servidor deles
+const PAUSA_MS = 120;
+
+type Avatar = {
+  NameTextMapHash: number;
+  SideIconName?: string;
+  QualityType?: string;
+};
+type Arma = {
+  NameTextMapHash: number;
+  Icon?: string;
+  Rarity: number;
+};
+
+type Candidato = {
+  nameKey: string;
+  name: string;
+  itemType: "Character" | "Weapon";
+  rarity: number;
+  // Caminhos para tentar, em ordem de preferência
+  opcoesDeIcone: string[];
+};
+
+type PersonagemEnka = {
+  AvatarSideIconPath?: string;
+  ActionAvatarHeadIconPath?: string;
+};
+type ConeEnka = { ImagePath?: string };
+
+async function lerJsonGenshin<T>(nome: string): Promise<T> {
+  const resposta = await fetch(DADOS_GENSHIN + nome);
+  if (!resposta.ok) throw new Error(`${nome}: HTTP ${resposta.status}`);
+  return (await resposta.json()) as T;
+}
+
+// No Honkai os dados são só um reforço: sem eles, valem os caminhos padrão
+async function lerJsonHsr<T>(nome: string): Promise<T | null> {
+  try {
+    const resposta = await fetch(DADOS_HSR + nome);
+    if (!resposta.ok) return null;
+    return (await resposta.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+function esperar(ms: number): Promise<void> {
+  return new Promise((resolver) => setTimeout(resolver, ms));
+}
+
+async function imagemExiste(caminho: string): Promise<boolean> {
+  try {
+    const resposta = await fetch(CDN + caminho, { method: "HEAD" });
+    const tipo = resposta.headers.get("content-type") ?? "";
+    return resposta.ok && tipo.startsWith("image/");
+  } catch {
+    return false;
+  }
+}
+
+// Genshin: nomes, raridades e ícones vêm dos dados públicos da Enka
+export async function sincronizarCatalogoGenshin(
+  refazer = false,
+): Promise<ResultadoDaSincronia> {
+  const [avatars, armas, locs] = await Promise.all([
+    lerJsonGenshin<Record<string, Avatar>>("avatars.json"),
+    lerJsonGenshin<Record<string, Arma>>("weapons.json"),
+    lerJsonGenshin<Record<string, Record<string, string>>>("locs.json"),
+  ]);
+  const nomes = locs.en;
+  if (!nomes) throw new Error("locs.json sem o idioma en");
+
+  const candidatos = new Map<string, Candidato>();
+  function adicionar(candidato: Candidato) {
+    if (!candidatos.has(candidato.nameKey)) {
+      candidatos.set(candidato.nameKey, candidato);
+    }
+  }
+
+  for (const avatar of Object.values(avatars)) {
+    const nome = nomes[String(avatar.NameTextMapHash)];
+    // O Viajante não sai em banner de desejos
+    if (!nome || nome === "Traveler") continue;
+    const qualidade = avatar.QualityType ?? "";
+    const raridade = qualidade.startsWith("QUALITY_ORANGE")
+      ? 5
+      : qualidade === "QUALITY_PURPLE"
+        ? 4
+        : 0;
+    if (raridade === 0 || !avatar.SideIconName) continue;
+    adicionar({
+      nameKey: chaveDoNome(nome),
+      name: nome,
+      itemType: "Character",
+      rarity: raridade,
+      // Retrato redondo (sem "Side_") e, se faltar, o ícone lateral
+      opcoesDeIcone: [
+        avatar.SideIconName.replace("_Side_", "_"),
+        avatar.SideIconName,
+      ],
+    });
+  }
+
+  for (const arma of Object.values(armas)) {
+    const nome = nomes[String(arma.NameTextMapHash)];
+    // Armas de 1★ e 2★ não saem em desejos
+    if (!nome || arma.Rarity < 3 || !arma.Icon) continue;
+    adicionar({
+      nameKey: chaveDoNome(nome),
+      name: nome,
+      itemType: "Weapon",
+      rarity: arma.Rarity,
+      opcoesDeIcone: [arma.Icon],
+    });
+  }
+
+  const existentes = await prisma.gachaItem.findMany({
+    where: { game: "GENSHIN" },
+    select: { nameKey: true, iconPath: true },
+  });
+  const existentePorChave = new Map(
+    existentes.map((item) => [item.nameKey, item.iconPath]),
+  );
+
+  const aProcessar = [...candidatos.values()].filter((candidato) => {
+    if (refazer) return true;
+    const icone = existentePorChave.get(candidato.nameKey);
+    // Novo (undefined) ou existente sem ícone (null)
+    return !icone;
+  });
+
+  const novos: {
+    game: "GENSHIN";
+    nameKey: string;
+    name: string;
+    itemType: string;
+    rarity: number;
+    iconPath: string | null;
+  }[] = [];
+  const semIcone: string[] = [];
+  let atualizados = 0;
+
+  for (const candidato of aProcessar) {
+    let icone: string | null = null;
+    for (const opcao of candidato.opcoesDeIcone) {
+      const existe = await imagemExiste(opcao);
+      await esperar(PAUSA_MS);
+      if (existe) {
+        icone = opcao;
+        break;
+      }
+    }
+    if (!icone) semIcone.push(candidato.name);
+
+    if (existentePorChave.has(candidato.nameKey)) {
+      // Só o ícone: nome, raridade e standardSince do catálogo ficam como estão
+      await prisma.gachaItem.updateMany({
+        where: { game: "GENSHIN", nameKey: candidato.nameKey },
+        data: { iconPath: icone },
+      });
+      atualizados += 1;
+    } else {
+      novos.push({
+        game: "GENSHIN",
+        nameKey: candidato.nameKey,
+        name: candidato.name,
+        itemType: candidato.itemType,
+        rarity: candidato.rarity,
+        iconPath: icone,
+      });
+    }
+  }
+
+  if (novos.length > 0) {
+    await prisma.gachaItem.createMany({ data: novos, skipDuplicates: true });
+  }
+
+  return { novos: novos.length, atualizados, semIcone };
+}
+
+// O caminho que a Enka informa vem sem o prefixo "/ui/hsr/"
+function comPrefixo(caminho: string | undefined): string[] {
+  if (!caminho) return [];
+  return [`/ui/hsr/${caminho.replace(/^\/+/, "")}`];
+}
+
+// Honkai: os nomes vêm dos desejos já importados; aqui só achamos a imagem
+export async function sincronizarCatalogoHsr(
+  refazer = false,
+): Promise<ResultadoDaSincronia> {
+  const [personagensEnka, conesEnka] = await Promise.all([
+    lerJsonHsr<Record<string, PersonagemEnka>>("honker_characters.json"),
+    lerJsonHsr<Record<string, ConeEnka>>("honker_weps.json"),
+  ]);
+  // 4★ e 5★ já vistos nos desejos de qualquer conta de HSR (um por item)
+  const vistos = await prisma.gachaPull.findMany({
+    where: { account: { game: "HSR" }, rarity: { gte: 4 }, name: { not: null } },
+    distinct: ["itemId"],
+    select: { itemId: true, name: true, itemType: true, rarity: true },
+  });
+
+  const existentes = await prisma.gachaItem.findMany({
+    where: { game: "HSR" },
+    select: { nameKey: true, iconPath: true },
+  });
+  const iconePorChave = new Map(existentes.map((i) => [i.nameKey, i.iconPath]));
+
+  const aProcessar = vistos.filter((item) => {
+    if (refazer || !item.name) return true;
+    return !iconePorChave.get(chaveDoNome(item.name));
+  });
+  let inseridos = 0;
+  let atualizados = 0;
+  const semIcone: string[] = [];
+
+  for (const item of aProcessar) {
+    if (!item.name) continue;
+    const ehCone = item.itemType === "Light Cone";
+    const id = item.itemId;
+
+    const opcoes = ehCone
+      ? [
+          ...comPrefixo(conesEnka?.[id]?.ImagePath),
+          `/ui/hsr/SpriteOutput/LightConeFigures/${id}.png`,
+          `/ui/hsr/SpriteOutput/LightConeMediumIcon/${id}.png`,
+          `/ui/hsr/SpriteOutput/LightConeIcon/${id}.png`,
+        ]
+      : [
+          `/ui/hsr/SpriteOutput/AvatarRoundIcon/Avatar/${id}.png`,
+          ...comPrefixo(personagensEnka?.[id]?.ActionAvatarHeadIconPath),
+          ...comPrefixo(personagensEnka?.[id]?.AvatarSideIconPath),
+        ];
+
+    let icone: string | null = null;
+    for (const opcao of opcoes) {
+      const existe = await imagemExiste(opcao);
+      await esperar(PAUSA_MS);
+      if (existe) {
+        icone = opcao;
+        break;
+      }
+    }
+    if (!icone) semIcone.push(item.name);
+
+    const chave = chaveDoNome(item.name);
+    if (iconePorChave.has(chave)) {
+      // Só o ícone: o resto do catálogo fica como está
+      await prisma.gachaItem.updateMany({
+        where: { game: "HSR", nameKey: chave },
+        data: { iconPath: icone },
+      });
+      atualizados += 1;
+    } else {
+      await prisma.gachaItem.create({
+        data: {
+          game: "HSR",
+          nameKey: chave,
+          name: item.name,
+          itemType: ehCone ? "Light Cone" : "Character",
+          rarity: item.rarity,
+          iconPath: icone,
+        },
+      });
+      iconePorChave.set(chave, icone);
+      inseridos += 1;
+    }
+  }
+
+  return { novos: inseridos, atualizados, semIcone };
+}

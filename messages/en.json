@@ -44,7 +44,8 @@
     "configuracoes": "Settings",
     "conexoes": "Connections",
     "sair": "Sign out",
-    "entrar": "Sign in"
+    "entrar": "Sign in",
+    "admin": "Admin"
   },
   "Inicio": {
     "titulo": "Home",
@@ -987,5 +988,14 @@
     "dica": "Type at least 2 letters.",
     "buscando": "Searching…",
     "nenhum": "No games found."
+  },
+  "Admin": {
+    "titulo": "Administration",
+    "catalogo": "Gacha catalog",
+    "catalogoAjuda": "Fetches missing items and images from Enka. It can take a few minutes; keep the page open.",
+    "atualizar": "Update",
+    "atualizando": "Updating...",
+    "resultado": "New: {novos} · Updated: {atualizados} · No image: {semIcone}",
+    "erro": "Could not update. Please try again."
   }
 }

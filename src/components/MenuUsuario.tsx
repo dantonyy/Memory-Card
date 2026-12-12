@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { souAdmin } from "@/lib/acoes-admin";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
@@ -56,6 +57,14 @@ export function MenuUsuario() {
   const { data: sessao, isPending } = authClient.useSession();
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
+  // Guarda o id de quem é admin: se trocar de conta, o link some sozinho
+  const [adminId, setAdminId] = useState<string | null>(null);
+  const meuId = sessao?.user.id;
+
+  useEffect(() => {
+    if (!meuId) return;
+    souAdmin().then((sim) => setAdminId(sim ? meuId : null));
+  }, [meuId]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -156,6 +165,20 @@ export function MenuUsuario() {
               {t(item.chave)}
             </Link>
           ))}
+
+          {adminId === sessao.user.id && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setAberto(false)}
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+            >
+              <Icone>
+                <path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z" />
+              </Icone>
+              {t("admin")}
+            </Link>
+          )}
 
           <div className="mx-1 my-1.5 h-px bg-borda" />
 
