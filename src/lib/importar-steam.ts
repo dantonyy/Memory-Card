@@ -20,6 +20,7 @@ interface NovaEntrada {
   gameId: number;
   status: "SHELVED";
   minutesPlayed: number;
+  verifiedMinutes: number;
   playtimeSource: "STEAM" | "MANUAL";
   statusChangedAt: Date;
 }
@@ -88,6 +89,7 @@ export async function importarBibliotecaSteam(
       gameId: true,
       minutesPlayed: true,
       playtimeSource: true,
+      verifiedMinutes: true,
     },
   });
   const entradaPorJogo = new Map(
@@ -96,7 +98,12 @@ export async function importarBibliotecaSteam(
 
   const agora = new Date();
   const novos: NovaEntrada[] = [];
-  const atualizacoes: { id: number; minutos: number }[] = [];
+  const atualizacoes: {
+    id: number;
+    verificados: number;
+    // Só quando o número mostrado também muda
+    exibidos?: number;
+  }[] = [];
   let semCatalogo = 0;
 
   for (const jogo of jogos) {
@@ -115,17 +122,24 @@ export async function importarBibliotecaSteam(
         gameId,
         status: "SHELVED",
         minutesPlayed: minutos,
+        verifiedMinutes: minutos,
         playtimeSource: minutos > 0 ? "STEAM" : "MANUAL",
         statusChangedAt: agora,
       });
       continue;
     }
 
-    // Horas digitadas à mão nunca são sobrescritas
-    const podeAtualizar =
-      atual.playtimeSource === "STEAM" || atual.minutesPlayed === 0;
-    if (podeAtualizar && minutos !== atual.minutesPlayed) {
-      atualizacoes.push({ id: atual.id, minutos });
+    // Horas digitadas à mão nunca são sobrescritas,
+    // mas as verificadas acompanham a Steam sempre
+    const mudaExibidas =
+      (atual.playtimeSource === "STEAM" || atual.minutesPlayed === 0) &&
+      minutos !== atual.minutesPlayed;
+    if (mudaExibidas || minutos !== atual.verifiedMinutes) {
+      atualizacoes.push({
+        id: atual.id,
+        verificados: minutos,
+        exibidos: mudaExibidas ? minutos : undefined,
+      });
     }
   }
 
@@ -137,9 +151,12 @@ export async function importarBibliotecaSteam(
         prisma.libraryEntry.update({
           where: { id: item.id },
           data: {
-            minutesPlayed: item.minutos,
-            playtimeSource: "STEAM",
-            playtimeIsEstimate: false,
+            verifiedMinutes: item.verificados,
+            ...(item.exibidos !== undefined && {
+              minutesPlayed: item.exibidos,
+              playtimeSource: "STEAM",
+              playtimeIsEstimate: false,
+            }),
           },
         }),
       ),
