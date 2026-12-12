@@ -87,11 +87,10 @@ export default async function Home() {
         </div>
 
         {/* Totais do site inteiro, embaixo das duas colunas */}
-        <div className="mt-6">
-          <Bloco altura="h-[190px] md:h-[150px]">
-            <NumerosDoSite />
-          </Bloco>
-        </div>
+        {/* Sem esqueleto: o admin pode esconder este bloco */}
+        <Suspense fallback={null}>
+          <NumerosDoSite />
+        </Suspense>
       </main>
     </TransicaoPagina>
   );

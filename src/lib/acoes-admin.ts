@@ -3,8 +3,13 @@
 import { revalidatePath } from "next/cache";
 import type { Papel } from "@/components/SeloDeCargo";
 import { buscarMeuPapel, ehAdmin } from "@/lib/admin";
+import { gravarNumerosNaInicial } from "@/lib/configuracoes-do-site";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import {
+  atualizarLoteDeJogos,
+  type ProgressoDaAtualizacao,
+} from "@/lib/sincronizar-igdb";
 import {
   sincronizarCatalogoGenshin,
   sincronizarCatalogoHsr,
@@ -60,6 +65,31 @@ export async function definirPapel(
 
   console.log(`Papel alterado: ${sessao.user.id} definiu ${pessoaId} como ${papel}`);
   // O selo aparece em várias páginas
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// Atualiza um lote de jogos com o que mudou no IGDB
+export async function atualizarJogosDoIgdb(): Promise<
+  { ok: true; progresso: ProgressoDaAtualizacao } | { ok: false }
+> {
+  if (!(await ehAdmin())) return { ok: false };
+  try {
+    const progresso = await atualizarLoteDeJogos();
+    if (progresso.terminou) revalidatePath("/", "layout");
+    return { ok: true, progresso };
+  } catch (erro) {
+    console.error("Falha ao atualizar os jogos", erro);
+    return { ok: false };
+  }
+}
+
+// Mostra ou esconde o bloco "em números" da página inicial
+export async function definirNumerosNaInicial(
+  visivel: boolean,
+): Promise<{ ok: boolean }> {
+  if (!(await ehAdmin()) || typeof visivel !== "boolean") return { ok: false };
+  await gravarNumerosNaInicial(visivel);
   revalidatePath("/", "layout");
   return { ok: true };
 }

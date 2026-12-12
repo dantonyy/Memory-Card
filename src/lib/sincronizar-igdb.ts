@@ -1,3 +1,4 @@
+import { consultarIgdb } from "./igdb";
 import { FILTRO_RELEVANTES } from "./igdb-config";
 import {
   buscarPaginaDeAtualizados,
@@ -134,4 +135,92 @@ export async function atualizarJogos(
   }
 
   return { desde, jogosAtualizados, temposAlterados, falhas };
+}
+
+// --- Atualização em lotes (botão da página /admin) ---------------------------
+// Um pedido ao site tem tempo máximo para responder, então o botão atualiza um
+// lote por vez. O progresso fica no banco: se a página for fechada, continua depois.
+// Os tempos para zerar só são revistos para os jogos alterados; a revisão de todo
+// o catálogo continua no script scripts/igdb-atualizar.ts.
+
+const CHAVE_PROGRESSO = "atualizacao.admin_progresso";
+const TAMANHO_DO_LOTE = 40;
+
+export interface ProgressoDaAtualizacao {
+  atualizados: number;
+  total: number;
+  falhas: number;
+  terminou: boolean;
+}
+
+type ProgressoSalvo = {
+  inicio: string;
+  desde: string;
+  aposId: number;
+  atualizados: number;
+  total: number;
+  falhas: number;
+};
+
+async function comecarAtualizacao(): Promise<ProgressoSalvo> {
+  const inicio = new Date();
+  const base = await pontoDePartida();
+  const desde = new Date(base.getTime() - SOBREPOSICAO_MS);
+  const { count } = await consultarIgdb<{ count: number }>(
+    "games/count",
+    `where updated_at > ${Math.floor(desde.getTime() / 1000)} & ${FILTRO_RELEVANTES};`,
+  );
+  return {
+    inicio: inicio.toISOString(),
+    desde: desde.toISOString(),
+    aposId: 0,
+    atualizados: 0,
+    total: count,
+    falhas: 0,
+  };
+}
+
+export async function atualizarLoteDeJogos(): Promise<ProgressoDaAtualizacao> {
+  const salvo = await lerEstado(CHAVE_PROGRESSO);
+  const progresso = salvo
+    ? (JSON.parse(salvo) as ProgressoSalvo)
+    : await comecarAtualizacao();
+
+  const pagina = await buscarPaginaDeAtualizados(
+    FILTRO_RELEVANTES,
+    Math.floor(new Date(progresso.desde).getTime() / 1000),
+    progresso.aposId,
+    TAMANHO_DO_LOTE,
+  );
+
+  if (pagina.length > 0) {
+    const tempos = await buscarTempos(pagina.map((jogo) => jogo.id));
+    for (const jogo of pagina) {
+      try {
+        await salvarJogo(jogo, tempos.get(jogo.id));
+        progresso.atualizados++;
+      } catch (erro) {
+        progresso.falhas++;
+        console.error(
+          `Falha no jogo ${jogo.id} (${jogo.name}):`,
+          erro instanceof Error ? erro.message : erro,
+        );
+      }
+    }
+    progresso.aposId = pagina[pagina.length - 1].id;
+  }
+
+  const terminou = pagina.length < TAMANHO_DO_LOTE;
+  if (terminou) {
+    // Com falhas, o ponto de partida não avança e a próxima vez tenta de novo
+    if (progresso.falhas === 0) {
+      await gravarEstado(CHAVE_ULTIMO_INICIO, progresso.inicio);
+    }
+    await gravarEstado(CHAVE_PROGRESSO, "");
+  } else {
+    await gravarEstado(CHAVE_PROGRESSO, JSON.stringify(progresso));
+  }
+
+  const { atualizados, total, falhas } = progresso;
+  return { atualizados, total, falhas, terminou };
 }

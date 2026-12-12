@@ -1,8 +1,14 @@
+import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { numerosVisiveisNaInicial } from "@/lib/configuracoes-do-site";
 import { obterNumerosDoSite } from "@/lib/numeros-do-site";
 
 // "O Memory Card em números": só totais do site inteiro, nada de uma pessoa.
 export async function NumerosDoSite() {
+  // A escolha do admin é lida a cada visita, para valer na hora
+  await connection();
+  if (!(await numerosVisiveisNaInicial())) return null;
+
   const [t, format, numeros] = await Promise.all([
     getTranslations("NumerosDoSite"),
     getFormatter(),
@@ -27,7 +33,7 @@ export async function NumerosDoSite() {
   ];
 
   return (
-    <section aria-labelledby="numeros-do-site-titulo">
+    <section aria-labelledby="numeros-do-site-titulo" className="mt-6">
       <h2 id="numeros-do-site-titulo" className="font-display text-2xl">
         {t("titulo")}
       </h2>
