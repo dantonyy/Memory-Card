@@ -38,7 +38,7 @@ export function SeletorOrdem({
 
     // A página não é mantida: mudou a ordem, volta para a primeira
     const texto = parametros.toString();
-    router.replace(texto ? `${rota}?${texto}` : rota);
+    router.replace(texto ? `${rota}?${texto}` : rota, { scroll: false });
   }
 
   return (

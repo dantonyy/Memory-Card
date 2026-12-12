@@ -5,11 +5,15 @@ import {
   buscarBiblioteca,
   contarPorStatus,
   lerStatus,
+  ORDENS,
+  type Ordem,
   type StatusDaBiblioteca,
 } from "@/lib/biblioteca-lista";
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
+import { BuscaNaBiblioteca } from "./BuscaNaBiblioteca";
 import { PontoDeStatus } from "./SeloDeStatus";
+import { SeletorOrdem } from "./SeletorOrdem";
 
 // Ordem das abas no perfil (a Biblioteca privada usa outra ordem)
 const ABAS: readonly StatusDaBiblioteca[] = [
@@ -21,15 +25,36 @@ const ABAS: readonly StatusDaBiblioteca[] = [
   "SHELVED",
 ];
 
+// No perfil, o mais interessante primeiro é o que mudou por último
+const ORDEM_DO_PERFIL: Ordem = "recentes";
+
+// Chave da mensagem de cada ordem (as mesmas da Biblioteca)
+const CHAVES_DA_ORDEM = {
+  "horas-desc": "horasDesc",
+  "horas-asc": "horasAsc",
+  az: "az",
+  za: "za",
+  recentes: "recentes",
+  lancamento: "lancamento",
+  nota: "nota",
+} as const;
+
+const classeFiltro =
+  "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold";
+
 export async function BibliotecaDoPerfil({
   params,
   searchParams,
 }: {
   params: Promise<{ usuario: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; ordem?: string; q?: string }>;
 }) {
   const { usuario } = await params;
-  const { status: statusDaUrl } = await searchParams;
+  const {
+    status: statusDaUrl,
+    ordem: ordemDaUrl,
+    q,
+  } = await searchParams;
   const [t, tJogo, tBiblioteca, format] = await Promise.all([
     getTranslations("PerfilPublico"),
     getTranslations("Jogo"),
@@ -58,9 +83,39 @@ export async function BibliotecaDoPerfil({
     );
   }
 
+  const busca = (typeof q === "string" ? q : "").trim().slice(0, 60);
+  const ordem = ORDENS.find((valor) => valor === ordemDaUrl) ?? ORDEM_DO_PERFIL;
+  const ordemNaUrl = ordem === ORDEM_DO_PERFIL ? undefined : ordem;
+
+  // Uma busca sem filtro escolhido procura na biblioteca inteira
   const pedido = lerStatus(statusDaUrl);
-  const ativa = pedido && abas.includes(pedido) ? pedido : abas[0];
-  const entradas = await buscarBiblioteca(dono.id, ativa, "recentes");
+  const todos = statusDaUrl === "todos" || (busca !== "" && !pedido);
+  const ativa = todos
+    ? undefined
+    : pedido && abas.includes(pedido)
+      ? pedido
+      : abas[0];
+  const entradas = await buscarBiblioteca(
+    dono.id,
+    ativa,
+    ordem,
+    busca || undefined,
+  );
+  const total = [...contagem.values()].reduce((soma, n) => soma + n, 0);
+  const rota = `/u/${usuario}`;
+
+  // Trocar de filtro mantém a busca e a ordem
+  function hrefDoFiltro(status: string) {
+    const parametros = new URLSearchParams({ aba: "biblioteca", status });
+    if (busca) parametros.set("q", busca);
+    if (ordemNaUrl) parametros.set("ordem", ordemNaUrl);
+    return `${rota}?${parametros}`;
+  }
+
+  const classeDoEstado = (marcado: boolean) =>
+    marcado
+      ? "bg-primaria text-sobre-primaria"
+      : "bg-cartao text-texto shadow-suave";
 
   return (
     <section className="flex flex-col gap-4">
@@ -68,17 +123,41 @@ export async function BibliotecaDoPerfil({
         {t("bibliotecaTitulo")}
       </h2>
 
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <BuscaNaBiblioteca rota={rota} inicial={busca} ordem={ordemNaUrl} />
+        <SeletorOrdem
+          atual={ordem}
+          padrao={ORDEM_DO_PERFIL}
+          rota={rota}
+          mantidos={{
+            aba: "biblioteca",
+            status: statusDaUrl,
+            q: busca || undefined,
+          }}
+          opcoes={ORDENS.map((valor) => ({
+            valor,
+            rotulo: tBiblioteca(`ordem.${CHAVES_DA_ORDEM[valor]}`),
+          }))}
+        />
+      </div>
+
       <nav aria-label={t("abasDaBiblioteca")} className="flex flex-wrap gap-2">
+        <Link
+          href={hrefDoFiltro("todos")}
+          scroll={false}
+          aria-current={todos ? "true" : undefined}
+          className={`${classeFiltro} ${classeDoEstado(todos)}`}
+        >
+          {tBiblioteca("todos")}
+          <span className="opacity-70">{total}</span>
+        </Link>
         {abas.map((valor) => (
           <Link
             key={valor}
-            href={`/u/${usuario}?status=${valor}`}
+            href={hrefDoFiltro(valor)}
+            scroll={false}
             aria-current={valor === ativa ? "true" : undefined}
-            className={`flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold ${
-              valor === ativa
-                ? "bg-primaria text-sobre-primaria"
-                : "bg-cartao text-texto shadow-suave"
-            }`}
+            className={`${classeFiltro} ${classeDoEstado(valor === ativa)}`}
           >
             <PontoDeStatus status={valor} />
             {tJogo(`status.${valor}`)}
@@ -86,6 +165,10 @@ export async function BibliotecaDoPerfil({
           </Link>
         ))}
       </nav>
+
+      {entradas.length === 0 && (
+        <p className="text-sm text-texto-suave">{t("buscaSemResultado")}</p>
+      )}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {entradas.map((entrada) => {

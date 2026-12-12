@@ -503,7 +503,11 @@
     "seloAmigosDica": "You follow each other",
     "seloSegueVoce": "Follows you",
     "atividadesTitulo": "Activity",
-    "atividadesVerMais": "Show more"
+    "atividadesVerMais": "Show more",
+    "buscarNaBiblioteca": "Search this library",
+    "buscaSemResultado": "No games found here.",
+    "vitrineHoras": "{horas} h played",
+    "vitrineNota": "Rating"
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",

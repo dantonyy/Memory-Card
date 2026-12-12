@@ -503,7 +503,11 @@
     "seloAmigosDica": "Vocês se seguem",
     "seloSegueVoce": "Segue você",
     "atividadesTitulo": "Atividades",
-    "atividadesVerMais": "Ver mais"
+    "atividadesVerMais": "Ver mais",
+    "buscarNaBiblioteca": "Buscar nesta biblioteca",
+    "buscaSemResultado": "Nenhum jogo encontrado aqui.",
+    "vitrineHoras": "{horas} h jogadas",
+    "vitrineNota": "Nota"
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",

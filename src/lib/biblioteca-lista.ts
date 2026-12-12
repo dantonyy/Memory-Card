@@ -74,9 +74,17 @@ export async function buscarBiblioteca(
   userId: string,
   status?: StatusDaBiblioteca,
   ordem: Ordem = ORDEM_PADRAO,
+  // Parte do título do jogo (busca dentro da biblioteca)
+  busca?: string,
 ) {
   return prisma.libraryEntry.findMany({
-    where: { userId, ...(status ? { status } : {}) },
+    where: {
+      userId,
+      ...(status ? { status } : {}),
+      ...(busca
+        ? { game: { title: { contains: busca, mode: "insensitive" as const } } }
+        : {}),
+    },
     orderBy: [...ORDENACAO[ordem]],
     select: {
       id: true,

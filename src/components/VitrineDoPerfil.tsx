@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
   buscarVitrine,
@@ -10,7 +10,9 @@ import {
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { ChipNota } from "./ChipNota";
 import { SeletorDeFavorito } from "./SeletorDeFavorito";
+import { PontoDeStatus } from "./SeloDeStatus";
 
 type JogoDaVitrine = {
   id: number;
@@ -26,6 +28,90 @@ const SLOTS_DA_LISTA = Array.from(
 
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
+
+const classeEtiqueta =
+  "flex items-center gap-2 rounded-full bg-cartao-2 px-3 py-1 text-sm font-semibold text-texto";
+
+// Informações extras do jogo do momento. O que vem da biblioteca da pessoa
+// (status, horas e nota dela) só aparece para quem pode ver a biblioteca.
+async function DetalhesDoMomento({
+  jogoId,
+  donoId,
+  mostrarBiblioteca,
+}: {
+  jogoId: number;
+  donoId: string;
+  mostrarBiblioteca: boolean;
+}) {
+  const [t, tJogo, format, jogo, entrada] = await Promise.all([
+    getTranslations("PerfilPublico"),
+    getTranslations("Jogo"),
+    getFormatter(),
+    prisma.game.findUnique({
+      where: { id: jogoId },
+      select: {
+        summary: true,
+        releasedAt: true,
+        totalRating: true,
+        genres: { select: { name: true }, take: 3 },
+      },
+    }),
+    mostrarBiblioteca
+      ? prisma.libraryEntry.findUnique({
+          where: { userId_gameId: { userId: donoId, gameId: jogoId } },
+          select: { status: true, minutesPlayed: true, rating: true },
+        })
+      : null,
+  ]);
+  if (!jogo) return null;
+
+  const sobre = [
+    // UTC para o ano não voltar um para trás no horário do Brasil
+    jogo.releasedAt?.getUTCFullYear(),
+    ...jogo.genres.map((genero) => genero.name),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const horas = entrada ? Math.round(entrada.minutesPlayed / 60) : 0;
+
+  return (
+    <>
+      {sobre && <p className="text-sm text-texto-suave">{sobre}</p>}
+
+      <ul className="flex flex-wrap items-center gap-2">
+        {entrada && (
+          <li className={classeEtiqueta}>
+            <PontoDeStatus status={entrada.status} />
+            {tJogo(`status.${entrada.status}`)}
+          </li>
+        )}
+        {horas > 0 && (
+          <li className={classeEtiqueta}>
+            {t("vitrineHoras", { horas: format.number(horas) })}
+          </li>
+        )}
+        {entrada && entrada.rating !== null && (
+          <li className={classeEtiqueta}>
+            {t("vitrineNota")}
+            <ChipNota nota={entrada.rating} estrelas />
+          </li>
+        )}
+        {jogo.totalRating !== null && (
+          <li className={classeEtiqueta}>
+            IGDB
+            <ChipNota nota={jogo.totalRating} />
+          </li>
+        )}
+      </ul>
+
+      {jogo.summary && (
+        <p className="line-clamp-3 max-w-2xl text-sm text-texto-suave max-md:hidden">
+          {jogo.summary}
+        </p>
+      )}
+    </>
+  );
+}
 
 // Cartão de um jogo da vitrine (ou o espaço vazio, que só o dono vê).
 // Com semTitulo, a capa aparece sozinha (o título fica ao lado, no destaque).
@@ -82,7 +168,7 @@ export async function VitrineDoPerfil({
 
   const dono = await prisma.user.findUnique({
     where: { username: usuario.toLowerCase() },
-    select: { id: true },
+    select: { id: true, libraryPublic: true },
   });
   // Se a pessoa não existe, o cabeçalho já mostrou o 404.
   if (!dono) return null;
@@ -113,7 +199,7 @@ export async function VitrineDoPerfil({
       {mostrarMomento && (
         <div className="rounded-cartao bg-cartao p-3.5">
           <div className="flex items-center gap-4 md:gap-8">
-            <div className="w-24 shrink-0 md:w-28">
+            <div className="w-24 shrink-0 self-start md:w-40">
               <CartaoDaVitrine
                 jogo={momento}
                 textoVazio={t("favoritoEscolher")}
@@ -132,6 +218,13 @@ export async function VitrineDoPerfil({
                 >
                   {momento.title}
                 </Link>
+              )}
+              {momento && (
+                <DetalhesDoMomento
+                  jogoId={momento.id}
+                  donoId={dono.id}
+                  mostrarBiblioteca={souEu || dono.libraryPublic}
+                />
               )}
               {souEu && (
                 <SeletorDeFavorito
