@@ -1,10 +1,82 @@
 # Pendências do Memory Card
 
-Última revisão: 2026-12-11.
+Última revisão: 2026-12-12.
 
 Lista viva do que falta fazer, do que foi adiado de propósito e do que precisa ser
 verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (decisões) e
 `design.md` (telas).
+
+## Próxima sessão (começar por aqui)
+
+1. **Conquistas e badges no perfil.** Pensar o sistema: quais conquistas existem, regras de
+   cada uma, onde guardar (tabela de conquistas e de quem ganhou o quê) e como mostrar. Os
+   badges **substituem os 3 quadros** do cabeçalho do perfil (jogos na biblioteca, zerados e
+   horas jogadas). Esses 3 números ficam **empilhados ao lado das Conexões**, na parte de
+   dentro do cartão, em formato mais horizontal. Hoje os quadros ficam abaixo da bio, à
+   esquerda (`CabecalhoDoPerfil.tsx`)
+2. **Identidade visual (urgente).** Definir logo, nome, paleta e fontes. Depois: ajustar as
+   5 cores do site (ponto 4 da lista pós-Vercel) para remeterem à identidade, e atualizar
+   `design.md` e as instruções do Claude Project (ainda falam em GAMEmora e direção A)
+3. Logos dos jogos nas contas de jogos em Conexões (`IconeDoJogo.tsx` já existe, falta usar)
+4. Decidir se o histórico de gacha nasce público (hoje `historyPublic` nasce `false`)
+5. **Estatísticas do site** na tela inicial e painel de crescimento (ver a seção "Estatísticas
+   e crescimento do site" abaixo)
+
+## Estatísticas e crescimento do site
+
+Ideia (2026-12-12): mostrar números do site na tela inicial e **guardar o histórico** para
+acompanhar o crescimento da plataforma. Duas camadas, com públicos diferentes:
+
+### 1. Números públicos (tela inicial)
+
+Só totais agregados, nunca dados de uma pessoa. Candidatos:
+
+- Usuários cadastrados e **ativos** (proposta: ativo = abriu o site nos últimos 7 dias; mostrar
+  também os dos últimos 30)
+- Jogos no catálogo e jogos adicionados em bibliotecas
+- Horas jogadas somadas de todos e quantidade de jogos zerados
+- Avaliações (notas) dadas
+- Contas de jogos conectadas (Steam, Discord, gacha) e quantidade de pulls importados
+- Jogo mais adicionado e mais bem avaliado da semana
+- Novos usuários na semana ("crescendo +N")
+
+### 2. Métricas internas (só para o dono)
+
+Tela restrita (ex.: `/admin/estatisticas`), liberada só para a sua conta. Candidatos:
+
+- **Acessos:** visitas e páginas vistas por dia, páginas mais visitadas, de onde vieram
+  (link direto, Discord, Google, Instagram...)
+- **Dispositivos:** celular x computador x tablet, sistema (Windows, Android, iOS, macOS),
+  navegador, idioma e país (aproximado)
+- **PWA:** quantos usam o app instalado (modo `standalone`) x navegador
+- **Uso:** cadastros por dia e por método (e-mail, Discord), retenção (voltaram em 7 e 30
+  dias), horário de pico, recursos mais usados (Estatísticas, Biblioteca, Steam)
+- **Saúde:** erros de importação e falhas de login
+
+### Como guardar (proposta)
+
+- **Acessos e dispositivos:** usar o **Vercel Web Analytics** (não usa cookies, não guarda
+  IP, já mostra dispositivos, navegadores, países, origens e páginas). Evita montar e manter
+  isso à mão e evita aviso de cookies
+- **Crescimento:** tabela própria de **fotos diárias** (ex.: `SiteStatDaily`: data, usuários,
+  novos, ativos 1/7/30 dias, entradas de biblioteca, horas, notas, contas conectadas), gerada
+  uma vez por dia. Assim o histórico fica no nosso banco, não depende do plano da Vercel
+- **Usuário ativo:** campo `lastSeenAt` no usuário, atualizado no máximo 1 vez por hora
+- **Dispositivo por usuário (opcional):** contadores agregados por dia (sem guardar IP nem o
+  texto completo do navegador), só se o Web Analytics não bastar
+
+### Privacidade (LGPD)
+
+- Nada de IP nem identificação individual nas métricas; só contagens agregadas
+- Informar no site e em `docs/visao.md` o que é medido
+- Estatísticas públicas mostram só totais (nada por usuário)
+
+### Em aberto
+
+- Como gerar a foto diária: tarefa agendada da Vercel (o agendamento diário está adiado de
+  propósito, ver `docs/agendamento-diario.md`) ou gerar ao primeiro acesso do dia
+- Quais números ficam públicos na tela inicial e quais só no painel interno
+- Como marcar o dono como admin (campo na conta ou lista de IDs no `.env`)
 
 ## Próximos passos (ordem sugerida)
 
