@@ -17,10 +17,12 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
 2. **Identidade visual (urgente).** Definir logo, nome, paleta e fontes. Depois: ajustar as
    5 cores do site (ponto 4 da lista pós-Vercel) para remeterem à identidade, e atualizar
    `design.md` e as instruções do Claude Project (ainda falam em GAMEmora e direção A)
-3. Logos dos jogos nas contas de jogos em Conexões (`IconeDoJogo.tsx` já existe, falta usar)
-4. Decidir se o histórico de gacha nasce público (hoje `historyPublic` nasce `false`)
-5. **Estatísticas do site** na tela inicial e painel de crescimento (ver a seção "Estatísticas
-   e crescimento do site" abaixo)
+3. **Estatísticas do site:** os números públicos da tela inicial e a foto diária já estão
+   feitos (ver a seção "Estatísticas e crescimento do site" abaixo). Falta o painel interno
+   com o gráfico de crescimento e as métricas de acessos e dispositivos (Vercel Web
+   Analytics, só funciona online)
+4. **Publicar:** aplicar na Neon as migrations `estatisticas_do_site` e
+   `gacha_publico_por_padrao` **antes** do `git push origin main:producao` (ver `deploy.md`)
 
 ## Estatísticas e crescimento do site
 
@@ -73,9 +75,12 @@ Tela restrita (ex.: `/admin/estatisticas`), liberada só para a sua conta. Candi
 
 ### Em aberto
 
-- Como gerar a foto diária: tarefa agendada da Vercel (o agendamento diário está adiado de
-  propósito, ver `docs/agendamento-diario.md`) ou gerar ao primeiro acesso do dia
-- Quais números ficam públicos na tela inicial e quais só no painel interno
+- **Foto diária (feito):** gerada quando alguém logado abre o site (`garantirFotoDeHoje`,
+  que refaz a foto se tiver mais de 3 h), sem tarefa agendada. Dia sem visita logada fica
+  sem foto
+- **Números públicos (feito):** usuários, ativos na semana, jogos nas bibliotecas, zerados,
+  horas jogadas e notas dadas. O resto (acessos, dispositivos, retenção) fica para o painel
+  interno
 - Como marcar o dono como admin (campo na conta ou lista de IDs no `.env`)
 
 ## Próximos passos (ordem sugerida)
@@ -160,8 +165,9 @@ Tela restrita (ex.: `/admin/estatisticas`), liberada só para a sua conta. Candi
 - Página `/u/<usuario>/gacha/genshin`: total de desejos, 3★/4★/5★, pity por banner com
   barra de progresso, "garantido ou 50/50", médias, balanço de 50/50, 5★ por banner,
   últimos 5★ e coleção com constelações (C) e refinamentos (R)
-- Privacidade: o histórico começa **privado** (`historyPublic` falso). Só o dono vê e
-  decide tornar público; visitante recebe 404 enquanto estiver privado
+- Privacidade: o histórico nasce **público** (`historyPublic` verdadeiro, decidido em
+  2026-12-12; contas criadas antes continuam como estavam). O dono pode torná-lo privado;
+  visitante recebe 404 enquanto estiver privado
 - Catálogo `gacha_items` (nome, tipo, raridade, `standardSince`, `iconPath`). Os ícones
   de personagens e armas vêm da Enka (`enka.network/ui/...`); no banco guardamos só o
   caminho, nada é copiado para o repositório. Sem ícone, a tela mostra a inicial do
@@ -318,10 +324,9 @@ Tela restrita (ex.: `/admin/estatisticas`), liberada só para a sua conta. Candi
 
 ## A verificar
 
-- [ ] **Gacha público por padrão?** `GachaAccount.historyPublic` nasce `false` no schema (e
-      a seção "Gacha" acima diz que o histórico começa privado), mas a regra do projeto é
-      "tudo nasce público". Decidir: mudar o padrão para `true` (migration) ou manter o gacha
-      como exceção e registrar em `design.md`
+- [ ] **Contas de gacha criadas antes de 2026-12-12 continuam com o histórico privado**
+      (a migration só mudou o padrão das novas). Cada pessoa liga o público nas
+      Estatísticas; se quiser, uma migration pode tornar públicas todas as atuais
 - [ ] Confirmar se o e-mail de teste do Resend chegou (caixa de entrada ou spam)
 - [ ] Antes do próximo deploy: listar as migrations criadas desde o último push de
       produção e aplicar todas na Neon (ver `deploy.md`, "Checklist do próximo deploy")

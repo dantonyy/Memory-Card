@@ -383,8 +383,9 @@ model GachaAccount {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // O dono escolhe se o histórico de pulls e as estatísticas aparecem para os visitantes
-  historyPublic     Boolean     @default(false)
+  // O dono escolhe se o histórico de pulls e as estatísticas aparecem para os visitantes.
+  // Regra do site: tudo nasce público; só fica privado se a pessoa mudar nas configurações.
+  historyPublic     Boolean     @default(true)
   // Se esta conta de jogo (UID e apelido) aparece no perfil público
   showOnProfile     Boolean     @default(true)
   // Quando o histórico foi importado ou atualizado pela última vez

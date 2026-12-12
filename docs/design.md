@@ -281,6 +281,22 @@ cores do tema).
 
 - Página larga (até `max-w-4xl`) com margens responsivas: Steam e Discord lado a lado no
   desktop, uma coluna no celular.
+- Cada conta de jogo (gacha) mostra o ícone do jogo ao lado do nome (`IconeDoJogo`: capa do
+  jogo no catálogo; sem capa, a sigla colorida de reserva). Nada de logos oficiais de jogos.
+
+## Estatísticas do site
+
+- A tela inicial termina com "O Memory Card em números": usuários, ativos na semana, jogos
+  nas bibliotecas, jogos zerados, horas jogadas e notas dadas (6 cartões; 2 colunas no
+  celular, 3 no tablet, 6 no desktop). Só totais do site inteiro, nunca dados de uma pessoa.
+  Os números ficam em cache por alguns minutos (`'use cache'`).
+- **Usuário ativo** = abriu o site (logado) no período. O campo `User.lastSeenAt` é
+  atualizado no máximo 1 vez por hora (`marcarPresenca`).
+- **Foto diária** (`SiteStatDaily`, uma linha por dia, só totais) para acompanhar o
+  crescimento. É gravada quando alguém logado abre o site e refeita se tiver mais de 3 h;
+  não há tarefa agendada.
+- Sem IP, sem cookie e sem rastreio individual. Acessos e dispositivos ficam para o Vercel
+  Web Analytics (sem cookies), e o painel interno só do dono é um passo futuro.
 
 ## Status da biblioteca (selos)
 
@@ -417,3 +433,8 @@ títulos). Um tema novo é um conjunto de valores para essas variáveis (atribut
 - **Arknights: Endfield só com cartão manual**; o site nunca pede o token da conta do jogo.
 - **HSR com só pity** (sem 50/50) enquanto não houver catálogo de banners com o destaque de
   cada um.
+- **Gacha nasce público** como o resto do site (`historyPublic` padrão verdadeiro); só fica
+  privado se a pessoa mudar nas configurações (decidido em 2026-12-12).
+- **Estatísticas do site:** números públicos agregados na tela inicial e foto diária no
+  banco; acessos e dispositivos pelo Vercel Web Analytics (sem cookies); sem tarefa
+  agendada por enquanto.
