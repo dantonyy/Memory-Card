@@ -181,6 +181,19 @@ export function MenuUsuario() {
           ))}
 
           <Link
+            href="/pessoas"
+            role="menuitem"
+            onClick={() => setAberto(false)}
+            className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+          >
+            <Icone>
+              <circle cx="9" cy="8" r="4" />
+              <path d="M2 21c0-4 3.5-6 7-6s7 2 7 6M17 4.5a4 4 0 0 1 0 7M18.5 15.5c2 .9 3.500 2.700 3.500 5.500" />
+            </Icone>
+            {t("pessoas")}
+          </Link>
+
+          <Link
             href="/denuncias"
             role="menuitem"
             onClick={() => setAberto(false)}

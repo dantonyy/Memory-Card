@@ -48,6 +48,17 @@ export async function Comunidade({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
       <aside className="flex min-w-0 flex-col gap-4 lg:order-last">
+        {sessao && (
+          <Link
+            href="/pessoas"
+            className="flex min-h-12 items-center justify-between gap-3 rounded-cartao bg-cartao px-4 text-sm font-bold shadow-suave"
+          >
+            {t("encontrarPessoas")}
+            <span aria-hidden="true" className="text-primaria-clara">
+              →
+            </span>
+          </Link>
+        )}
         <LateralDaComunidade
           escolhido={jogo?.slug ?? null}
           grupos={[

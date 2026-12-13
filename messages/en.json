@@ -48,7 +48,8 @@
     "entrar": "Sign in",
     "admin": "Admin",
     "moderacao": "Moderation",
-    "denuncias": "My reports"
+    "denuncias": "My reports",
+    "pessoas": "Find people"
   },
   "Inicio": {
     "titulo": "Home",
@@ -1301,7 +1302,8 @@
     },
     "apagarPergunta": "Delete this post?",
     "apagarRespostaPergunta": "Delete this reply?",
-    "respondendoA": "Replying to {nome}"
+    "respondendoA": "Replying to {nome}",
+    "encontrarPessoas": "Find people"
   },
   "Moderacao": {
     "titulo": "Moderation",
@@ -1419,5 +1421,16 @@
     "respostaDe": "Reply by",
     "contaRemovida": "removed account",
     "verPublicacao": "View post"
+  },
+  "Pessoas": {
+    "titulo": "People",
+    "entrarParaVer": "Sign in to see who is on Memory Card.",
+    "entrar": "Sign in",
+    "buscar": "Search",
+    "buscarDica": "Name or @username",
+    "total": "{total, plural, =0 {No people} one {# person} other {# people}}",
+    "ninguem": "Nobody found.",
+    "anterior": "← Previous",
+    "proxima": "Next →"
   }
 }

@@ -48,7 +48,8 @@
     "entrar": "Entrar",
     "admin": "Administração",
     "moderacao": "Moderação",
-    "denuncias": "Minhas denúncias"
+    "denuncias": "Minhas denúncias",
+    "pessoas": "Encontrar pessoas"
   },
   "Inicio": {
     "titulo": "Início",
@@ -1301,7 +1302,8 @@
     },
     "apagarPergunta": "Apagar esta publicação?",
     "apagarRespostaPergunta": "Apagar esta resposta?",
-    "respondendoA": "Respondendo a {nome}"
+    "respondendoA": "Respondendo a {nome}",
+    "encontrarPessoas": "Encontrar pessoas"
   },
   "Moderacao": {
     "titulo": "Moderação",
@@ -1419,5 +1421,16 @@
     "respostaDe": "Resposta de",
     "contaRemovida": "conta removida",
     "verPublicacao": "Ver publicação"
+  },
+  "Pessoas": {
+    "titulo": "Pessoas",
+    "entrarParaVer": "Entre para ver quem está no Memory Card.",
+    "entrar": "Entrar",
+    "buscar": "Buscar",
+    "buscarDica": "Nome ou @usuário",
+    "total": "{total, plural, =0 {Nenhuma pessoa} one {# pessoa} other {# pessoas}}",
+    "ninguem": "Ninguém encontrado.",
+    "anterior": "← Anterior",
+    "proxima": "Próxima →"
   }
 }
