@@ -101,6 +101,13 @@ export async function importarBibliotecaSteam(
     existentes.map((entrada) => [entrada.gameId, entrada]),
   );
 
+  // Jogos que a pessoa removeu de propósito não voltam
+  const pessoa = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { removedGameIds: true },
+  });
+  const removidos = new Set(pessoa?.removedGameIds);
+
   const agora = new Date();
   const novos: NovaEntrada[] = [];
   const atualizacoes: {
@@ -122,6 +129,7 @@ export async function importarBibliotecaSteam(
     const atual = entradaPorJogo.get(gameId);
 
     if (!atual) {
+      if (removidos.has(gameId)) continue;
       novos.push({
         userId,
         gameId,

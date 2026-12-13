@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { HorasJogadas } from "./HorasJogadas";
 import { NotaEmEstrelas } from "./NotaEmEstrelas";
+import { RemoverDaBiblioteca } from "./RemoverDaBiblioteca";
 import { SeletorStatus } from "./SeletorStatus";
 
 export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
@@ -38,7 +39,12 @@ export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <SeletorStatus gameId={gameId} statusInicial={entrada?.status ?? null} />
+      {/* A key recria o seletor quando o status muda no servidor (ex.: ao remover) */}
+      <SeletorStatus
+        key={entrada?.status ?? "fora"}
+        gameId={gameId}
+        statusInicial={entrada?.status ?? null}
+      />
 
       {/* Nota e horas só aparecem depois que o jogo tem um status */}
       {entrada && (
@@ -53,6 +59,7 @@ export async function AcaoBiblioteca({ gameId }: { gameId: number }) {
             estimativaInicial={entrada.playtimeIsEstimate}
             minutosVerificados={entrada.verifiedMinutes}
           />
+          <RemoverDaBiblioteca gameId={gameId} />
         </>
       )}
     </div>

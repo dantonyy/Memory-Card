@@ -269,6 +269,8 @@ model User {
   bordaDoAvatar        String?
   // Badges que a pessoa escolheu não mostrar no cartão do perfil (chaves do código)
   hiddenBadges         String[] @default([])
+  // Jogos que a pessoa removeu da biblioteca: a importação da Steam não os traz de volta
+  removedGameIds       Int[]    @default([])
   // Cor de destaque do site escolhida pela pessoa (chave de uma lista fixa no código;
   // nulo = violeta, a cor padrão). Acompanha a conta entre dispositivos.
   corDoSite            String?

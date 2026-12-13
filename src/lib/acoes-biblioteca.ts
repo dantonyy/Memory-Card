@@ -225,3 +225,46 @@ export async function definirHoras(
 
   return { ok: true, minutos };
 }
+
+export type ResultadoRemover =
+  | { ok: true }
+  | { ok: false; erro: "login" | "invalido" };
+
+// Tira o jogo da biblioteca e apaga o que dependia dele: nota e horas (vão junto
+// com a entrada), as atividades desse jogo e o lugar na vitrine.
+export async function removerDaBiblioteca(
+  gameId: number,
+): Promise<ResultadoRemover> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+  if (!Number.isInteger(gameId)) return { ok: false, erro: "invalido" };
+
+  const userId = sessao.user.id;
+
+  await prisma.$transaction(async (tx) => {
+    // Sempre filtrando por userId: ninguém remove nada de outra pessoa
+    const { count } = await tx.libraryEntry.deleteMany({
+      where: { userId, gameId },
+    });
+    if (count === 0) return;
+
+    await tx.activity.deleteMany({ where: { actorId: userId, gameId } });
+    await tx.favoriteGame.deleteMany({ where: { userId, gameId } });
+
+    // Lembra a remoção, para a importação da Steam respeitar
+    const pessoa = await tx.user.findUnique({
+      where: { id: userId },
+      select: { removedGameIds: true },
+    });
+    if (pessoa && !pessoa.removedGameIds.includes(gameId)) {
+      await tx.user.update({
+        where: { id: userId },
+        data: { removedGameIds: { push: gameId } },
+      });
+    }
+  });
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}

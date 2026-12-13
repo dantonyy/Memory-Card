@@ -138,7 +138,12 @@
     "horasSalvo": "Saved",
     "horasDaSteam": "Imported from Steam",
     "horasVerificadas": "Hours on Steam",
-    "horasInvalido": "Enter a valid number of hours."
+    "horasInvalido": "Enter a valid number of hours.",
+    "remover": "Remove from library",
+    "removerAviso": "Remove this game? Its rating, hours and activity will be deleted.",
+    "removerConfirmar": "Yes, remove",
+    "cancelar": "Cancel",
+    "removido": "Game removed from your library."
   },
   "CriarConta": {
     "titulo": "Create account",
