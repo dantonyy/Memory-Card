@@ -141,7 +141,11 @@ export async function AbasDoPerfil({
 
       {ativa === "conquistas" && dono && (
         <Suspense fallback={<Carregando />}>
-          <ConquistasDoPerfil pessoaId={dono.id} veBiblioteca={veBiblioteca} />
+          <ConquistasDoPerfil
+            pessoaId={dono.id}
+            veBiblioteca={veBiblioteca}
+            souEu={sessao?.user.id === dono.id}
+          />
         </Suspense>
       )}
 

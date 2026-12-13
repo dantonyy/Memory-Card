@@ -9,16 +9,19 @@ const MINUTOS_PARA_VERIFICAR = 60;
 
 export type GrupoDeConquista = "steam" | "site";
 
-export type ChaveDaConquista =
-  | "colecionador"
-  | "explorador"
-  | "maratonista"
-  | "devoto"
-  | "platinador"
-  | "critico"
-  | "popular"
-  | "vitrine"
-  | "conectado";
+export const CHAVES_DAS_CONQUISTAS = [
+  "colecionador",
+  "explorador",
+  "maratonista",
+  "devoto",
+  "platinador",
+  "critico",
+  "popular",
+  "vitrine",
+  "conectado",
+] as const;
+
+export type ChaveDaConquista = (typeof CHAVES_DAS_CONQUISTAS)[number];
 
 export type Conquista = {
   chave: ChaveDaConquista;

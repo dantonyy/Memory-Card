@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarConquistas } from "@/lib/conquistas";
+import { prisma } from "@/lib/prisma";
 import { Emblema } from "./Emblema";
 
 // Badges já conquistadas, no cartão do perfil. Tocar abre a aba Conquistas.
@@ -13,11 +14,17 @@ export async function BadgesDoCartao({
   usuario: string;
   veBiblioteca: boolean;
 }) {
-  const [t, conquistas] = await Promise.all([
+  const [t, conquistas, pessoa] = await Promise.all([
     getTranslations("Conquistas"),
     buscarConquistas(pessoaId, veBiblioteca),
+    prisma.user.findUnique({
+      where: { id: pessoaId },
+      select: { hiddenBadges: true },
+    }),
   ]);
-  const alcancadas = conquistas.filter((c) => c.nivel > 0);
+  const alcancadas = conquistas.filter(
+    (c) => c.nivel > 0 && !pessoa?.hiddenBadges.includes(c.chave),
+  );
   if (alcancadas.length === 0) return null;
 
   return (

@@ -1069,9 +1069,9 @@
       }
     },
     "nivel": {
-      "1": "Bronze",
-      "2": "Silver",
-      "3": "Gold"
+      "1": "Level I",
+      "2": "Level II",
+      "3": "Level III"
     },
     "progresso": "{valor} of {meta}",
     "completa": "{valor} · complete",
@@ -1112,6 +1112,9 @@
         "nome": "Connected",
         "regra": "2 or more accounts linked by sign-in."
       }
-    }
+    },
+    "mostrarNoPerfil": "Show on profile",
+    "mostrarBadge": "Show the {nome} badge on your profile",
+    "erroAoSalvar": "Couldn't save. Try again."
   }
 }

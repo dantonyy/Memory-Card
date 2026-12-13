@@ -1,20 +1,29 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buscarConquistas, type GrupoDeConquista } from "@/lib/conquistas";
+import { prisma } from "@/lib/prisma";
 import { Emblema } from "./Emblema";
+import { InterruptorDeBadge } from "./InterruptorDeBadge";
 
 const GRUPOS: GrupoDeConquista[] = ["steam", "site"];
 
 export async function ConquistasDoPerfil({
   pessoaId,
   veBiblioteca,
+  souEu,
 }: {
   pessoaId: string;
   veBiblioteca: boolean;
+  // Só o dono vê os interruptores
+  souEu: boolean;
 }) {
-  const [t, format, conquistas] = await Promise.all([
+  const [t, format, conquistas, pessoa] = await Promise.all([
     getTranslations("Conquistas"),
     getFormatter(),
     buscarConquistas(pessoaId, veBiblioteca),
+    prisma.user.findUnique({
+      where: { id: pessoaId },
+      select: { hiddenBadges: true },
+    }),
   ]);
 
   return (
@@ -79,6 +88,13 @@ export async function ConquistasDoPerfil({
                               meta: format.number(c.meta),
                             })}
                       </p>
+                      {souEu && (
+                        <InterruptorDeBadge
+                          chave={c.chave}
+                          nome={t(`itens.${c.chave}.nome`)}
+                          visivel={!pessoa?.hiddenBadges.includes(c.chave)}
+                        />
+                      )}
                     </div>
                   </li>
                 );

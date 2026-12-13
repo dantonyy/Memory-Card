@@ -1,29 +1,146 @@
+import type { ReactNode } from "react";
 import type { ChaveDaConquista } from "@/lib/conquistas";
 
-// Desenho de cada conquista (traços simples numa grade de 24 x 24)
-const DESENHOS: Record<ChaveDaConquista, string> = {
-  colecionador: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-  explorador: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z",
-  maratonista: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
-  devoto:
-    "M12 20s-8-4.5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.500C20 15.500 12 20 12 20z",
-  platinador:
-    "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8",
-  critico: "M12 4l2.400 5 5.600.7-4 3.900 1 5.400-5-2.700-5 2.700 1-5.400-4-3.900 5.600-.7z",
-  popular:
-    "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5",
-  vitrine: "M3 5h18v14H3zM7 15l3-4 3 3 2-2 3 3",
-  conectado:
-    "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
-};
+// Cores das ilustrações: são da própria arte e não mudam com o tema do site
+const CLARO = "#FFF7EF";
+const TRACO = "#2A1E2E";
+const OURO = "#FFC857";
+const LARANJA = "#FF8A5C";
+const MENTA = "#4FD8C4";
 
-// Cor pelo nível: apagado, bronze, prata, ouro
-const CORES = [
-  "bg-cartao-2 text-texto-suave opacity-60",
-  "bg-[#c8804a] text-[#2a1208]",
-  "bg-[#cfd3de] text-[#1f2230]",
-  "bg-[#ffc857] text-[#2e2104]",
-];
+const contorno = {
+  stroke: TRACO,
+  strokeWidth: 2.5,
+  strokeLinejoin: "round",
+} as const;
+
+const ALGARISMOS = ["", "I", "II", "III"];
+
+// Fundo e desenho de cada badge (numa grade de 100 x 108)
+const ARTES: Record<ChaveDaConquista, { fundo: string; desenho: ReactNode }> = {
+  colecionador: {
+    fundo: "#7A5AE0",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <path d="M26 34h24l6 6v28H26z" fill={MENTA} transform="rotate(-12 41 51)" />
+          <path d="M38 30h24l8 8v36H38z" fill={CLARO} />
+        </g>
+        <path d="M44 36h4v10h-4zM51 36h4v10h-4zM58 39h4v7h-4z" fill={OURO} />
+        <rect x="44" y="55" width="20" height="12" rx="3" fill={LARANJA} />
+      </>
+    ),
+  },
+  explorador: {
+    fundo: "#1F8A7A",
+    desenho: (
+      <>
+        <circle cx="50" cy="50" r="23" fill={CLARO} stroke={TRACO} strokeWidth="3" />
+        <path d="M62 38 55 55 45 45z" fill="#FF6B4A" />
+        <path d="M38 62l7-17 10 10z" fill={TRACO} />
+        <circle cx="50" cy="50" r="3" fill={OURO} />
+      </>
+    ),
+  },
+  maratonista: {
+    fundo: "#D9653B",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <path d="M37 31h26c0 10-8 14-8 19s8 9 8 19H37c0-10 8-14 8-19s-8-9-8-19z" fill={CLARO} />
+          <path d="M33 27h34v5H33zM33 68h34v5H33z" fill={OURO} />
+        </g>
+        <path d="M41 39h18c-2 4-7 6-9 9-2-3-7-5-9-9zM41 66c1-6 6-8 9-11 3 3 8 5 9 11z" fill={LARANJA} />
+      </>
+    ),
+  },
+  devoto: {
+    fundo: "#C2416B",
+    desenho: (
+      <>
+        <path
+          d="M50 73S27 60 27 43a12 12 0 0 1 23-6 12 12 0 0 1 23 6c0 17-23 30-23 30z"
+          fill={CLARO}
+          stroke={TRACO}
+          strokeWidth="3"
+        />
+        <path
+          d="M50 62c-7 0-10-5-9-10 1-4 4-5 4-9 4 2 5 5 5 7 2-2 2-4 2-6 5 4 8 8 7 12-1 4-4 6-9 6z"
+          fill={LARANJA}
+        />
+      </>
+    ),
+  },
+  platinador: {
+    fundo: "#3D5A99",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <path d="M37 35H28c0 10 5 15 13 15M63 35h9c0 10-5 15-13 15" fill="none" stroke={OURO} strokeWidth="4" />
+          <path d="M36 29h28v15c0 10-6 16-14 16s-14-6-14-16z" fill={OURO} />
+          <path d="M46 60h8v7h-8zM38 67h24v7H38z" fill={OURO} />
+        </g>
+        <path d="M50 35l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill={CLARO} />
+      </>
+    ),
+  },
+  critico: {
+    fundo: "#8A6A1F",
+    desenho: (
+      <>
+        <path d="M27 32h46v31H52L40 74V63H27z" fill={CLARO} stroke={TRACO} strokeWidth="3" strokeLinejoin="round" />
+        <path
+          d="M50 37l3.5 7 7.5 1-5.5 5.5 1.5 8-7-4-7 4 1.5-8-5.5-5.5 7.5-1z"
+          fill={OURO}
+          stroke={TRACO}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </>
+    ),
+  },
+  popular: {
+    fundo: "#2F7FB8",
+    desenho: (
+      <g stroke={TRACO} strokeWidth="2.5">
+        <circle cx="34" cy="45" r="7" fill={MENTA} />
+        <path d="M23 70c0-18 22-18 22 0z" fill={MENTA} />
+        <circle cx="66" cy="45" r="7" fill="#FF85AE" />
+        <path d="M55 70c0-18 22-18 22 0z" fill="#FF85AE" />
+        <circle cx="50" cy="41" r="10" fill={CLARO} />
+        <path d="M34 74c0-28 32-28 32 0z" fill={CLARO} />
+      </g>
+    ),
+  },
+  vitrine: {
+    fundo: "#6B4A8F",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <path d="M26 31h48v38H26z" fill={OURO} />
+          <path d="M32 37h36v26H32z" fill="#8FD3F4" />
+          <path d="M32 63l12-15 8 9 6-6 10 12z" fill="#2F8F6B" />
+        </g>
+        <circle cx="59" cy="44" r="4" fill={CLARO} />
+      </>
+    ),
+  },
+  conectado: {
+    fundo: "#2E6B4F",
+    desenho: (
+      <>
+        <path d="M36 64 64 36" stroke={OURO} strokeWidth="5" />
+        <g fill={CLARO} stroke={TRACO} strokeWidth="3">
+          <circle cx="35" cy="65" r="11" />
+          <circle cx="65" cy="35" r="11" />
+          <circle cx="37" cy="35" r="7" />
+          <circle cx="63" cy="65" r="7" />
+        </g>
+        <path d="M41 39l18 22" stroke={CLARO} strokeWidth="3" />
+      </>
+    ),
+  },
+};
 
 export function Emblema({
   chave,
@@ -36,27 +153,62 @@ export function Emblema({
   niveis: number;
   pequeno?: boolean;
 }) {
-  // Badge única alcançada é sempre dourada
-  const cor = CORES[niveis === 1 && nivel === 1 ? 3 : nivel];
+  const { fundo, desenho } = ARTES[chave];
+  // Badge única não tem número; alcançada, ganha a borda dourada
+  const numero = niveis > 1 ? ALGARISMOS[nivel] : "";
+  const dourada = niveis > 1 ? nivel === 3 : nivel === 1;
 
   return (
-    <span
-      className={`flex shrink-0 items-center justify-center rounded-xl ${cor} ${
-        pequeno ? "size-10" : "size-14"
+    <svg
+      viewBox="0 0 100 108"
+      aria-hidden="true"
+      className={`shrink-0 ${pequeno ? "size-12" : "size-16"} ${
+        nivel === 0 ? "opacity-40 grayscale" : ""
       }`}
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <path
+        d="M50 3 91 26v48L50 97 9 74V26z"
+        fill={fundo}
+        stroke={dourada ? OURO : TRACO}
+        strokeWidth="4"
         strokeLinejoin="round"
-        aria-hidden="true"
-        className={pequeno ? "size-5" : "size-7"}
-      >
-        <path d={DESENHOS[chave]} />
-      </svg>
-    </span>
+      />
+      {niveis > 1 && nivel > 1 && (
+        <path
+          d="M50 11 84 30v40L50 89 16 70V30z"
+          fill="none"
+          stroke={CLARO}
+          strokeOpacity="0.45"
+          strokeWidth="2"
+        />
+      )}
+      {desenho}
+      {numero && (
+        <>
+          {/* No tamanho pequeno a plaquinha cresce, para o número continuar legível */}
+          <rect
+            x={pequeno ? 28 : 33}
+            y={pequeno ? 76 : 82}
+            width={pequeno ? 44 : 34}
+            height={pequeno ? 30 : 22}
+            rx="7"
+            fill={TRACO}
+            stroke={OURO}
+            strokeWidth="2"
+          />
+          <text
+            x="50"
+            y={pequeno ? 99 : 98}
+            textAnchor="middle"
+            fontSize={pequeno ? 23 : 15}
+            fontWeight="700"
+            fontFamily="Georgia, serif"
+            fill={OURO}
+          >
+            {numero}
+          </text>
+        </>
+      )}
+    </svg>
   );
 }
