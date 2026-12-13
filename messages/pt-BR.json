@@ -1136,5 +1136,33 @@
     "mostrarNoPerfil": "Mostrar no perfil",
     "mostrarBadge": "Mostrar a badge {nome} no perfil",
     "erroAoSalvar": "Não deu para salvar. Tente de novo."
+  },
+  "Visitante": {
+    "titulo": "Sua vida gamer num só lugar",
+    "chamada": "Guarde o que você joga, mostre suas conquistas e acompanhe o que os amigos estão jogando.",
+    "criarConta": "Criar conta grátis",
+    "entrar": "Entrar",
+    "exemploNome": "Perfil de exemplo",
+    "exemploJogos": "jogos",
+    "exemploZerados": "zerados",
+    "exemploHoras": "jogadas",
+    "recursos": {
+      "biblioteca": {
+        "titulo": "Sua biblioteca",
+        "texto": "Importe da Steam, organize por status e dê notas."
+      },
+      "conquistas": {
+        "titulo": "Conquistas",
+        "texto": "Badges verificadas pela Steam para exibir no perfil."
+      },
+      "gacha": {
+        "titulo": "Histórico de gacha",
+        "texto": "Pity e sorte no Genshin Impact e no Honkai: Star Rail."
+      }
+    },
+    "emAlta": "Em alta agora",
+    "bemAvaliados": "Mais bem avaliados",
+    "verCatalogo": "Ver catálogo",
+    "finalTitulo": "Pronto para montar o seu perfil?"
   }
 }

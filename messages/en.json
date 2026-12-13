@@ -1136,5 +1136,33 @@
     "mostrarNoPerfil": "Show on profile",
     "mostrarBadge": "Show the {nome} badge on your profile",
     "erroAoSalvar": "Couldn't save. Try again."
+  },
+  "Visitante": {
+    "titulo": "Your gaming life in one place",
+    "chamada": "Keep track of what you play, show off your achievements and see what your friends are playing.",
+    "criarConta": "Create free account",
+    "entrar": "Sign in",
+    "exemploNome": "Sample profile",
+    "exemploJogos": "games",
+    "exemploZerados": "beaten",
+    "exemploHoras": "played",
+    "recursos": {
+      "biblioteca": {
+        "titulo": "Your library",
+        "texto": "Import from Steam, organize by status and rate games."
+      },
+      "conquistas": {
+        "titulo": "Achievements",
+        "texto": "Steam-verified badges to show on your profile."
+      },
+      "gacha": {
+        "titulo": "Gacha history",
+        "texto": "Pity and luck in Genshin Impact and Honkai: Star Rail."
+      }
+    },
+    "emAlta": "Trending now",
+    "bemAvaliados": "Top rated",
+    "verCatalogo": "See catalog",
+    "finalTitulo": "Ready to build your profile?"
   }
 }
