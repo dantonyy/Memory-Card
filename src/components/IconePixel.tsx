@@ -46,6 +46,9 @@ const DESENHOS = {
     />
   ),
   proximo: <path d="m9 6 6 6-6 6" />,
+  comunidade: (
+    <path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.6A8 8 0 1 1 21 11.5z" />
+  ),
   mais: <path d="M12 5v14M5 12h14" />,
 } satisfies Record<string, ReactNode>;
 

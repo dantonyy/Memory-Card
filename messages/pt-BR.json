@@ -35,7 +35,8 @@
     "biblioteca": "Biblioteca",
     "perfil": "Perfil",
     "registrar": "Registrar",
-    "registrarJogo": "Registrar jogo"
+    "registrarJogo": "Registrar jogo",
+    "comunidade": "Comunidade"
   },
   "MenuUsuario": {
     "abrir": "Abrir menu do usuário",
@@ -45,7 +46,8 @@
     "conexoes": "Conexões",
     "sair": "Sair",
     "entrar": "Entrar",
-    "admin": "Administração"
+    "admin": "Administração",
+    "moderacao": "Moderação"
   },
   "Inicio": {
     "titulo": "Início",
@@ -92,7 +94,11 @@
     "lancamentos": "Lançamentos",
     "indicados": "Indicados para você",
     "porqueCurte": "Porque você curte {genero}",
-    "maisAvaliados": "Mais bem avaliados"
+    "maisAvaliados": "Mais bem avaliados",
+    "feedComunidade": "Comunidade",
+    "feedVazio": "Ainda não há nada por aqui. Siga pessoas ou publique na Comunidade.",
+    "feedSemPublicacoes": "Ainda não há publicações.",
+    "feedVerComunidade": "Abrir a Comunidade"
   },
   "Jogo": {
     "lancamento": "Lançamento",
@@ -166,7 +172,8 @@
     "enviando": "Entrando...",
     "criarConta": "Criar uma conta",
     "erroCredenciais": "E-mail, usuário ou senha incorretos.",
-    "esqueciSenha": "Esqueci minha senha"
+    "esqueciSenha": "Esqueci minha senha",
+    "bloqueada": "Esta conta está bloqueada. Fale com a administração."
   },
   "Social": {
     "discord": "Continuar com Discord",
@@ -290,6 +297,10 @@
       "conexoes": {
         "rotulo": "Conexões",
         "palavras": "steam discord vincular conectar contas importar"
+      },
+      "comunidade": {
+        "rotulo": "Comunidade",
+        "palavras": "comunidade discussão posts publicações fórum"
       }
     },
     "pessoas": "Pessoas"
@@ -517,7 +528,22 @@
     "vitrineNota": "Nota",
     "vitrineConquistas": "{feitas} de {total} conquistas",
     "abaConquistas": "Conquistas",
-    "soVoceVe": "só você vê"
+    "soVoceVe": "só você vê",
+    "publicacoesTitulo": "Publicações",
+    "semPublicacoes": "Ainda não há publicações.",
+    "semAtividades": "Ainda não há atividades.",
+    "vazioTitulo": "{nome} está só começando",
+    "vazioTexto": "Quando houver publicações ou atividades, elas aparecem aqui.",
+    "vazioMeuTitulo": "Seu perfil está esperando a primeira história",
+    "vazioMeuTexto": "Conte o que está jogando ou faça uma pergunta para a Comunidade.",
+    "vazioMeuBotao": "Fazer uma publicação",
+    "ultimosJogos": "Na biblioteca",
+    "publicacoesContador": "{total, plural, one {publicação} other {publicações}}",
+    "guardadosTitulo": "Guardados",
+    "respondidasTitulo": "Respondidas",
+    "semGuardados": "Você ainda não guardou nenhuma publicação.",
+    "semRespondidas": "Você ainda não respondeu ninguém.",
+    "soVoceVeAba": "Só você vê esta aba."
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",
@@ -928,7 +954,11 @@
     "semNovidades": "Nada novo por aqui.",
     "entrarParaVer": "Entre na sua conta para ver as notificações.",
     "pedidos": "{total, plural, one {# pedido para seguir} other {# pedidos para seguir}}",
-    "ver": "Ver"
+    "ver": "Ver",
+    "respondeu": "{nome} respondeu sua publicação",
+    "marcou": "{nome} marcou você",
+    "carregando": "Carregando…",
+    "erro": "Não deu para carregar. Feche e abra de novo."
   },
   "FotoDoPerfil": {
     "titulo": "Foto do perfil",
@@ -1056,7 +1086,9 @@
     },
     "mostrarNaInicial": "Mostrar na página inicial",
     "mostrarSim": "Os visitantes veem os números do site.",
-    "mostrarNao": "Escondidos da página inicial. Só o painel mostra."
+    "mostrarNao": "Escondidos da página inicial. Só o painel mostra.",
+    "usuarios": "Usuários",
+    "usuariosAjuda": "Senha temporária, troca de e-mail, bloqueio e registro de ações."
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1196,5 +1228,137 @@
     "salvo": "Data salva.",
     "nota": "Nota {nota}",
     "anteriores": "{total, plural, one {# alteração anterior} other {# alterações anteriores}}"
+  },
+  "Comunidade": {
+    "titulo": "Comunidade",
+    "textoRotulo": "Sua publicação",
+    "textoExemplo": "No que você está pensando?",
+    "maisJogo": "+ Jogo",
+    "tirarJogo": "Tirar {jogo}",
+    "buscarJogo": "Buscar jogo pelo nome…",
+    "nenhumJogo": "Nenhum jogo encontrado.",
+    "tagRotulo": "Tag",
+    "semTag": "Sem tag",
+    "tag": {
+      "QUESTION": "Dúvida",
+      "TIP": "Dica",
+      "ACHIEVEMENT": "Conquista"
+    },
+    "publicar": "Publicar",
+    "publicado": "Publicado!",
+    "devagar": "Muitas publicações seguidas. Espere alguns minutos.",
+    "erro": "Não foi possível concluir. Tente de novo.",
+    "apagar": "Apagar",
+    "apagarConfirmar": "Sim, apagar",
+    "cancelar": "Cancelar",
+    "apagado": "Publicação apagada.",
+    "entrarParaPublicar": "Entre para publicar.",
+    "entrar": "Entrar",
+    "vazio": "Ainda não há publicações. Comece a conversa!",
+    "verMais": "Ver mais",
+    "discussao": "Discussão",
+    "tudo": "Tudo",
+    "vazioJogo": "Ninguém falou sobre isso ainda. Seja a primeira pessoa!",
+    "responder": "Responder",
+    "respostas": "{total, plural, =0 {Responder} one {# resposta} other {# respostas}}",
+    "respostaRotulo": "Sua resposta",
+    "respostaExemplo": "Escreva uma resposta…",
+    "respondido": "Resposta enviada!",
+    "entrarParaResponder": "Entre para responder.",
+    "entrarParaVotar": "Entre para guardar.",
+    "recentes": "Mais recentes",
+    "populares": "Mais populares",
+    "noInicio": "Da comunidade",
+    "verTudo": "Ver tudo",
+    "voltar": "Voltar à Comunidade",
+    "naoEncontrada": "Essa publicação não existe mais ou não está disponível.",
+    "sugestoes": "Pessoas para marcar",
+    "emDiscussao": "Jogos em discussão",
+    "voceEstaJogando": "Você está jogando",
+    "totalDePosts": "{total, plural, one {# post} other {# posts}}",
+    "falandoSobre": "Falando sobre",
+    "tirarFiltro": "Ver tudo",
+    "guardar": "Guardar",
+    "guardaram": "{total, plural, one {# guardou} other {# guardaram}}",
+    "compartilhar": "Compartilhar",
+    "copiarLink": "Copiar link",
+    "linkCopiado": "Link copiado!",
+    "maisOpcoes": "Mais opções…",
+    "denunciar": "Denunciar",
+    "denunciarMotivo": "Por que você está denunciando?",
+    "denunciado": "Denúncia enviada. A moderação vai analisar.",
+    "motivo": {
+      "SPAM": "Spam",
+      "OFFENSIVE": "Ofensa ou assédio",
+      "SPOILER": "Spoiler",
+      "OTHER": "Outro"
+    },
+    "apagarPergunta": "Apagar esta publicação?",
+    "apagarRespostaPergunta": "Apagar esta resposta?",
+    "respondendoA": "Respondendo a {nome}"
+  },
+  "Moderacao": {
+    "titulo": "Moderação",
+    "pendentes": "Denúncias pendentes ({total})",
+    "semPendentes": "Nada para analisar.",
+    "publicacaoDe": "Publicação de {nome}",
+    "respostaDe": "Resposta de {nome}",
+    "denuncias": "{total, plural, one {# denúncia} other {# denúncias}}: {motivos}",
+    "verContexto": "Ver a conversa",
+    "ocultar": "Ocultar",
+    "ocultarConfirmar": "Confirmar: ocultar",
+    "manter": "Manter",
+    "restaurar": "Restaurar",
+    "ocultados": "Ocultados",
+    "erro": "Não deu certo. Tente de novo.",
+    "feito": {
+      "OCULTAR": "Conteúdo ocultado",
+      "MANTER": "Conteúdo mantido",
+      "RESTAURAR": "Conteúdo restaurado"
+    }
+  },
+  "Usuarios": {
+    "buscar": "Buscar",
+    "buscarDica": "Nome, @usuário ou e-mail",
+    "contas": "{total, plural, one {# conta} other {# contas}}",
+    "comSenha": "E-mail e senha",
+    "entraCom": "Entra com: {formas}",
+    "criadaEm": "Criada em {data}",
+    "vistaEm": "Último acesso em {data}",
+    "voce": "Esta é a sua conta. Use as Configurações.",
+    "outroAdmin": "Para mexer num administrador, tire o cargo antes em Cargos.",
+    "bloqueada": "Bloqueada",
+    "gerenciar": "Gerenciar",
+    "fechar": "Fechar",
+    "email": "E-mail",
+    "trocarEmail": "Trocar e-mail",
+    "emailTrocado": "E-mail trocado.",
+    "erroEmail": {
+      "invalido": "Esse e-mail não é válido.",
+      "emUso": "Já existe uma conta com esse e-mail.",
+      "negado": "Não deu certo. Tente de novo."
+    },
+    "senhaTemporaria": "Gerar senha temporária",
+    "confirmarSenha": "Confirmar: trocar a senha",
+    "senhaAviso": "Anote agora: esta senha não aparece de novo. A conta foi desconectada.",
+    "copiar": "Copiar",
+    "copiada": "Senha copiada.",
+    "desconectar": "Desconectar",
+    "desconectado": "{nome} foi desconectado de todos os aparelhos.",
+    "bloquear": "Bloquear",
+    "desbloquear": "Desbloquear",
+    "bloqueado": "{nome} foi bloqueado.",
+    "desbloqueado": "{nome} foi desbloqueado.",
+    "confirmar": "Confirmar",
+    "erro": "Não deu certo. Tente de novo.",
+    "registro": "Registro de ações",
+    "semRegistro": "Nada registrado ainda.",
+    "acao": {
+      "TEMP_PASSWORD": "{admin} gerou uma senha temporária para {alvo}",
+      "EMAIL_CHANGED": "{admin} trocou o e-mail de {alvo}",
+      "SIGNED_OUT": "{admin} desconectou {alvo}",
+      "BLOCKED": "{admin} bloqueou {alvo}",
+      "UNBLOCKED": "{admin} desbloqueou {alvo}"
+    }
   }
 }

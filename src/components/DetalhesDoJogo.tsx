@@ -5,6 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { buscarJogoPorSlug, urlCapa } from "@/lib/jogos";
 import { AcaoBiblioteca } from "./AcaoBiblioteca";
 import { ChipNota } from "./ChipNota";
+import { DiscussaoDoJogo } from "./DiscussaoDoJogo";
 import { FundoDoJogo } from "./FundoDoJogo";
 
 const classeEtiqueta =
@@ -202,6 +203,15 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
             </section>
           )}
         </div>
+
+        {/* O que estão falando sobre este jogo */}
+        <Suspense
+          fallback={
+            <div className="h-40 animate-pulse rounded-cartao bg-cartao" />
+          }
+        >
+          <DiscussaoDoJogo gameId={jogo.id} />
+        </Suspense>
 
       {/* Fonte dos dados (o IGDB pede essa atribuição) */}
       <p className="text-xs text-texto-suave">

@@ -3,18 +3,28 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
+import {
+  abrirNotificacoes,
+  contarNotificacoesNovas,
+  type ItemDeNotificacao,
+} from "@/lib/acoes-notificacoes";
 import { contarPedidosPendentes } from "@/lib/acoes-pedidos";
 import { Link, usePathname } from "@/i18n/navigation";
 import { IconePixel } from "./IconePixel";
 
-// Sino do topo: mostra quantos pedidos para seguir esperam resposta e leva até eles.
-// Hoje é a única notificação; outras entram nesta mesma lista depois.
+// Sino do topo: pedidos para seguir que esperam resposta, respostas às suas
+// publicações e marcações com @.
 export function Notificacoes() {
   const t = useTranslations("Notificacoes");
   const { data: sessao } = authClient.useSession();
   const pathname = usePathname();
   const [aberto, setAberto] = useState(false);
   const [pedidos, setPedidos] = useState(0);
+  const [novas, setNovas] = useState(0);
+  const [lista, setLista] = useState<ItemDeNotificacao[]>([]);
+  const [estado, setEstado] = useState<"carregando" | "erro" | "pronto">(
+    "pronto",
+  );
   const raiz = useRef<HTMLDivElement>(null);
   const idDaPessoa = sessao?.user.id;
 
@@ -27,6 +37,9 @@ export function Notificacoes() {
     function atualizar() {
       contarPedidosPendentes().then((total) => {
         if (ativo) setPedidos(total);
+      });
+      contarNotificacoesNovas().then((total) => {
+        if (ativo) setNovas(total);
       });
     }
 
@@ -60,7 +73,23 @@ export function Notificacoes() {
     };
   }, [aberto]);
 
-  const total = idDaPessoa ? pedidos : 0;
+  const total = idDaPessoa ? pedidos + novas : 0;
+
+  function alternar() {
+    setAberto(!aberto);
+    // Abrir o sino marca as publicações como vistas
+    if (!aberto && idDaPessoa) {
+      setEstado("carregando");
+      abrirNotificacoes()
+        .then((itens) => {
+          setLista(itens);
+          setNovas(0);
+          setEstado("pronto");
+        })
+        // Erro não pode parecer "nada novo"
+        .catch(() => setEstado("erro"));
+    }
+  }
 
   return (
     <div ref={raiz} className="relative">
@@ -69,7 +98,7 @@ export function Notificacoes() {
         aria-label={total > 0 ? t("abrirComNovas", { total }) : t("abrir")}
         aria-haspopup="dialog"
         aria-expanded={aberto}
-        onClick={() => setAberto(!aberto)}
+        onClick={alternar}
         className="relative flex size-10 items-center justify-center rounded-full bg-cartao text-texto shadow-suave"
       >
         <IconePixel nome="sino" tamanho={20} />
@@ -95,19 +124,50 @@ export function Notificacoes() {
             <p className="px-1 py-2 text-sm text-texto-suave">
               {t("entrarParaVer")}
             </p>
-          ) : total === 0 ? (
-            <p className="px-1 py-2 text-sm text-texto-suave">
-              {t("semNovidades")}
-            </p>
           ) : (
-            <Link
-              href="/configuracoes?secao=privacidade"
-              onClick={() => setAberto(false)}
-              className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-cartao-2 px-3 text-sm font-semibold text-texto"
-            >
-              <span>{t("pedidos", { total })}</span>
-              <span className="text-primaria-clara">{t("ver")}</span>
-            </Link>
+            <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+              {pedidos > 0 && (
+                <Link
+                  href="/configuracoes?secao=privacidade"
+                  onClick={() => setAberto(false)}
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-cartao-2 px-3 text-sm font-semibold text-texto"
+                >
+                  <span>{t("pedidos", { total: pedidos })}</span>
+                  <span className="text-primaria-clara">{t("ver")}</span>
+                </Link>
+              )}
+              {lista.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/comunidade/${item.postId}`}
+                  onClick={() => setAberto(false)}
+                  className={`flex min-h-11 flex-col justify-center rounded-xl px-3 py-2 text-sm ${
+                    item.nova ? "bg-cartao-2" : ""
+                  }`}
+                >
+                  <span className="font-semibold text-texto">
+                    {t(item.tipo === "REPLY" ? "respondeu" : "marcou", {
+                      nome: item.nome,
+                    })}
+                  </span>
+                  <span className="truncate text-xs text-texto-suave">
+                    {item.trecho}
+                  </span>
+                </Link>
+              ))}
+              {(estado !== "pronto" ||
+                (pedidos === 0 && lista.length === 0)) && (
+                <p className="px-1 py-2 text-sm text-texto-suave">
+                  {t(
+                    estado === "carregando"
+                      ? "carregando"
+                      : estado === "erro"
+                        ? "erro"
+                        : "semNovidades",
+                  )}
+                </p>
+              )}
+            </div>
           )}
         </div>
       )}

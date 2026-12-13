@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { meuPapel } from "@/lib/acoes-admin";
+import { contarDenunciasPendentes } from "@/lib/acoes-moderacao";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
@@ -61,11 +62,18 @@ export function MenuUsuario() {
   // Guarda de quem é o cargo: se trocar de conta, o selo some sozinho
   const [cargo, setCargo] = useState<{ id: string; papel: Papel } | null>(null);
   const meuId = sessao?.user.id;
+  const [pendentes, setPendentes] = useState(0);
 
   useEffect(() => {
     if (!meuId) return;
     meuPapel().then((papel) => setCargo({ id: meuId, papel }));
   }, [meuId]);
+
+  // Conta de novo a cada vez que o menu abre
+  useEffect(() => {
+    if (!aberto) return;
+    contarDenunciasPendentes().then(setPendentes);
+  }, [aberto]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -171,6 +179,25 @@ export function MenuUsuario() {
               {t(item.chave)}
             </Link>
           ))}
+
+          {papel && papel !== "USUARIO" && (
+            <Link
+              href="/moderacao"
+              role="menuitem"
+              onClick={() => setAberto(false)}
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+            >
+              <Icone>
+                <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+              </Icone>
+              {t("moderacao")}
+              {pendentes > 0 && (
+                <span className="ml-auto rounded-full bg-primaria px-2 text-xs font-bold text-sobre-primaria">
+                  {pendentes}
+                </span>
+              )}
+            </Link>
+          )}
 
           {papel === "ADMIN" && (
             <Link

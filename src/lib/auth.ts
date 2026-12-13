@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins";
 import { prisma } from "./prisma";
@@ -31,6 +32,25 @@ export const auth = betterAuth({
     discord: {
       clientId: process.env.DISCORD_CLIENT_ID as string,
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
+    },
+  },
+  // Conta bloqueada não ganha sessão nova, seja qual for o jeito de entrar
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (sessao) => {
+          const pessoa = await prisma.user.findUnique({
+            where: { id: sessao.userId },
+            select: { blockedAt: true },
+          });
+          if (pessoa?.blockedAt) {
+            throw new APIError("FORBIDDEN", {
+              code: "CONTA_BLOQUEADA",
+              message: "CONTA_BLOQUEADA",
+            });
+          }
+        },
+      },
     },
   },
   account: {

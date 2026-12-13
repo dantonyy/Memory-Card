@@ -3,14 +3,20 @@ import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { agruparAtividades } from "@/lib/agrupar-atividades";
+import { ehModerador } from "@/lib/admin";
+import { buscarPostagens } from "@/lib/buscar-postagens";
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
+import { AbasDeAtividades } from "./AbasDeAtividades";
 import { ChipNota } from "./ChipNota";
 import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
+import { EstadoVazio } from "./EstadoVazio";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
+import { itensDasPostagens } from "./itensDasPostagens";
 import { ListaComVerMais } from "./ListaComVerMais";
 
-// "Atividades": tudo o que a pessoa fez, da mais nova para a mais velha.
+// "Atividades" (o que a pessoa fez) e "Publicações" (o que ela escreveu).
 // Quem chama já barrou o perfil privado. Aqui valem as outras regras para visitantes:
 // atividade desligada = nada; biblioteca privada = nada que fale de jogos.
 export async function AtividadesDoPerfil({
@@ -26,12 +32,30 @@ export async function AtividadesDoPerfil({
     getFormatter(),
     prisma.user.findUnique({
       where: { id: pessoaId },
-      select: { activityPublic: true, libraryPublic: true },
+      select: { name: true, activityPublic: true, libraryPublic: true },
     }),
   ]);
-  if (!pessoa || (!souEu && !pessoa.activityPublic)) return null;
+  if (!pessoa) return null;
 
-  const atividades = await prisma.activity.findMany({
+  // Publicações são sempre de propósito: não dependem de "Mostrar minha atividade"
+  const veAtividades = souEu || pessoa.activityPublic;
+  const sessao = await obterSessao();
+  const meuId = sessao?.user.id ?? null;
+  // Guardados e Respondidas são só do próprio dono
+  const [postagens, moderador, guardadas, respondidas] = await Promise.all([
+    buscarPostagens(meuId, { authorId: pessoaId }),
+    ehModerador(),
+    souEu
+      ? buscarPostagens(meuId, { votes: { some: { userId: pessoaId } } })
+      : [],
+    souEu
+      ? buscarPostagens(meuId, {
+          replies: { some: { authorId: pessoaId, hiddenAt: null } },
+        })
+      : [],
+  ]);
+
+  const atividades = !veAtividades ? [] : await prisma.activity.findMany({
     where: {
       actorId: pessoaId,
       ...(souEu ? {} : { isPublic: true }),
@@ -59,7 +83,26 @@ export async function AtividadesDoPerfil({
     },
   });
 
-  if (atividades.length === 0) return null;
+  const nome = pessoa.name.split(" ")[0];
+  if (
+    atividades.length === 0 &&
+    postagens.length === 0 &&
+    guardadas.length === 0 &&
+    respondidas.length === 0
+  ) {
+    return (
+      <EstadoVazio
+        icone="comunidade"
+        titulo={souEu ? t("vazioMeuTitulo") : t("vazioTitulo", { nome })}
+        texto={souEu ? t("vazioMeuTexto") : t("vazioTexto")}
+        acao={
+          souEu
+            ? { href: "/comunidade", rotulo: t("vazioMeuBotao") }
+            : undefined
+        }
+      />
+    );
+  }
 
   // Depois das leituras do banco, para o Cache Components aceitar o "agora"
   const agora = new Date();
@@ -174,12 +217,98 @@ export async function AtividadesDoPerfil({
     };
   });
 
+  const [itensPublicados, itensGuardados, itensRespondidos] = await Promise.all(
+    [
+      itensDasPostagens(postagens, { meuId, moderador }),
+      itensDasPostagens(guardadas, { meuId, moderador }),
+      // Já abertas, para a pessoa ver o que respondeu
+      itensDasPostagens(respondidas, { meuId, moderador, abertas: true }),
+    ],
+  );
+  const abaDePublicacoes = {
+    chave: "publicacoes",
+    rotulo: t("publicacoesTitulo"),
+    conteudo:
+      itensPublicados.length > 0 ? (
+        <ListaComVerMais
+          itens={itensPublicados}
+          rotuloVerMais={t("atividadesVerMais")}
+        />
+      ) : (
+        <EstadoVazio
+          icone="comunidade"
+          titulo={t("semPublicacoes")}
+          acao={
+            souEu
+              ? { href: "/comunidade", rotulo: t("vazioMeuBotao") }
+              : undefined
+          }
+        />
+      ),
+  };
+  const abaDeAtividades = {
+    chave: "atividades",
+    rotulo: t("atividadesTitulo"),
+    conteudo:
+      itens.length > 0 ? (
+        <ListaComVerMais itens={itens} rotuloVerMais={t("atividadesVerMais")} />
+      ) : (
+        <EstadoVazio icone="jogos" titulo={t("semAtividades")} />
+      ),
+  };
+
+  // Abas que só o dono vê
+  const abaPrivada = (
+    chave: string,
+    rotulo: string,
+    lista: typeof itensPublicados,
+    vazio: string,
+  ) => ({
+    chave,
+    rotulo,
+    conteudo: (
+      <>
+        <p className="text-xs text-texto-suave">{t("soVoceVeAba")}</p>
+        {lista.length > 0 ? (
+          <ListaComVerMais
+            itens={lista}
+            rotuloVerMais={t("atividadesVerMais")}
+          />
+        ) : (
+          <EstadoVazio icone="comunidade" titulo={vazio} />
+        )}
+      </>
+    ),
+  });
+
   return (
-    <section aria-labelledby="atividades-titulo" className="flex flex-col gap-3">
-      <h2 id="atividades-titulo" className="font-display text-lg font-bold">
-        {t("atividadesTitulo")}
-      </h2>
-      <ListaComVerMais itens={itens} rotuloVerMais={t("atividadesVerMais")} />
-    </section>
+    <AbasDeAtividades
+      // Sem publicações, abre direto nas atividades
+      inicial={
+        itensPublicados.length === 0 && itens.length > 0
+          ? "atividades"
+          : "publicacoes"
+      }
+      abas={[
+        abaDePublicacoes,
+        ...(veAtividades ? [abaDeAtividades] : []),
+        ...(souEu
+          ? [
+              abaPrivada(
+                "guardados",
+                t("guardadosTitulo"),
+                itensGuardados,
+                t("semGuardados"),
+              ),
+              abaPrivada(
+                "respondidas",
+                t("respondidasTitulo"),
+                itensRespondidos,
+                t("semRespondidas"),
+              ),
+            ]
+          : []),
+      ]}
+    />
   );
 }

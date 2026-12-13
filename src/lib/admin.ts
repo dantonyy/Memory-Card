@@ -16,3 +16,8 @@ export async function buscarMeuPapel(): Promise<Papel> {
 export async function ehAdmin(): Promise<boolean> {
   return (await buscarMeuPapel()) === "ADMIN";
 }
+
+// Quem modera a Comunidade: moderadores e administradores
+export async function ehModerador(): Promise<boolean> {
+  return (await buscarMeuPapel()) !== "USUARIO";
+}

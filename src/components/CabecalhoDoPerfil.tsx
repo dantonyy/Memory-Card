@@ -91,6 +91,11 @@ export async function CabecalhoDoPerfil({
   const podeVer =
     pessoa.profilePublic || souEu || minhaLigacao?.status === "ACCEPTED";
 
+  // O que a moderação ocultou não conta
+  const publicacoes = await prisma.post.count({
+    where: { authorId: pessoa.id, hiddenAt: null },
+  });
+
   const arroba = pessoa.displayUsername ?? pessoa.username;
   const caminhoDoPerfil = `/u/${usuario.toLowerCase()}`;
 
@@ -135,6 +140,10 @@ export async function CabecalhoDoPerfil({
             })}
           </p>
           <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+            <span>
+              <strong>{publicacoes}</strong>{" "}
+              {t("publicacoesContador", { total: publicacoes })}
+            </span>
             {contador(
               `${caminhoDoPerfil}/seguidores`,
               pessoa._count.followers,

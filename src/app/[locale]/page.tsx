@@ -1,6 +1,7 @@
 import { Suspense, ViewTransition } from "react";
 import { getTranslations } from "next-intl/server";
 import { AtividadeDeAmigos } from "@/components/AtividadeDeAmigos";
+import { ComunidadeNoInicio } from "@/components/ComunidadeNoInicio";
 import { ContinuarJogando } from "@/components/ContinuarJogando";
 import { InicioVisitante } from "@/components/InicioVisitante";
 import { Indicados } from "@/components/Indicados";
@@ -47,7 +48,18 @@ function Bloco({
 // Quem entrou vê o seu painel; visitante vê a apresentação do site
 async function Conteudo() {
   const sessao = await obterSessao();
-  if (!sessao) return <InicioVisitante />;
+  if (!sessao) {
+    return (
+      <>
+        <InicioVisitante />
+        <div className="mt-8">
+          <Bloco altura="h-[320px]">
+            <ComunidadeNoInicio />
+          </Bloco>
+        </div>
+      </>
+    );
+  }
 
   const t = await getTranslations("Inicio");
 

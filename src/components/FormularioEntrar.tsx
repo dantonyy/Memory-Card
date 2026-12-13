@@ -33,7 +33,9 @@ export function FormularioEntrar() {
     setEnviando(false);
 
     if (error) {
-      setErro(t("erroCredenciais"));
+      setErro(
+        t(error.code === "CONTA_BLOQUEADA" ? "bloqueada" : "erroCredenciais"),
+      );
       return;
     }
 

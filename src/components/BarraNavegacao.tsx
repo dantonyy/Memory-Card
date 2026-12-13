@@ -11,6 +11,7 @@ const itens: { href: string; chave: string; icone: NomeIcone }[] = [
   { href: "/", chave: "inicio", icone: "inicio" },
   { href: "/jogos", chave: "jogos", icone: "jogos" },
   { href: "/registrar", chave: "registrar", icone: "mais" },
+  { href: "/comunidade", chave: "comunidade", icone: "comunidade" },
   { href: "/perfil", chave: "perfil", icone: "perfil" },
 ];
 
@@ -73,9 +74,9 @@ export function BarraNavegacao() {
   return (
     <nav
       aria-label={t("principal")}
-      className="fixed inset-x-4 bottom-4 z-40 rounded-full bg-cartao-2 p-1.5 shadow-[0_8px_24px_var(--sombra)] md:hidden"
+      className="fixed inset-x-3 bottom-4 z-40 rounded-full bg-cartao-2 p-1.5 shadow-[0_8px_24px_var(--sombra)] md:hidden"
     >
-      <ul className="grid grid-cols-4 gap-1">
+      <ul className="grid grid-cols-5 gap-0.5">
         {itens.map((item) => {
           const ativo = item.href === hrefAtivo;
           const acao = item.href === "/registrar";
@@ -85,7 +86,7 @@ export function BarraNavegacao() {
               <Link
                 href={item.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] ${
+                className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[10px] ${
                   ativo
                     ? "bg-primaria font-bold text-sobre-primaria"
                     : acao

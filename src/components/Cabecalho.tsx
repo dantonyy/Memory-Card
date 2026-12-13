@@ -13,6 +13,7 @@ const DESTINOS_DA_BUSCA = [
   { chave: "inicio", href: "/" },
   { chave: "jogos", href: "/jogos" },
   { chave: "biblioteca", href: "/biblioteca" },
+  { chave: "comunidade", href: "/comunidade" },
   { chave: "configuracoes", href: "/configuracoes" },
   { chave: "aparencia", href: "/configuracoes" },
   { chave: "conexoes", href: "/configuracoes?secao=conexoes" },
@@ -44,6 +45,12 @@ export async function Cabecalho() {
       <div className="hidden md:block">
         <Suspense fallback={null}>
           <LinkDoTopo href="/jogos" texto={t("jogos")} />
+        </Suspense>
+      </div>
+
+      <div className="hidden md:block">
+        <Suspense fallback={null}>
+          <LinkDoTopo href="/comunidade" texto={t("comunidade")} />
         </Suspense>
       </div>
 

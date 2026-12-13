@@ -1,0 +1,241 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { ehModerador } from "./admin";
+import { filtroDeVisibilidade } from "./buscar-postagens";
+import {
+  extrairMencoes,
+  TAGS_DE_POSTAGEM,
+  TAMANHO_DA_POSTAGEM,
+  TAMANHO_DA_RESPOSTA,
+} from "./postagens";
+import { prisma } from "./prisma";
+import { obterSessao } from "./sessao";
+
+// Contra enxurrada: no máximo 5 publicações a cada 5 minutos
+const LIMITE = 5;
+const JANELA_MS = 5 * 60 * 1000;
+
+export type ResultadoPostagem =
+  | { ok: true }
+  | { ok: false; erro: "login" | "invalido" | "devagar" };
+
+export async function criarPostagem(dados: {
+  texto: string;
+  gameId: number | null;
+  tag: string | null;
+}): Promise<ResultadoPostagem> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+
+  const texto = typeof dados?.texto === "string" ? dados.texto.trim() : "";
+  if (!texto || texto.length > TAMANHO_DA_POSTAGEM) {
+    return { ok: false, erro: "invalido" };
+  }
+
+  let gameId: number | null = null;
+  if (dados.gameId !== null) {
+    if (!Number.isInteger(dados.gameId)) return { ok: false, erro: "invalido" };
+    const jogo = await prisma.game.findUnique({
+      where: { id: dados.gameId },
+      select: { id: true },
+    });
+    if (!jogo) return { ok: false, erro: "invalido" };
+    gameId = jogo.id;
+  }
+  const tag = TAGS_DE_POSTAGEM.find((valor) => valor === dados.tag) ?? null;
+
+  const authorId = sessao.user.id;
+  const recentes = await prisma.post.count({
+    where: { authorId, createdAt: { gte: new Date(Date.now() - JANELA_MS) } },
+  });
+  if (recentes >= LIMITE) return { ok: false, erro: "devagar" };
+
+  const post = await prisma.post.create({
+    data: { authorId, text: texto, gameId, tag },
+    select: { id: true },
+  });
+  await notificar({ actorId: authorId, postId: post.id, texto });
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}
+
+// Quem escreveu apaga; o administrador também, para moderar
+export async function apagarPostagem(id: number): Promise<{ ok: boolean }> {
+  const sessao = await obterSessao();
+  if (!sessao || !Number.isInteger(id)) return { ok: false };
+
+  const moderador = await ehModerador();
+  const { count } = await prisma.post.deleteMany({
+    where: { id, ...(moderador ? {} : { authorId: sessao.user.id }) },
+  });
+
+  revalidatePath("/", "layout");
+
+  return { ok: count > 0 };
+}
+
+// Avisa quem foi marcado com @ e, numa resposta, o autor da publicação
+// (sem "export": num arquivo "use server", o que é exportado vira endereço público)
+async function notificar({
+  actorId,
+  postId,
+  replyId,
+  respondido,
+  texto,
+}: {
+  actorId: string;
+  postId: number;
+  replyId?: number;
+  // Autor da resposta que foi respondida, num fio
+  respondido?: string;
+  texto: string;
+}) {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { authorId: true, author: { select: { profilePublic: true } } },
+  });
+  if (!post) return;
+
+  const destinos = new Map<string, "MENTION" | "REPLY">();
+  const nomes = extrairMencoes(texto).slice(0, 10);
+  if (nomes.length > 0) {
+    const marcados = await prisma.user.findMany({
+      where: { username: { in: nomes } },
+      select: { id: true },
+    });
+    for (const pessoa of marcados) destinos.set(pessoa.id, "MENTION");
+  }
+  if (respondido) destinos.set(respondido, "MENTION");
+  if (replyId) destinos.set(post.authorId, "REPLY");
+  destinos.delete(actorId);
+
+  // Perfil privado: quem não pode ver a publicação não é avisado
+  if (!post.author.profilePublic && destinos.size > 0) {
+    const aceitos = await prisma.follow.findMany({
+      where: {
+        followingId: post.authorId,
+        followerId: { in: [...destinos.keys()] },
+        status: "ACCEPTED",
+      },
+      select: { followerId: true },
+    });
+    const podem = new Set([post.authorId, ...aceitos.map((f) => f.followerId)]);
+    for (const id of destinos.keys()) {
+      if (!podem.has(id)) destinos.delete(id);
+    }
+  }
+  if (destinos.size === 0) return;
+
+  await prisma.notification.createMany({
+    data: [...destinos].map(([userId, type]) => ({
+      userId,
+      actorId,
+      type,
+      postId,
+      replyId,
+    })),
+  });
+}
+
+// A publicação existe e eu posso vê-la?
+async function podeVer(postId: number, meuId: string) {
+  if (!Number.isInteger(postId)) return false;
+  const post = await prisma.post.findFirst({
+    where: { id: postId, ...filtroDeVisibilidade(meuId) },
+    select: { id: true },
+  });
+  return post !== null;
+}
+
+export async function criarResposta(
+  postId: number,
+  resposta: string,
+  respostaId: number | null = null,
+): Promise<ResultadoPostagem> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+  const authorId = sessao.user.id;
+
+  const texto = typeof resposta === "string" ? resposta.trim() : "";
+  if (
+    !texto ||
+    texto.length > TAMANHO_DA_RESPOSTA ||
+    !(await podeVer(postId, authorId))
+  ) {
+    return { ok: false, erro: "invalido" };
+  }
+
+  const recentes = await prisma.postReply.count({
+    where: { authorId, createdAt: { gte: new Date(Date.now() - JANELA_MS) } },
+  });
+  if (recentes >= LIMITE * 4) return { ok: false, erro: "devagar" };
+
+  // Resposta a uma resposta: fica no fio da primeira (um nível só)
+  let parentId: number | null = null;
+  let respondido: string | undefined;
+  if (respostaId !== null) {
+    if (!Number.isInteger(respostaId)) return { ok: false, erro: "invalido" };
+    const alvo = await prisma.postReply.findFirst({
+      where: { id: respostaId, postId, hiddenAt: null },
+      select: { id: true, parentId: true, authorId: true },
+    });
+    if (!alvo) return { ok: false, erro: "invalido" };
+    parentId = alvo.parentId ?? alvo.id;
+    respondido = alvo.authorId;
+  }
+
+  const criada = await prisma.postReply.create({
+    data: { postId, authorId, text: texto, parentId },
+    select: { id: true },
+  });
+  await notificar({
+    actorId: authorId,
+    postId,
+    replyId: criada.id,
+    respondido,
+    texto,
+  });
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}
+
+export async function apagarResposta(id: number): Promise<{ ok: boolean }> {
+  const sessao = await obterSessao();
+  if (!sessao || !Number.isInteger(id)) return { ok: false };
+
+  const moderador = await ehModerador();
+  const { count } = await prisma.postReply.deleteMany({
+    where: { id, ...(moderador ? {} : { authorId: sessao.user.id }) },
+  });
+
+  revalidatePath("/", "layout");
+
+  return { ok: count > 0 };
+}
+
+// Dá ou tira o upvote
+export async function alternarVoto(postId: number): Promise<{ ok: boolean }> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false };
+  const userId = sessao.user.id;
+  if (!(await podeVer(postId, userId))) return { ok: false };
+
+  const { count } = await prisma.postVote.deleteMany({
+    where: { postId, userId },
+  });
+  if (count === 0) {
+    await prisma.postVote.createMany({
+      data: [{ postId, userId }],
+      skipDuplicates: true,
+    });
+  }
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}

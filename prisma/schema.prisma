@@ -45,6 +45,7 @@ model Game {
   companies      GameCompany[]
   libraryEntries LibraryEntry[]
   activities     Activity[]
+  posts          Post[]
 
   @@map("games")
 }
@@ -278,6 +279,8 @@ model User {
   hiddenBadges         String[] @default([])
   // Jogos que a pessoa removeu da biblioteca: a importação da Steam não os traz de volta
   removedGameIds       Int[]    @default([])
+  // Bloqueada pela administração: não consegue entrar (nada é apagado)
+  blockedAt            DateTime?
   // Cor de destaque do site escolhida pela pessoa (chave de uma lista fixa no código;
   // nulo = violeta, a cor padrão). Acompanha a conta entre dispositivos.
   corDoSite            String?
@@ -304,6 +307,12 @@ model User {
   following           Follow[]             @relation("Following")
   followers           Follow[]             @relation("Followers")
   activities          Activity[]           @relation("ActivityActor")
+  posts               Post[]
+  postReplies         PostReply[]
+  postVotes           PostVote[]
+  reports             Report[]
+  notifications       Notification[]       @relation("NotificationRecipient")
+  notificationsSent   Notification[]       @relation("NotificationActor")
   targetedBy          Activity[]           @relation("ActivityTarget")
   externalAccounts    ExternalAccount[]
   estatisticas        PerfilEstatistica[]
@@ -585,4 +594,174 @@ model SiteStatDaily {
   updatedAt           DateTime @updatedAt
 
   @@map("site_stat_daily")
+}
+
+enum PostTag {
+  QUESTION // Dúvida
+  TIP // Dica
+  ACHIEVEMENT // Conquista
+}
+
+// Publicação da Comunidade. Só texto; o jogo e a tag são opcionais.
+model Post {
+  id        Int      @id @default(autoincrement())
+  authorId  String
+  text      String
+  gameId    Int?
+  tag       PostTag?
+  createdAt DateTime @default(now())
+  // Ocultada pela moderação: some do site, mas dá para restaurar
+  hiddenAt  DateTime?
+
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  game   Game? @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  replies       PostReply[]
+  votes         PostVote[]
+  notifications Notification[]
+  reach         PostReach[]
+  reports       Report[]
+
+  @@index([createdAt])
+  @@index([gameId, createdAt])
+  @@index([authorId, createdAt])
+  @@map("posts")
+}
+
+// Resposta a uma publicação (uma fila só, sem resposta dentro de resposta)
+model PostReply {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  authorId  String
+  text      String
+  createdAt DateTime @default(now())
+  hiddenAt  DateTime?
+  // Preenchido quando é resposta de uma resposta (um nível só de fio).
+  // Se a resposta de cima for apagada, as de baixo sobem em vez de sumir.
+  parentId  Int?
+
+  parent        PostReply?     @relation("ReplyThread", fields: [parentId], references: [id], onDelete: SetNull)
+  children      PostReply[]    @relation("ReplyThread")
+  post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+  reports       Report[]
+
+  @@index([postId, createdAt])
+  @@map("post_replies")
+}
+
+// Upvote: no máximo um por pessoa em cada publicação
+model PostVote {
+  postId    Int
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@map("post_votes")
+}
+
+enum NotificationType {
+  MENTION // marcaram você com @
+  REPLY // responderam sua publicação
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    String // quem recebe
+  actorId   String // quem causou
+  type      NotificationType
+  postId    Int
+  replyId   Int?
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+
+  user  User       @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor User       @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  post  Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reply PostReply? @relation(fields: [replyId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+enum ReachKind {
+  SHARE // clicou em compartilhar
+  VISIT // chegou pelo link compartilhado
+}
+
+// Alcance de uma publicação: conta no máximo uma vez por pessoa (ou navegador) por dia
+model PostReach {
+  postId    Int
+  kind      ReachKind
+  visitor   String // id de quem está logado, ou um código aleatório do navegador
+  day       String // AAAA-MM-DD, no horário de Brasília
+  channel   String // link, whatsapp, x ou app
+  createdAt DateTime  @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, kind, visitor, day])
+  @@map("post_reach")
+}
+
+enum ReportReason {
+  SPAM
+  OFFENSIVE // ofensa ou assédio
+  SPOILER
+  OTHER
+}
+
+enum ReportOutcome {
+  HIDDEN // o conteúdo foi ocultado
+  DISMISSED // o conteúdo foi mantido
+}
+
+// Denúncia de uma publicação (replyId vazio) ou de uma resposta
+model Report {
+  id           Int            @id @default(autoincrement())
+  reporterId   String
+  postId       Int
+  replyId      Int?
+  reason       ReportReason
+  createdAt    DateTime       @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?
+  outcome      ReportOutcome?
+
+  reporter User       @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  post     Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reply    PostReply? @relation(fields: [replyId], references: [id], onDelete: Cascade)
+
+  @@index([resolvedAt, createdAt])
+  @@index([postId, replyId])
+  @@map("reports")
+}
+
+enum AdminAction {
+  TEMP_PASSWORD
+  EMAIL_CHANGED
+  SIGNED_OUT
+  BLOCKED
+  UNBLOCKED
+}
+
+// Registro do que os administradores fizeram nas contas. Sem relação com User de
+// propósito: o registro continua mesmo que uma das contas deixe de existir.
+model AdminLog {
+  id         Int         @id @default(autoincrement())
+  adminId    String
+  adminName  String
+  targetId   String
+  targetName String
+  action     AdminAction
+  detail     String?
+  createdAt  DateTime    @default(now())
+
+  @@index([createdAt])
+  @@map("admin_log")
 }

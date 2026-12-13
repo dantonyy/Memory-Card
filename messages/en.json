@@ -35,7 +35,8 @@
     "biblioteca": "Library",
     "perfil": "Profile",
     "registrar": "Log",
-    "registrarJogo": "Log a game"
+    "registrarJogo": "Log a game",
+    "comunidade": "Community"
   },
   "MenuUsuario": {
     "abrir": "Open user menu",
@@ -45,7 +46,8 @@
     "conexoes": "Connections",
     "sair": "Sign out",
     "entrar": "Sign in",
-    "admin": "Admin"
+    "admin": "Admin",
+    "moderacao": "Moderation"
   },
   "Inicio": {
     "titulo": "Home",
@@ -92,7 +94,11 @@
     "lancamentos": "New releases",
     "indicados": "Picked for you",
     "porqueCurte": "Because you like {genero}",
-    "maisAvaliados": "Top rated"
+    "maisAvaliados": "Top rated",
+    "feedComunidade": "Community",
+    "feedVazio": "Nothing here yet. Follow people or post in the Community.",
+    "feedSemPublicacoes": "No posts yet.",
+    "feedVerComunidade": "Open Community"
   },
   "Jogo": {
     "lancamento": "Release",
@@ -166,7 +172,8 @@
     "enviando": "Signing in...",
     "criarConta": "Create an account",
     "erroCredenciais": "Incorrect email, username or password.",
-    "esqueciSenha": "Forgot my password"
+    "esqueciSenha": "Forgot my password",
+    "bloqueada": "This account is blocked. Contact the administrators."
   },
   "Social": {
     "discord": "Continue with Discord",
@@ -290,6 +297,10 @@
       "conexoes": {
         "rotulo": "Connections",
         "palavras": "steam discord link connect accounts import"
+      },
+      "comunidade": {
+        "rotulo": "Community",
+        "palavras": "community discussion posts forum"
       }
     },
     "pessoas": "People"
@@ -517,7 +528,22 @@
     "vitrineNota": "Rating",
     "vitrineConquistas": "{feitas} of {total} achievements",
     "abaConquistas": "Achievements",
-    "soVoceVe": "only you see this"
+    "soVoceVe": "only you see this",
+    "publicacoesTitulo": "Posts",
+    "semPublicacoes": "No posts yet.",
+    "semAtividades": "No activity yet.",
+    "vazioTitulo": "{nome} is just getting started",
+    "vazioTexto": "Posts and activity will show up here.",
+    "vazioMeuTitulo": "Your profile is waiting for its first story",
+    "vazioMeuTexto": "Share what you're playing or ask the Community a question.",
+    "vazioMeuBotao": "Write a post",
+    "ultimosJogos": "In the library",
+    "publicacoesContador": "{total, plural, one {post} other {posts}}",
+    "guardadosTitulo": "Saved",
+    "respondidasTitulo": "Replied",
+    "semGuardados": "You haven't saved any post yet.",
+    "semRespondidas": "You haven't replied to anyone yet.",
+    "soVoceVeAba": "Only you see this tab."
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",
@@ -928,7 +954,11 @@
     "semNovidades": "Nothing new here.",
     "entrarParaVer": "Sign in to see your notifications.",
     "pedidos": "{total, plural, one {# follow request} other {# follow requests}}",
-    "ver": "View"
+    "ver": "View",
+    "respondeu": "{nome} replied to your post",
+    "marcou": "{nome} mentioned you",
+    "carregando": "Loading…",
+    "erro": "Couldn't load. Close and open again."
   },
   "FotoDoPerfil": {
     "titulo": "Profile photo",
@@ -1056,7 +1086,9 @@
     },
     "mostrarNaInicial": "Show on the home page",
     "mostrarSim": "Visitors can see the site numbers.",
-    "mostrarNao": "Hidden from the home page. Only this panel shows them."
+    "mostrarNao": "Hidden from the home page. Only this panel shows them.",
+    "usuarios": "Users",
+    "usuariosAjuda": "Temporary password, e-mail change, blocking and action log."
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1196,5 +1228,137 @@
     "salvo": "Date saved.",
     "nota": "Rating {nota}",
     "anteriores": "{total, plural, one {# earlier change} other {# earlier changes}}"
+  },
+  "Comunidade": {
+    "titulo": "Community",
+    "textoRotulo": "Your post",
+    "textoExemplo": "What's on your mind?",
+    "maisJogo": "+ Game",
+    "tirarJogo": "Remove {jogo}",
+    "buscarJogo": "Search a game by name…",
+    "nenhumJogo": "No games found.",
+    "tagRotulo": "Tag",
+    "semTag": "No tag",
+    "tag": {
+      "QUESTION": "Question",
+      "TIP": "Tip",
+      "ACHIEVEMENT": "Achievement"
+    },
+    "publicar": "Post",
+    "publicado": "Posted!",
+    "devagar": "Too many posts in a row. Wait a few minutes.",
+    "erro": "Something went wrong. Try again.",
+    "apagar": "Delete",
+    "apagarConfirmar": "Yes, delete",
+    "cancelar": "Cancel",
+    "apagado": "Post deleted.",
+    "entrarParaPublicar": "Sign in to post.",
+    "entrar": "Sign in",
+    "vazio": "No posts yet. Start the conversation!",
+    "verMais": "See more",
+    "discussao": "Discussion",
+    "tudo": "All",
+    "vazioJogo": "Nobody has talked about this yet. Be the first!",
+    "responder": "Reply",
+    "respostas": "{total, plural, =0 {Reply} one {# reply} other {# replies}}",
+    "respostaRotulo": "Your reply",
+    "respostaExemplo": "Write a reply…",
+    "respondido": "Reply sent!",
+    "entrarParaResponder": "Sign in to reply.",
+    "entrarParaVotar": "Sign in to keep posts.",
+    "recentes": "Newest",
+    "populares": "Most popular",
+    "noInicio": "From the community",
+    "verTudo": "See all",
+    "voltar": "Back to Community",
+    "naoEncontrada": "This post no longer exists or isn't available.",
+    "sugestoes": "People to mention",
+    "emDiscussao": "Games being discussed",
+    "voceEstaJogando": "You're playing",
+    "totalDePosts": "{total, plural, one {# post} other {# posts}}",
+    "falandoSobre": "Talking about",
+    "tirarFiltro": "See everything",
+    "guardar": "Keep",
+    "guardaram": "{total} kept it",
+    "compartilhar": "Share",
+    "copiarLink": "Copy link",
+    "linkCopiado": "Link copied!",
+    "maisOpcoes": "More options…",
+    "denunciar": "Report",
+    "denunciarMotivo": "Why are you reporting this?",
+    "denunciado": "Report sent. Moderators will review it.",
+    "motivo": {
+      "SPAM": "Spam",
+      "OFFENSIVE": "Abuse or harassment",
+      "SPOILER": "Spoiler",
+      "OTHER": "Other"
+    },
+    "apagarPergunta": "Delete this post?",
+    "apagarRespostaPergunta": "Delete this reply?",
+    "respondendoA": "Replying to {nome}"
+  },
+  "Moderacao": {
+    "titulo": "Moderation",
+    "pendentes": "Pending reports ({total})",
+    "semPendentes": "Nothing to review.",
+    "publicacaoDe": "Post by {nome}",
+    "respostaDe": "Reply by {nome}",
+    "denuncias": "{total, plural, one {# report} other {# reports}}: {motivos}",
+    "verContexto": "View conversation",
+    "ocultar": "Hide",
+    "ocultarConfirmar": "Confirm: hide",
+    "manter": "Keep",
+    "restaurar": "Restore",
+    "ocultados": "Hidden",
+    "erro": "Something went wrong. Try again.",
+    "feito": {
+      "OCULTAR": "Content hidden",
+      "MANTER": "Content kept",
+      "RESTAURAR": "Content restored"
+    }
+  },
+  "Usuarios": {
+    "buscar": "Search",
+    "buscarDica": "Name, @username or e-mail",
+    "contas": "{total, plural, one {# account} other {# accounts}}",
+    "comSenha": "E-mail and password",
+    "entraCom": "Signs in with: {formas}",
+    "criadaEm": "Created {data}",
+    "vistaEm": "Last seen {data}",
+    "voce": "This is your account. Use Settings.",
+    "outroAdmin": "To manage an administrator, remove the role first.",
+    "bloqueada": "Blocked",
+    "gerenciar": "Manage",
+    "fechar": "Close",
+    "email": "E-mail",
+    "trocarEmail": "Change e-mail",
+    "emailTrocado": "E-mail changed.",
+    "erroEmail": {
+      "invalido": "That e-mail is not valid.",
+      "emUso": "There is already an account with that e-mail.",
+      "negado": "Something went wrong. Try again."
+    },
+    "senhaTemporaria": "Create temporary password",
+    "confirmarSenha": "Confirm: change password",
+    "senhaAviso": "Write it down now: this password will not be shown again. The account was signed out.",
+    "copiar": "Copy",
+    "copiada": "Password copied.",
+    "desconectar": "Sign out",
+    "desconectado": "{nome} was signed out everywhere.",
+    "bloquear": "Block",
+    "desbloquear": "Unblock",
+    "bloqueado": "{nome} was blocked.",
+    "desbloqueado": "{nome} was unblocked.",
+    "confirmar": "Confirm",
+    "erro": "Something went wrong. Try again.",
+    "registro": "Action log",
+    "semRegistro": "Nothing logged yet.",
+    "acao": {
+      "TEMP_PASSWORD": "{admin} created a temporary password for {alvo}",
+      "EMAIL_CHANGED": "{admin} changed the e-mail of {alvo}",
+      "SIGNED_OUT": "{admin} signed out {alvo}",
+      "BLOCKED": "{admin} blocked {alvo}",
+      "UNBLOCKED": "{admin} unblocked {alvo}"
+    }
   }
 }

@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { ehModerador } from "@/lib/admin";
 import { buscarAtividadeDeQuemSegue } from "@/lib/biblioteca";
+import { buscarPostagens } from "@/lib/buscar-postagens";
 import { urlCapa } from "@/lib/jogos";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
@@ -10,15 +12,20 @@ import { ChipNota } from "./ChipNota";
 import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
 import { FiltroDoFeed } from "./FiltroDoFeed";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
+import { itensDasPostagens } from "./itensDasPostagens";
 import { SeloDeCargo } from "./SeloDeCargo";
 
 export async function AtividadeDeAmigos() {
   const t = await getTranslations("Inicio");
   const format = await getFormatter();
   const sessao = await obterSessao();
-  const atividades = sessao
-    ? await buscarAtividadeDeQuemSegue(sessao.user.id, 20)
-    : [];
+  const meuId = sessao?.user.id ?? null;
+  // Atividades de quem eu sigo e publicações da Comunidade, no mesmo feed
+  const [atividades, postagens, moderador] = await Promise.all([
+    meuId ? buscarAtividadeDeQuemSegue(meuId, 20) : [],
+    buscarPostagens(meuId, {}, 20),
+    ehModerador(),
+  ]);
   // Depois da sessão (dado dinâmico), para o Cache Components aceitar o "agora"
   const agora = new Date();
 
@@ -86,7 +93,9 @@ export async function AtividadeDeAmigos() {
     const capa = item.game?.coverImageId;
 
     return {
-      id: item.id,
+      chave: `atividade-${item.id}`,
+      data: item.createdAt,
+      comunidade: false,
       avaliacao: item.rating != null,
       conteudo: (
         <article className="flex flex-col gap-2.5">
@@ -143,28 +152,36 @@ export async function AtividadeDeAmigos() {
     };
   });
 
+  const publicacoes = await itensDasPostagens(postagens, { meuId, moderador });
+  const datas = new Map(postagens.map((post) => [post.id, post.createdAt]));
+  const tudo = [
+    ...itens,
+    ...publicacoes.map((post) => ({
+      chave: `post-${post.id}`,
+      data: datas.get(post.id) ?? agora,
+      comunidade: true,
+      avaliacao: false,
+      conteudo: post.conteudo,
+    })),
+  ].sort((a, b) => b.data.getTime() - a.data.getTime());
+
   return (
     <section aria-labelledby="feed-titulo">
-      {itens.length > 0 ? (
-        <FiltroDoFeed
-          titulo={t("feed")}
-          rotuloTudo={t("feedTudo")}
-          rotuloAvaliacoes={t("feedAvaliacoes")}
-          textoSemAvaliacoes={t("feedSemAvaliacoes")}
-          itens={itens}
-        />
-      ) : (
-        <>
-          <h2 id="feed-titulo" className="font-display text-xl font-bold">
-            {t("feed")}
-          </h2>
-          <div className="mt-3 rounded-cartao bg-cartao p-5">
-            <p className="text-sm text-texto-suave">
-              {sessao ? t("atividadeVazio") : t("atividadeEntrar")}
-            </p>
-          </div>
-        </>
-      )}
+      <FiltroDoFeed
+        titulo={t("feed")}
+        rotulos={{
+          tudo: t("feedTudo"),
+          comunidade: t("feedComunidade"),
+          avaliacoes: t("feedAvaliacoes"),
+        }}
+        textosVazios={{
+          tudo: t("feedVazio"),
+          comunidade: t("feedSemPublicacoes"),
+          avaliacoes: t("feedSemAvaliacoes"),
+        }}
+        rotuloVerTudo={t("feedVerComunidade")}
+        itens={tudo}
+      />
     </section>
   );
 }

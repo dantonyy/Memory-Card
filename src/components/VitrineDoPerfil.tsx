@@ -193,8 +193,34 @@ export async function VitrineDoPerfil({
     vitrine.favoritos.map((favorito) => [favorito.slot, favorito.game]),
   );
 
-  // Visitante não vê uma vitrine vazia
-  if (!souEu && !vitrine.momento && porSlot.size === 0) return null;
+  // Sem vitrine montada, o visitante vê os últimos jogos da biblioteca
+  if (!souEu && !vitrine.momento && porSlot.size === 0) {
+    if (!dono.libraryPublic) return null;
+    const recentes = await prisma.libraryEntry.findMany({
+      where: { userId: dono.id },
+      orderBy: { statusChangedAt: "desc" },
+      take: 6,
+      select: {
+        game: {
+          select: { id: true, title: true, slug: true, coverImageId: true },
+        },
+      },
+    });
+    if (recentes.length === 0) return null;
+
+    return (
+      <section className="flex flex-col gap-3">
+        <h2 className="font-display text-lg font-bold">{t("ultimosJogos")}</h2>
+        <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
+          {recentes.map(({ game }) => (
+            <li key={game.id}>
+              <CartaoDaVitrine jogo={game} textoVazio="" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
 
   // Só o dono escolhe, e só entre os jogos da própria biblioteca (a busca
   // fica em /api/minha-biblioteca). Aqui basta saber se ela tem algum jogo.
