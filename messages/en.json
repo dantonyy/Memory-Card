@@ -510,7 +510,8 @@
     "buscaSemResultado": "No games found here.",
     "vitrineHoras": "{horas} h played",
     "vitrineNota": "Rating",
-    "vitrineConquistas": "{feitas} of {total} achievements"
+    "vitrineConquistas": "{feitas} of {total} achievements",
+    "abaConquistas": "Achievements"
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",
@@ -1055,5 +1056,62 @@
     "ADMIN": "Admin",
     "MODERADOR": "Moderator",
     "USUARIO": "User"
+  },
+  "Conquistas": {
+    "grupos": {
+      "steam": {
+        "titulo": "Verified by Steam",
+        "regra": "Only games imported from Steam count. Verified game = 1 hour or more recorded by Steam."
+      },
+      "site": {
+        "titulo": "From Memory Card",
+        "regra": "Checked by the site itself."
+      }
+    },
+    "nivel": {
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold"
+    },
+    "progresso": "{valor} of {meta}",
+    "completa": "{valor} · complete",
+    "itens": {
+      "colecionador": {
+        "nome": "Collector",
+        "regra": "Verified games."
+      },
+      "explorador": {
+        "nome": "Explorer",
+        "regra": "Different genres among verified games."
+      },
+      "maratonista": {
+        "nome": "Marathoner",
+        "regra": "Total hours recorded by Steam."
+      },
+      "devoto": {
+        "nome": "Devotee",
+        "regra": "Hours recorded by Steam in a single game."
+      },
+      "platinador": {
+        "nome": "Completionist",
+        "regra": "Games with 100% of Steam achievements."
+      },
+      "critico": {
+        "nome": "Critic",
+        "regra": "Verified games that got a rating."
+      },
+      "popular": {
+        "nome": "Popular",
+        "regra": "Followers."
+      },
+      "vitrine": {
+        "nome": "Full showcase",
+        "regra": "Current game and all 5 favorites chosen."
+      },
+      "conectado": {
+        "nome": "Connected",
+        "regra": "2 or more accounts linked by sign-in."
+      }
+    }
   }
 }

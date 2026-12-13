@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { limparDadosDaSteam } from "./dados-da-steam";
 import {
   importarBibliotecaSteam,
   type ResultadoImportacao,
@@ -19,6 +20,7 @@ export async function desvincularSteam(): Promise<ResultadoDesvincular> {
   await prisma.externalAccount.deleteMany({
     where: { userId: sessao.user.id, provider: "STEAM" },
   });
+  await limparDadosDaSteam(sessao.user.id);
   return { ok: true };
 }
 

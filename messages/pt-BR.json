@@ -510,7 +510,8 @@
     "buscaSemResultado": "Nenhum jogo encontrado aqui.",
     "vitrineHoras": "{horas} h jogadas",
     "vitrineNota": "Nota",
-    "vitrineConquistas": "{feitas} de {total} conquistas"
+    "vitrineConquistas": "{feitas} de {total} conquistas",
+    "abaConquistas": "Conquistas"
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",
@@ -1055,5 +1056,62 @@
     "ADMIN": "Admin",
     "MODERADOR": "Moderador",
     "USUARIO": "Usuário"
+  },
+  "Conquistas": {
+    "grupos": {
+      "steam": {
+        "titulo": "Verificadas pela Steam",
+        "regra": "Só contam jogos importados da Steam. Jogo verificado = 1 hora ou mais registrada pela Steam."
+      },
+      "site": {
+        "titulo": "Do Memory Card",
+        "regra": "Conferidas pelo próprio site."
+      }
+    },
+    "nivel": {
+      "1": "Bronze",
+      "2": "Prata",
+      "3": "Ouro"
+    },
+    "progresso": "{valor} de {meta}",
+    "completa": "{valor} · completa",
+    "itens": {
+      "colecionador": {
+        "nome": "Colecionador",
+        "regra": "Jogos verificados."
+      },
+      "explorador": {
+        "nome": "Explorador",
+        "regra": "Gêneros diferentes entre os jogos verificados."
+      },
+      "maratonista": {
+        "nome": "Maratonista",
+        "regra": "Horas registradas pela Steam, no total."
+      },
+      "devoto": {
+        "nome": "Devoto",
+        "regra": "Horas registradas pela Steam em um único jogo."
+      },
+      "platinador": {
+        "nome": "Platinador",
+        "regra": "Jogos com 100% das conquistas na Steam."
+      },
+      "critico": {
+        "nome": "Crítico",
+        "regra": "Jogos verificados que receberam nota."
+      },
+      "popular": {
+        "nome": "Popular",
+        "regra": "Seguidores."
+      },
+      "vitrine": {
+        "nome": "Vitrine completa",
+        "regra": "Jogo do momento e os 5 favoritos escolhidos."
+      },
+      "conectado": {
+        "nome": "Conectado",
+        "regra": "2 ou mais contas vinculadas por login."
+      }
+    }
   }
 }

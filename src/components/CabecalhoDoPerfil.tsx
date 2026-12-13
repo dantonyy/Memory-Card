@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
+import { BadgesDoCartao } from "@/components/BadgesDoCartao";
 import { BotaoSeguir, type EstadoDoSeguir } from "@/components/BotaoSeguir";
 import { DestaquesDoPerfil } from "@/components/DestaquesDoPerfil";
 import { MarcarSecaoPerfil } from "@/components/MarcarSecaoPerfil";
@@ -208,7 +209,17 @@ export async function CabecalhoDoPerfil({
         </div>
       )}
 
-      {/* Destaques fixados pela pessoa (as conquistas entram nesta linha) */}
+      {podeVer && (
+        <Suspense fallback={null}>
+          <BadgesDoCartao
+            pessoaId={pessoa.id}
+            usuario={usuario.toLowerCase()}
+            veBiblioteca={pessoa.libraryPublic || souEu}
+          />
+        </Suspense>
+      )}
+
+      {/* Destaques fixados pela pessoa */}
       {podeVer && (
         <Suspense fallback={null}>
           <DestaquesDoPerfil pessoaId={pessoa.id} souEu={souEu} />

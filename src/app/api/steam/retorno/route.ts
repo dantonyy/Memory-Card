@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { limparDadosDaSteam } from "@/lib/dados-da-steam";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { buscarPerfilSteam, urlBase, validarRetorno } from "@/lib/steam";
@@ -45,6 +46,15 @@ export async function GET(request: Request) {
 
   // O perfil é só um enfeite: se falhar, vincula mesmo assim
   const perfil = await buscarPerfilSteam(steamId).catch(() => null);
+
+  // Trocou de conta Steam: o que era da conta anterior deixa de valer
+  const anterior = await prisma.externalAccount.findUnique({
+    where: { userId_provider: { userId, provider: "STEAM" } },
+    select: { externalId: true },
+  });
+  if (anterior && anterior.externalId !== steamId) {
+    await limparDadosDaSteam(userId);
+  }
 
   await prisma.externalAccount.upsert({
     where: { userId_provider: { userId, provider: "STEAM" } },

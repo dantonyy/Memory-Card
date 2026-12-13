@@ -6,17 +6,28 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { BibliotecaDoPerfil } from "./BibliotecaDoPerfil";
+import { ConquistasDoPerfil } from "./ConquistasDoPerfil";
 import { AtividadesDoPerfil } from "./AtividadesDoPerfil";
 import { EstatisticasDoPerfil } from "./EstatisticasDoPerfil";
 import { PerfilPrivado } from "./PerfilPrivado";
 import { VitrineDoPerfil } from "./VitrineDoPerfil";
 
-type AbaDoPerfil = "visao" | "biblioteca" | "estatisticas";
+type AbaDoPerfil =
+  | "visao"
+  | "biblioteca"
+  | "estatisticas"
+  | "conquistas";
 
 // A aba vem da URL (?aba=...). Links antigos da biblioteca (?status=...)
 // continuam abrindo a aba Biblioteca.
 function escolherAba(aba?: string, status?: string): AbaDoPerfil {
-  if (aba === "biblioteca" || aba === "estatisticas") return aba;
+  if (
+    aba === "biblioteca" ||
+    aba === "estatisticas" ||
+    aba === "conquistas"
+  ) {
+    return aba;
+  }
   if (aba === undefined && status !== undefined) return "biblioteca";
   return "visao";
 }
@@ -74,6 +85,11 @@ export async function AbasDoPerfil({
       href: `/u/${usuario}?aba=estatisticas`,
       texto: t("abaEstatisticas"),
     },
+    {
+      valor: "conquistas",
+      href: `/u/${usuario}?aba=conquistas`,
+      texto: t("abaConquistas"),
+    },
   ];
 
   return (
@@ -120,6 +136,12 @@ export async function AbasDoPerfil({
       {ativa === "estatisticas" && (
         <Suspense fallback={<Carregando />}>
           <EstatisticasDoPerfil params={params} jogoDaUrl={jogo} />
+        </Suspense>
+      )}
+
+      {ativa === "conquistas" && dono && (
+        <Suspense fallback={<Carregando />}>
+          <ConquistasDoPerfil pessoaId={dono.id} veBiblioteca={veBiblioteca} />
         </Suspense>
       )}
 
