@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { Emblema } from "./Emblema";
 import { InterruptorDeBadge } from "./InterruptorDeBadge";
 
-const GRUPOS: GrupoDeConquista[] = ["steam", "site"];
+const GRUPOS: GrupoDeConquista[] = ["steam", "gacha", "site"];
 
 export async function ConquistasDoPerfil({
   pessoaId,
@@ -19,7 +19,7 @@ export async function ConquistasDoPerfil({
   const [t, format, conquistas, pessoa] = await Promise.all([
     getTranslations("Conquistas"),
     getFormatter(),
-    buscarConquistas(pessoaId, veBiblioteca),
+    buscarConquistas(pessoaId, veBiblioteca, souEu),
     prisma.user.findUnique({
       where: { id: pessoaId },
       select: { hiddenBadges: true },

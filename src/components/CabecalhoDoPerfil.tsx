@@ -215,6 +215,7 @@ export async function CabecalhoDoPerfil({
             pessoaId={pessoa.id}
             usuario={usuario.toLowerCase()}
             veBiblioteca={pessoa.libraryPublic || souEu}
+            souEu={souEu}
           />
         </Suspense>
       )}

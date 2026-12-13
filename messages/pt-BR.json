@@ -1066,6 +1066,10 @@
       "site": {
         "titulo": "Do Memory Card",
         "regra": "Conferidas pelo próprio site."
+      },
+      "gacha": {
+        "titulo": "Gacha",
+        "regra": "Do histórico de desejos importado. As de sorte só contam desejos importados direto do jogo (não de arquivo)."
       }
     },
     "nivel": {
@@ -1111,6 +1115,22 @@
       "conectado": {
         "nome": "Conectado",
         "regra": "2 ou mais contas vinculadas por login."
+      },
+      "viciado": {
+        "nome": "Viciado em Gacha",
+        "regra": "Desejos no histórico, somando todos os jogos."
+      },
+      "arquivista": {
+        "nome": "Arquivista",
+        "regra": "Um histórico de gacha importado."
+      },
+      "sortudo": {
+        "nome": "Sortudo",
+        "regra": "Um 5★ com menos de 10 desejos desde o anterior. Só importação direta do jogo."
+      },
+      "persistente": {
+        "nome": "Persistente",
+        "regra": "Um 5★ só depois de 80 desejos ou mais. Só importação direta do jogo."
       }
     },
     "mostrarNoPerfil": "Mostrar no perfil",

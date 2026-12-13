@@ -433,6 +433,8 @@ model GachaPull {
   rarity     Int
   // Sempre em UTC (convertido do fuso do servidor informado no arquivo)
   pulledAt   DateTime
+  // true = veio direto do jogo; false = de um arquivo, que pode ter sido editado
+  verified   Boolean      @default(false)
   createdAt  DateTime     @default(now())
 
   @@unique([accountId, recordId])

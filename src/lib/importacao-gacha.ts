@@ -148,10 +148,11 @@ export async function executarImportacao(
       data: { status: "FETCHING" },
     });
 
-    // Os ids dos desejos crescem com o tempo: só o que for mais novo que o maior
-    // id já salvo precisa ser baixado (a primeira importação baixa tudo)
+    // Os ids dos desejos crescem com o tempo: só precisa baixar o que for mais novo
+    // que o maior id já CONFIRMADO pelo jogo. Desejos vindos de arquivo não contam,
+    // para a importação direta poder confirmá-los.
     const maisNovo = await prisma.gachaPull.aggregate({
-      where: { accountId: conta.id },
+      where: { accountId: conta.id, verified: true },
       _max: { recordId: true },
     });
 
@@ -193,31 +194,45 @@ export async function executarImportacao(
       data: { status: "SAVING", pullsRead: resultado.conta.pulls.length },
     });
 
-    // skipDuplicates + @@unique([accountId, recordId]): importar de novo não duplica
+    const antes = await prisma.gachaPull.count({
+      where: { accountId: conta.id },
+    });
+
+    // Um desejo que já existia vindo de arquivo é trocado pelo que o jogo informa,
+    // já confirmado. skipDuplicates + @@unique([accountId, recordId]): não duplica.
     const pulls = resultado.conta.pulls;
-    let novos = 0;
     for (let inicio = 0; inicio < pulls.length; inicio += TAMANHO_DO_LOTE) {
       const lote = pulls.slice(inicio, inicio + TAMANHO_DO_LOTE);
-      const gravados = await prisma.gachaPull.createMany({
-        data: lote.map((pull) => ({
-          accountId: conta.id,
-          recordId: pull.recordId,
-          bannerType: pull.bannerType,
-          bannerId: pull.bannerId ?? null,
-          itemId: pull.itemId,
-          name: pull.name,
-          itemType: pull.itemType,
-          rarity: pull.rarity,
-          pulledAt: pull.pulledAt,
-        })),
-        skipDuplicates: true,
-      });
-      novos += gravados.count;
+      await prisma.$transaction([
+        prisma.gachaPull.deleteMany({
+          where: {
+            accountId: conta.id,
+            verified: false,
+            recordId: { in: lote.map((pull) => pull.recordId) },
+          },
+        }),
+        prisma.gachaPull.createMany({
+          data: lote.map((pull) => ({
+            accountId: conta.id,
+            recordId: pull.recordId,
+            bannerType: pull.bannerType,
+            bannerId: pull.bannerId ?? null,
+            itemId: pull.itemId,
+            name: pull.name,
+            itemType: pull.itemType,
+            rarity: pull.rarity,
+            pulledAt: pull.pulledAt,
+            verified: true,
+          })),
+          skipDuplicates: true,
+        }),
+      ]);
     }
 
     const total = await prisma.gachaPull.count({
       where: { accountId: conta.id },
     });
+    const novos = total - antes;
 
     await prisma.gachaAccount.update({
       where: { id: conta.id },

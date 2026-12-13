@@ -9,14 +9,16 @@ export async function BadgesDoCartao({
   pessoaId,
   usuario,
   veBiblioteca,
+  souEu,
 }: {
   pessoaId: string;
   usuario: string;
   veBiblioteca: boolean;
+  souEu: boolean;
 }) {
   const [t, conquistas, pessoa] = await Promise.all([
     getTranslations("Conquistas"),
-    buscarConquistas(pessoaId, veBiblioteca),
+    buscarConquistas(pessoaId, veBiblioteca, souEu),
     prisma.user.findUnique({
       where: { id: pessoaId },
       select: { hiddenBadges: true },

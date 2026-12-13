@@ -1066,6 +1066,10 @@
       "site": {
         "titulo": "From Memory Card",
         "regra": "Checked by the site itself."
+      },
+      "gacha": {
+        "titulo": "Gacha",
+        "regra": "From your imported wish history. Luck badges only count wishes imported directly from the game (not from files)."
       }
     },
     "nivel": {
@@ -1111,6 +1115,22 @@
       "conectado": {
         "nome": "Connected",
         "regra": "2 or more accounts linked by sign-in."
+      },
+      "viciado": {
+        "nome": "Gacha Addict",
+        "regra": "Wishes in your history, across all games."
+      },
+      "arquivista": {
+        "nome": "Archivist",
+        "regra": "A gacha history imported."
+      },
+      "sortudo": {
+        "nome": "Lucky",
+        "regra": "A 5★ fewer than 10 wishes after the previous one. Direct game import only."
+      },
+      "persistente": {
+        "nome": "Persistent",
+        "regra": "A 5★ only after 80 wishes or more. Direct game import only."
       }
     },
     "mostrarNoPerfil": "Show on profile",

@@ -18,6 +18,57 @@ const ALGARISMOS = ["", "I", "II", "III"];
 
 // Fundo e desenho de cada badge (numa grade de 100 x 108)
 const ARTES: Record<ChaveDaConquista, { fundo: string; desenho: ReactNode }> = {
+  viciado: {
+    fundo: "#5B2E91",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <circle cx="50" cy="46" r="21" fill="#FF85AE" />
+          <path d="M29 46a21 21 0 0 0 42 0z" fill={CLARO} />
+          <path d="M36 66h28l5 9H31z" fill={OURO} />
+        </g>
+        <path d="M50 29l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill={OURO} />
+      </>
+    ),
+  },
+  arquivista: {
+    fundo: "#6E5A45",
+    desenho: (
+      <g {...contorno}>
+        <path d="M27 36h46v10H27z" fill={OURO} />
+        <path d="M31 46h38v28H31z" fill={CLARO} />
+        <path d="M42 53h16v7H42z" fill={MENTA} />
+        <path d="M36 27h28v9H36z" fill={LARANJA} />
+      </g>
+    ),
+  },
+  sortudo: {
+    fundo: "#23855A",
+    desenho: (
+      <>
+        <path d="M50 52q2 14 12 22" fill="none" stroke={TRACO} strokeWidth="4" />
+        <g {...contorno} fill="#8EE06B">
+          <circle cx="41" cy="40" r="11" />
+          <circle cx="59" cy="40" r="11" />
+          <circle cx="41" cy="58" r="11" />
+          <circle cx="59" cy="58" r="11" />
+        </g>
+        <circle cx="50" cy="49" r="5" fill={OURO} />
+      </>
+    ),
+  },
+  persistente: {
+    fundo: "#8B2F3A",
+    desenho: (
+      <>
+        <g {...contorno}>
+          <path d="M22 74 44 38l11 16 7-9 16 29z" fill={CLARO} />
+          <path d="M44 38V24h16l-5 6 5 6H44" fill={OURO} />
+        </g>
+        <path d="M44 38l7 11-7-3-6 3z" fill={LARANJA} />
+      </>
+    ),
+  },
   colecionador: {
     fundo: "#7A5AE0",
     desenho: (
