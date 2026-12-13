@@ -7,7 +7,9 @@ import { urlCapa } from "@/lib/jogos";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { ChipNota } from "./ChipNota";
+import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
 import { FiltroDoFeed } from "./FiltroDoFeed";
+import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { SeloDeCargo } from "./SeloDeCargo";
 
 export async function AtividadeDeAmigos() {
@@ -20,7 +22,7 @@ export async function AtividadeDeAmigos() {
   // Depois da sessão (dado dinâmico), para o Cache Components aceitar o "agora"
   const agora = new Date();
 
-  const itens = atividades.map((item) => {
+  const itens = atividades.map(({ principal: item, anteriores }) => {
     const primeiroNome = item.actor.name.split(" ")[0];
 
     // Tags usadas nas frases das mensagens: <n> nome em negrito (com link
@@ -85,7 +87,7 @@ export async function AtividadeDeAmigos() {
 
     return {
       id: item.id,
-      avaliacao: item.type === "RATED",
+      avaliacao: item.rating != null,
       conteudo: (
         <article className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2.5">
@@ -98,13 +100,25 @@ export async function AtividadeDeAmigos() {
             <div className="min-w-0 flex-1">
               <p className="text-sm text-texto-suave">{frase}</p>
               <time
-                dateTime={item.createdAt.toISOString()}
+                dateTime={(item.happenedAt ?? item.createdAt).toISOString()}
                 className="text-xs text-texto-suave"
               >
-                {format.relativeTime(item.createdAt, agora)}
+                {item.happenedAt
+                  ? format.dateTime(item.happenedAt, {
+                      dateStyle: "medium",
+                      timeZone: "UTC",
+                    })
+                  : format.relativeTime(item.createdAt, agora)}
               </time>
             </div>
           </div>
+
+          <DetalhesDaAtividade
+            comeco={item.feelingPrefix}
+            emoji={item.feelingEmoji}
+            sentimento={item.feelingText}
+            comentario={item.comment}
+          />
 
           {item.game && capa && (
             <div className="flex items-start gap-3">
@@ -117,11 +131,13 @@ export async function AtividadeDeAmigos() {
                   className="h-24 w-[72px] rounded-xl object-cover"
                 />
               </Link>
-              {item.type === "RATED" && item.rating != null && (
+              {item.rating != null && (
                 <ChipNota nota={item.rating} estrelas />
               )}
             </div>
           )}
+
+          <HistoricoDaAtividade itens={anteriores} agora={agora} />
         </article>
       ),
     };

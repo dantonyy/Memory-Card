@@ -516,7 +516,8 @@
     "vitrineHoras": "{horas} h played",
     "vitrineNota": "Rating",
     "vitrineConquistas": "{feitas} of {total} achievements",
-    "abaConquistas": "Achievements"
+    "abaConquistas": "Achievements",
+    "soVoceVe": "only you see this"
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",
@@ -1169,5 +1170,31 @@
     "bemAvaliados": "Top rated",
     "verCatalogo": "See catalog",
     "finalTitulo": "Ready to build your profile?"
+  },
+  "Compartilhar": {
+    "titulo": "Share with your followers?",
+    "comecoRotulo": "Sentence start",
+    "comeco": {
+      "SENTINDO": "Feeling",
+      "ESPERANDO": "Hoping",
+      "ACHANDO": "Finding it",
+      "PENSANDO": "Thinking"
+    },
+    "sentimentoRotulo": "Your feeling",
+    "sentimentoExemplo": "How are you?",
+    "emojiRotulo": "Pick an emoji",
+    "comentarioRotulo": "Comment",
+    "comentarioExemplo": "Want to say something? (optional)",
+    "compartilhar": "Share",
+    "agoraNao": "Not now",
+    "enviado": "Shared!",
+    "tituloData": "When was it?",
+    "quando": "When did it happen?",
+    "quandoAjuda": "Leave empty to use today's date.",
+    "soSalvar": "Just save",
+    "salvar": "Save",
+    "salvo": "Date saved.",
+    "nota": "Rating {nota}",
+    "anteriores": "{total, plural, one {# earlier change} other {# earlier changes}}"
   }
 }

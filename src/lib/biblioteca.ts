@@ -1,3 +1,4 @@
+import { agruparAtividades } from "./agrupar-atividades";
 import { prisma } from "./prisma";
 
 // Tudo aqui é dado pessoal: sem 'use cache'.
@@ -89,7 +90,7 @@ export async function buscarAtividadeDeQuemSegue(
   userId: string,
   quantidade = 8,
 ) {
-  return prisma.activity.findMany({
+  const atividades = await prisma.activity.findMany({
     where: {
       isPublic: true,
       actor: {
@@ -98,13 +99,21 @@ export async function buscarAtividadeDeQuemSegue(
       },
     },
     orderBy: { createdAt: "desc" },
-    take: quantidade,
+    // Busca a mais porque o agrupamento junta várias em uma
+    take: quantidade * 3,
     select: {
       id: true,
       type: true,
       status: true,
       rating: true,
       createdAt: true,
+      happenedAt: true,
+      actorId: true,
+      gameId: true,
+      feelingPrefix: true,
+      feelingEmoji: true,
+      feelingText: true,
+      comment: true,
       actor: {
         select: {
           name: true,
@@ -118,6 +127,7 @@ export async function buscarAtividadeDeQuemSegue(
       target: { select: { name: true, username: true, papel: true } },
     },
   });
+  return agruparAtividades(atividades).slice(0, quantidade);
 }
 
 // "Indicados para você": para cada gênero que a pessoa mais tem na biblioteca, um

@@ -11,6 +11,7 @@ import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
 import { MarcarPresenca } from "@/components/MarcarPresenca";
 import { ExigirNomeDeUsuario } from "@/components/ExigirNomeDeUsuario";
 import { Avisos } from "@/components/Avisos";
+import { JanelaDeCompartilhar } from "@/components/JanelaDeCompartilhar";
 import "../globals.css";
 
 const inter = Inter({
@@ -97,6 +98,9 @@ export default async function LocaleLayout({
 
           {/* Avisos de sucesso e erro (toasts) de qualquer parte do site */}
           <Avisos />
+
+          {/* "Deseja compartilhar?", aberta ao mudar o status de um jogo */}
+          <JanelaDeCompartilhar />
         </NextIntlClientProvider>
       </body>
     </html>

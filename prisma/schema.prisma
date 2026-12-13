@@ -196,6 +196,13 @@ model Activity {
   targetUserId String?
   // Só atividades públicas aparecem no feed dos outros
   isPublic     Boolean        @default(true)
+  // Preenchidos quando a pessoa compartilha: como se sente e um comentário
+  feelingPrefix String?
+  feelingEmoji  String?
+  feelingText   String?
+  comment       String?
+  // Quando aconteceu de verdade, se a pessoa informou (senão vale createdAt)
+  happenedAt    DateTime?
   createdAt    DateTime       @default(now())
 
   actor  User  @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Cascade)

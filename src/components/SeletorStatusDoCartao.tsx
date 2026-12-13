@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { definirStatus } from "@/lib/acoes-biblioteca";
+import { EVENTO_COMPARTILHAR } from "@/lib/sentimentos";
 import type { StatusDaBiblioteca } from "@/lib/biblioteca-lista";
 import { SeloDeStatus } from "./SeloDeStatus";
 
@@ -34,7 +35,15 @@ export function SeletorStatusDoCartao({
     iniciarSalvamento(async () => {
       definirOtimista(escolhido);
       const resultado = await definirStatus(gameId, escolhido);
-      if (!resultado.ok) setErro(true);
+      if (!resultado.ok) {
+        setErro(true);
+      } else if (resultado.compartilhar) {
+        window.dispatchEvent(
+          new CustomEvent(EVENTO_COMPARTILHAR, {
+            detail: resultado.compartilhar,
+          }),
+        );
+      }
     });
   }
 

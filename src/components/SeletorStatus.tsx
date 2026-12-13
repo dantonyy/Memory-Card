@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { definirStatus, type StatusBiblioteca } from "@/lib/acoes-biblioteca";
+import { EVENTO_COMPARTILHAR } from "@/lib/sentimentos";
 
 const STATUS: StatusBiblioteca[] = [
   "WANT_TO_PLAY",
@@ -32,6 +33,13 @@ export function SeletorStatus({
       const resultado = await definirStatus(gameId, status);
       if (resultado.ok) {
         setAtual(resultado.status);
+        if (resultado.compartilhar) {
+          window.dispatchEvent(
+            new CustomEvent(EVENTO_COMPARTILHAR, {
+              detail: resultado.compartilhar,
+            }),
+          );
+        }
       } else {
         setErro(resultado.erro === "login" ? t("erroLogin") : t("erroSalvar"));
       }

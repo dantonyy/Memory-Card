@@ -2,6 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "./prisma";
+import {
+  COMECOS_DE_FRASE,
+  EMOJIS_DE_SENTIMENTO,
+  TAMANHO_DO_COMENTARIO,
+  TAMANHO_DO_SENTIMENTO,
+  type PedidoDeCompartilhar,
+} from "./sentimentos";
 import { obterSessao } from "./sessao";
 
 // Lista fechada: o servidor só aceita estes valores, venha o que vier do navegador
@@ -17,7 +24,12 @@ const STATUS_VALIDOS = [
 export type StatusBiblioteca = (typeof STATUS_VALIDOS)[number];
 
 export type ResultadoStatus =
-  | { ok: true; status: StatusBiblioteca }
+  | {
+      ok: true;
+      status: StatusBiblioteca;
+      // Vem quando há uma atividade nova que a pessoa pode compartilhar
+      compartilhar?: PedidoDeCompartilhar;
+    }
   | { ok: false; erro: "login" | "invalido" };
 
 export async function definirStatus(
@@ -34,20 +46,20 @@ export async function definirStatus(
 
   const jogo = await prisma.game.findUnique({
     where: { id: gameId },
-    select: { id: true },
+    select: { id: true, title: true },
   });
   if (!jogo) return { ok: false, erro: "invalido" };
 
   const userId = sessao.user.id;
   const agora = new Date();
 
-  await prisma.$transaction(async (tx) => {
+  const atividadeId = await prisma.$transaction(async (tx) => {
     const atual = await tx.libraryEntry.findUnique({
       where: { userId_gameId: { userId, gameId } },
     });
 
     // Clicou no status que já estava: nada a fazer
-    if (atual?.status === novo) return;
+    if (atual?.status === novo) return null;
 
     if (!atual) {
       await tx.libraryEntry.create({
@@ -75,20 +87,43 @@ export async function definirStatus(
       });
     }
 
-    await tx.activity.create({
+    // Nasce privada: só vai para os outros se a pessoa tocar em Compartilhar.
+    // Trocas repetidas são agrupadas na hora de exibir, sem apagar nada.
+    const atividade = await tx.activity.create({
       data: {
         actorId: userId,
         type: atual ? "STATUS_CHANGED" : "LIBRARY_ADDED",
         gameId,
         status: novo,
+        isPublic: false,
       },
+      select: { id: true },
     });
+    return atividade.id;
   });
 
   // Descarta as cópias guardadas no navegador (Biblioteca, Início...) para mostrarem o novo status
   revalidatePath("/", "layout");
 
-  return { ok: true, status: novo };
+  // Quem desligou "Mostrar minha atividade" não precisa ser perguntado
+  const pessoa = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { activityPublic: true },
+  });
+
+  return {
+    ok: true,
+    status: novo,
+    compartilhar:
+      atividadeId
+        ? {
+            atividadeId,
+            jogo: jogo.title,
+            status: novo,
+            podeCompartilhar: pessoa?.activityPublic ?? false,
+          }
+        : undefined,
+  };
 }
 
 export type ResultadoNota =
@@ -136,6 +171,18 @@ export async function definirNota(
       data: { rating: nota },
     });
 
+    // Acabou de compartilhar este jogo: a nota entra na mesma publicação
+    await tx.activity.updateMany({
+      where: {
+        actorId: userId,
+        gameId,
+        isPublic: true,
+        type: { in: ["LIBRARY_ADDED", "STATUS_CHANGED"] },
+        createdAt: { gte: new Date(Date.now() - JANELA_DA_NOTA_MS) },
+      },
+      data: { rating: nota },
+    });
+
     const desde = new Date(Date.now() - JANELA_DA_NOTA_MS);
     const recente = await tx.activity.findFirst({
       where: {
@@ -167,7 +214,13 @@ export async function definirNota(
       });
     } else {
       await tx.activity.create({
-        data: { actorId: userId, type: "RATED", gameId, rating: nota },
+        data: {
+          actorId: userId,
+          type: "RATED",
+          gameId,
+          rating: nota,
+          isPublic: false,
+        },
       });
     }
 
@@ -263,6 +316,111 @@ export async function removerDaBiblioteca(
       });
     }
   });
+
+  revalidatePath("/", "layout");
+
+  return { ok: true };
+}
+
+export type DadosDoCompartilhamento = {
+  // Falso em "Só salvar": guarda a data e continua privada
+  compartilhar: boolean;
+  // "AAAA-MM-DD" ou vazio
+  quando: string;
+  comeco: string;
+  emoji: string;
+  sentimento: string;
+  comentario: string;
+};
+
+// Meio-dia em UTC, para a data não mudar de dia conforme o fuso
+function lerData(valor: unknown): Date | null | "invalida" {
+  if (typeof valor !== "string" || valor === "") return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return "invalida";
+
+  const data = new Date(`${valor}T12:00:00Z`);
+  const amanha = Date.now() + 24 * 60 * 60 * 1000;
+  const valida =
+    !Number.isNaN(data.getTime()) &&
+    data.toISOString().startsWith(valor) &&
+    data.getUTCFullYear() >= 1970 &&
+    data.getTime() <= amanha;
+  return valida ? data : "invalida";
+}
+
+export async function salvarAtividade(
+  atividadeId: number,
+  dados: DadosDoCompartilhamento,
+): Promise<{ ok: boolean }> {
+  const sessao = await obterSessao();
+  if (!sessao || !Number.isInteger(atividadeId)) return { ok: false };
+
+  const userId = sessao.user.id;
+  const texto = (valor: unknown) =>
+    typeof valor === "string" ? valor.trim() : "";
+  const sentimento = texto(dados?.sentimento);
+  const comentario = texto(dados?.comentario);
+  const quando = lerData(dados?.quando);
+  if (
+    quando === "invalida" ||
+    sentimento.length > TAMANHO_DO_SENTIMENTO ||
+    comentario.length > TAMANHO_DO_COMENTARIO
+  ) {
+    return { ok: false };
+  }
+  const emoji = EMOJIS_DE_SENTIMENTO.find((e) => e === dados.emoji) ?? null;
+  const comeco = COMECOS_DE_FRASE.find((f) => f === dados.comeco) ?? null;
+
+  // Só atividades da própria pessoa
+  const atividade = await prisma.activity.findFirst({
+    where: {
+      id: atividadeId,
+      actorId: userId,
+      type: { in: ["LIBRARY_ADDED", "STATUS_CHANGED"] },
+    },
+    select: { gameId: true, status: true },
+  });
+  if (!atividade?.gameId) return { ok: false };
+
+  const chave = { userId_gameId: { userId, gameId: atividade.gameId } };
+  const entrada = await prisma.libraryEntry.findUnique({
+    where: chave,
+    select: { rating: true },
+  });
+
+  if (quando) {
+    await prisma.activity.update({
+      where: { id: atividadeId },
+      data: { happenedAt: quando },
+    });
+    // A data também vale para a biblioteca
+    if (
+      entrada &&
+      (atividade.status === "PLAYING" || atividade.status === "COMPLETED")
+    ) {
+      await prisma.libraryEntry.update({
+        where: chave,
+        data:
+          atividade.status === "PLAYING"
+            ? { startedAt: quando }
+            : { finishedAt: quando },
+      });
+    }
+  }
+
+  if (dados.compartilhar === true) {
+    await prisma.activity.update({
+      where: { id: atividadeId },
+      data: {
+        isPublic: true,
+        rating: entrada?.rating ?? null,
+        feelingEmoji: emoji,
+        feelingPrefix: sentimento ? comeco : null,
+        feelingText: sentimento || null,
+        comment: comentario || null,
+      },
+    });
+  }
 
   revalidatePath("/", "layout");
 

@@ -516,7 +516,8 @@
     "vitrineHoras": "{horas} h jogadas",
     "vitrineNota": "Nota",
     "vitrineConquistas": "{feitas} de {total} conquistas",
-    "abaConquistas": "Conquistas"
+    "abaConquistas": "Conquistas",
+    "soVoceVe": "só você vê"
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",
@@ -1169,5 +1170,31 @@
     "bemAvaliados": "Mais bem avaliados",
     "verCatalogo": "Ver catálogo",
     "finalTitulo": "Pronto para montar o seu perfil?"
+  },
+  "Compartilhar": {
+    "titulo": "Compartilhar com quem te segue?",
+    "comecoRotulo": "Começo da frase",
+    "comeco": {
+      "SENTINDO": "Me sentindo",
+      "ESPERANDO": "Esperando",
+      "ACHANDO": "Achando",
+      "PENSANDO": "Pensando"
+    },
+    "sentimentoRotulo": "Seu sentimento",
+    "sentimentoExemplo": "Como você está?",
+    "emojiRotulo": "Escolha um emoji",
+    "comentarioRotulo": "Comentário",
+    "comentarioExemplo": "Quer comentar algo? (opcional)",
+    "compartilhar": "Compartilhar",
+    "agoraNao": "Agora não",
+    "enviado": "Compartilhado!",
+    "tituloData": "Quando foi?",
+    "quando": "Quando aconteceu?",
+    "quandoAjuda": "Deixe em branco para usar a data de hoje.",
+    "soSalvar": "Só salvar",
+    "salvar": "Salvar",
+    "salvo": "Data salva.",
+    "nota": "Nota {nota}",
+    "anteriores": "{total, plural, one {# alteração anterior} other {# alterações anteriores}}"
   }
 }

@@ -2,9 +2,12 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { agruparAtividades } from "@/lib/agrupar-atividades";
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { ChipNota } from "./ChipNota";
+import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
+import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { ListaComVerMais } from "./ListaComVerMais";
 
 // "Atividades": tudo o que a pessoa fez, da mais nova para a mais velha.
@@ -35,13 +38,21 @@ export async function AtividadesDoPerfil({
       ...(souEu || pessoa.libraryPublic ? {} : { gameId: null }),
     },
     orderBy: { createdAt: "desc" },
-    take: 50,
+    take: 150,
     select: {
       id: true,
       type: true,
       status: true,
       rating: true,
+      isPublic: true,
       createdAt: true,
+      happenedAt: true,
+      actorId: true,
+      gameId: true,
+      feelingPrefix: true,
+      feelingEmoji: true,
+      feelingText: true,
+      comment: true,
       actor: { select: { name: true, username: true } },
       game: { select: { title: true, slug: true, coverImageId: true } },
       target: { select: { name: true, username: true } },
@@ -50,7 +61,11 @@ export async function AtividadesDoPerfil({
 
   if (atividades.length === 0) return null;
 
-  const itens = atividades.map((item) => {
+  // Depois das leituras do banco, para o Cache Components aceitar o "agora"
+  const agora = new Date();
+  const grupos = agruparAtividades(atividades).slice(0, 50);
+
+  const itens = grupos.map(({ principal: item, anteriores }) => {
     // Tags das frases: <n> nome de pessoa, <j> nome do jogo.
     // A 1ª <n> é quem fez; a 2ª (só em "seguiu") é quem foi seguido.
     let nomesDesenhados = 0;
@@ -123,17 +138,35 @@ export async function AtividadesDoPerfil({
           <div className="min-w-0 flex-1">
             <p className="text-sm text-texto-suave">{frase}</p>
             <time
-              dateTime={item.createdAt.toISOString()}
+              dateTime={(item.happenedAt ?? item.createdAt).toISOString()}
               className="text-xs text-texto-suave"
             >
-              {format.dateTime(item.createdAt, {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "America/Sao_Paulo",
-              })}
+              {item.happenedAt
+                ? format.dateTime(item.happenedAt, {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  })
+                : format.dateTime(item.createdAt, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: "America/Sao_Paulo",
+                  })}
             </time>
+            {!item.isPublic && (
+              <span className="text-xs text-texto-suave">
+                {" · "}
+                {t("soVoceVe")}
+              </span>
+            )}
+            <DetalhesDaAtividade
+              comeco={item.feelingPrefix}
+              emoji={item.feelingEmoji}
+              sentimento={item.feelingText}
+              comentario={item.comment}
+            />
+            <HistoricoDaAtividade itens={anteriores} agora={agora} />
           </div>
-          {item.type === "RATED" && item.rating != null && (
+          {item.rating != null && (
             <ChipNota nota={item.rating} estrelas />
           )}
         </div>
