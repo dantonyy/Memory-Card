@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ehModerador } from "./admin";
 import { filtroDeVisibilidade } from "./buscar-postagens";
+import { fecharDenunciasDoApagado } from "./fechar-denuncias";
 import {
   extrairMencoes,
   TAGS_DE_POSTAGEM,
@@ -68,9 +69,12 @@ export async function apagarPostagem(id: number): Promise<{ ok: boolean }> {
   if (!sessao || !Number.isInteger(id)) return { ok: false };
 
   const moderador = await ehModerador();
-  const { count } = await prisma.post.deleteMany({
-    where: { id, ...(moderador ? {} : { authorId: sessao.user.id }) },
-  });
+  const onde = { id, ...(moderador ? {} : { authorId: sessao.user.id }) };
+  // Só fecha as denúncias se a pessoa pode mesmo apagar
+  if (await prisma.post.findFirst({ where: onde, select: { id: true } })) {
+    await fecharDenunciasDoApagado({ postId: id });
+  }
+  const { count } = await prisma.post.deleteMany({ where: onde });
 
   revalidatePath("/", "layout");
 
@@ -209,9 +213,11 @@ export async function apagarResposta(id: number): Promise<{ ok: boolean }> {
   if (!sessao || !Number.isInteger(id)) return { ok: false };
 
   const moderador = await ehModerador();
-  const { count } = await prisma.postReply.deleteMany({
-    where: { id, ...(moderador ? {} : { authorId: sessao.user.id }) },
-  });
+  const onde = { id, ...(moderador ? {} : { authorId: sessao.user.id }) };
+  if (await prisma.postReply.findFirst({ where: onde, select: { id: true } })) {
+    await fecharDenunciasDoApagado({ replyId: id });
+  }
+  const { count } = await prisma.postReply.deleteMany({ where: onde });
 
   revalidatePath("/", "layout");
 

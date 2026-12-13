@@ -180,6 +180,18 @@ export function MenuUsuario() {
             </Link>
           ))}
 
+          <Link
+            href="/denuncias"
+            role="menuitem"
+            onClick={() => setAberto(false)}
+            className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+          >
+            <Icone>
+              <path d="M12 9v4M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z" />
+            </Icone>
+            {t("denuncias")}
+          </Link>
+
           {papel && papel !== "USUARIO" && (
             <Link
               href="/moderacao"

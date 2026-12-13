@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ehModerador } from "./admin";
+import { buscarMeuPapel, ehModerador } from "./admin";
 import { filtroDeVisibilidade } from "./buscar-postagens";
-import { MOTIVOS } from "./denuncias";
+import { MOTIVOS, TAMANHO_DA_MENSAGEM, TAMANHO_DO_TRECHO } from "./denuncias";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
 
@@ -23,14 +23,15 @@ export async function denunciar(
     where: { id: postId, ...filtroDeVisibilidade(reporterId) },
     select: {
       authorId: true,
+      text: true,
       replies: {
         where: { id: replyId ?? 0, hiddenAt: null },
-        select: { authorId: true },
+        select: { authorId: true, text: true },
       },
     },
   });
-  const autor = replyId === null ? post?.authorId : post?.replies[0]?.authorId;
-  if (!autor || autor === reporterId) return { ok: false };
+  const alvo = replyId === null ? post : post?.replies[0];
+  if (!alvo || alvo.authorId === reporterId) return { ok: false };
 
   // Denunciar duas vezes a mesma coisa não duplica
   const repetida = await prisma.report.findFirst({
@@ -49,9 +50,22 @@ export async function denunciar(
   if (recentes >= 10) return { ok: false };
 
   await prisma.report.create({
-    data: { reporterId, postId, replyId, reason },
+    data: {
+      reporterId,
+      postId,
+      replyId,
+      onReply: replyId !== null,
+      targetUserId: alvo.authorId,
+      excerpt: alvo.text.slice(0, TAMANHO_DO_TRECHO),
+      reason,
+    },
   });
   return { ok: true };
+}
+
+function limpar(mensagem: unknown) {
+  if (typeof mensagem !== "string") return null;
+  return mensagem.trim().slice(0, TAMANHO_DA_MENSAGEM) || null;
 }
 
 // Ocultar e restaurar dá para desfazer; nada é apagado aqui
@@ -59,6 +73,7 @@ export async function moderar(
   postId: number,
   replyId: number | null,
   decisao: "OCULTAR" | "MANTER" | "RESTAURAR",
+  mensagens: { denunciante?: string; autor?: string } = {},
 ): Promise<{ ok: boolean }> {
   const sessao = await obterSessao();
   if (!sessao || !(await ehModerador())) return { ok: false };
@@ -68,25 +83,72 @@ export async function moderar(
     return { ok: false };
   }
 
-  if (decisao !== "MANTER") {
+  const conteudo =
+    replyId === null
+      ? await prisma.post.findUnique({
+          where: { id: postId },
+          select: { authorId: true, text: true, hiddenAt: true },
+        })
+      : await prisma.postReply.findFirst({
+          where: { id: replyId, postId },
+          select: { authorId: true, text: true, hiddenAt: true },
+        });
+  if (!conteudo) return { ok: false };
+  // Moderador não decide sobre o próprio conteúdo (o administrador pode)
+  if (
+    conteudo.authorId === sessao.user.id &&
+    (await buscarMeuPapel()) !== "ADMIN"
+  ) {
+    return { ok: false };
+  }
+  const excerpt = conteudo.text.slice(0, TAMANHO_DO_TRECHO);
+  const pendentes = await prisma.report.findMany({
+    where: { postId, replyId, resolvedAt: null },
+    select: { reporterId: true, reason: true },
+  });
+
+  // Só muda (e só avisa o autor) se o estado for mesmo diferente
+  const muda =
+    (decisao === "OCULTAR" && !conteudo.hiddenAt) ||
+    (decisao === "RESTAURAR" && conteudo.hiddenAt !== null);
+  if (muda) {
     const data = { hiddenAt: decisao === "OCULTAR" ? new Date() : null };
     if (replyId === null) {
-      await prisma.post.updateMany({ where: { id: postId }, data });
+      await prisma.post.update({ where: { id: postId }, data });
     } else {
-      await prisma.postReply.updateMany({
-        where: { id: replyId, postId },
-        data,
-      });
+      await prisma.postReply.update({ where: { id: replyId }, data });
     }
+    await prisma.moderationNotice.create({
+      data: {
+        userId: conteudo.authorId,
+        type: decisao === "OCULTAR" ? "CONTENT_HIDDEN" : "CONTENT_RESTORED",
+        reason: decisao === "OCULTAR" ? (pendentes[0]?.reason ?? null) : null,
+        excerpt,
+        message: limpar(mensagens.autor),
+      },
+    });
   }
-  if (decisao !== "RESTAURAR") {
+
+  if (decisao !== "RESTAURAR" && pendentes.length > 0) {
+    const outcome = decisao === "OCULTAR" ? "HIDDEN" : "DISMISSED";
+    const message = limpar(mensagens.denunciante);
     await prisma.report.updateMany({
       where: { postId, replyId, resolvedAt: null },
       data: {
         resolvedAt: new Date(),
         resolvedById: sessao.user.id,
-        outcome: decisao === "OCULTAR" ? "HIDDEN" : "DISMISSED",
+        outcome,
+        reporterMessage: message,
       },
+    });
+    await prisma.moderationNotice.createMany({
+      data: [...new Set(pendentes.map((d) => d.reporterId))].map((userId) => ({
+        userId,
+        type: "REPORT_RESULT" as const,
+        outcome,
+        excerpt,
+        message,
+      })),
     });
   }
 
@@ -98,7 +160,7 @@ export async function moderar(
 export async function contarDenunciasPendentes(): Promise<number> {
   if (!(await ehModerador())) return 0;
   const alvos = await prisma.report.findMany({
-    where: { resolvedAt: null },
+    where: { resolvedAt: null, postId: { not: null } },
     distinct: ["postId", "replyId"],
     select: { id: true },
   });

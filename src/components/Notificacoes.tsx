@@ -138,17 +138,15 @@ export function Notificacoes() {
               )}
               {lista.map((item) => (
                 <Link
-                  key={item.id}
-                  href={`/comunidade/${item.postId}`}
+                  key={item.chave}
+                  href={item.destino}
                   onClick={() => setAberto(false)}
                   className={`flex min-h-11 flex-col justify-center rounded-xl px-3 py-2 text-sm ${
                     item.nova ? "bg-cartao-2" : ""
                   }`}
                 >
                   <span className="font-semibold text-texto">
-                    {t(item.tipo === "REPLY" ? "respondeu" : "marcou", {
-                      nome: item.nome,
-                    })}
+                    {t(`tipo.${item.tipo}`, { nome: item.nome })}
                   </span>
                   <span className="truncate text-xs text-texto-suave">
                     {item.trecho}

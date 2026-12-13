@@ -47,7 +47,8 @@
     "sair": "Sign out",
     "entrar": "Sign in",
     "admin": "Admin",
-    "moderacao": "Moderation"
+    "moderacao": "Moderation",
+    "denuncias": "My reports"
   },
   "Inicio": {
     "titulo": "Home",
@@ -955,10 +956,15 @@
     "entrarParaVer": "Sign in to see your notifications.",
     "pedidos": "{total, plural, one {# follow request} other {# follow requests}}",
     "ver": "View",
-    "respondeu": "{nome} replied to your post",
-    "marcou": "{nome} mentioned you",
     "carregando": "Loading…",
-    "erro": "Couldn't load. Close and open again."
+    "erro": "Couldn't load. Close and open again.",
+    "tipo": {
+      "REPLY": "{nome} replied to your post",
+      "MENTION": "{nome} mentioned you",
+      "REPORT_RESULT": "Your report got an answer",
+      "CONTENT_HIDDEN": "Your content was hidden by moderators",
+      "CONTENT_RESTORED": "Your content was restored"
+    }
   },
   "FotoDoPerfil": {
     "titulo": "Profile photo",
@@ -1301,12 +1307,11 @@
     "titulo": "Moderation",
     "pendentes": "Pending reports ({total})",
     "semPendentes": "Nothing to review.",
-    "publicacaoDe": "Post by {nome}",
-    "respostaDe": "Reply by {nome}",
+    "publicacaoDe": "Post by",
+    "respostaDe": "Reply by",
     "denuncias": "{total, plural, one {# report} other {# reports}}: {motivos}",
     "verContexto": "View conversation",
     "ocultar": "Hide",
-    "ocultarConfirmar": "Confirm: hide",
     "manter": "Keep",
     "restaurar": "Restore",
     "ocultados": "Hidden",
@@ -1315,6 +1320,38 @@
       "OCULTAR": "Content hidden",
       "MANTER": "Content kept",
       "RESTAURAR": "Content restored"
+    },
+    "mensagemDenunciante": "Message to the reporter (optional)",
+    "mensagemAutor": "Message to the author (optional)",
+    "cancelar": "Cancel",
+    "voltar": "← Moderation",
+    "historico": "History by person",
+    "recebidas": "Reports received",
+    "feitas": "Reports made",
+    "decisoes": "Hidden and restored content",
+    "nada": "Nothing here.",
+    "acoesNaConta": "Account actions",
+    "confirmar": {
+      "OCULTAR": "Confirm: hide",
+      "MANTER": "Confirm: keep",
+      "RESTAURAR": "Confirm: restore"
+    },
+    "situacao": {
+      "PENDENTE": "Under review",
+      "HIDDEN": "Hidden",
+      "DISMISSED": "Kept",
+      "DELETED": "Deleted before review"
+    },
+    "aviso": {
+      "CONTENT_HIDDEN": "Hidden",
+      "CONTENT_RESTORED": "Restored"
+    },
+    "acao": {
+      "TEMP_PASSWORD": "{admin} created a temporary password",
+      "EMAIL_CHANGED": "{admin} changed the e-mail",
+      "SIGNED_OUT": "{admin} signed the account out",
+      "BLOCKED": "{admin} blocked the account",
+      "UNBLOCKED": "{admin} unblocked the account"
     }
   },
   "Usuarios": {
@@ -1360,5 +1397,27 @@
       "BLOCKED": "{admin} blocked {alvo}",
       "UNBLOCKED": "{admin} unblocked {alvo}"
     }
+  },
+  "Denuncias": {
+    "titulo": "My reports",
+    "entrar": "Sign in to see",
+    "minhas": "Reports I made",
+    "semMinhas": "You haven't reported anything.",
+    "sobreMim": "About my content",
+    "moderacaoDisse": "Moderators:",
+    "situacao": {
+      "PENDENTE": "Under review",
+      "HIDDEN": "Content hidden",
+      "DISMISSED": "Content kept",
+      "DELETED": "The content was deleted"
+    },
+    "aviso": {
+      "CONTENT_HIDDEN": "Hidden by moderators",
+      "CONTENT_RESTORED": "Restored"
+    },
+    "publicacaoDe": "Post by",
+    "respostaDe": "Reply by",
+    "contaRemovida": "removed account",
+    "verPublicacao": "View post"
   }
 }

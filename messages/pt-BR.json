@@ -47,7 +47,8 @@
     "sair": "Sair",
     "entrar": "Entrar",
     "admin": "Administração",
-    "moderacao": "Moderação"
+    "moderacao": "Moderação",
+    "denuncias": "Minhas denúncias"
   },
   "Inicio": {
     "titulo": "Início",
@@ -955,10 +956,15 @@
     "entrarParaVer": "Entre na sua conta para ver as notificações.",
     "pedidos": "{total, plural, one {# pedido para seguir} other {# pedidos para seguir}}",
     "ver": "Ver",
-    "respondeu": "{nome} respondeu sua publicação",
-    "marcou": "{nome} marcou você",
     "carregando": "Carregando…",
-    "erro": "Não deu para carregar. Feche e abra de novo."
+    "erro": "Não deu para carregar. Feche e abra de novo.",
+    "tipo": {
+      "REPLY": "{nome} respondeu sua publicação",
+      "MENTION": "{nome} marcou você",
+      "REPORT_RESULT": "Sua denúncia teve uma resposta",
+      "CONTENT_HIDDEN": "Seu conteúdo foi ocultado pela moderação",
+      "CONTENT_RESTORED": "Seu conteúdo foi restaurado"
+    }
   },
   "FotoDoPerfil": {
     "titulo": "Foto do perfil",
@@ -1301,12 +1307,11 @@
     "titulo": "Moderação",
     "pendentes": "Denúncias pendentes ({total})",
     "semPendentes": "Nada para analisar.",
-    "publicacaoDe": "Publicação de {nome}",
-    "respostaDe": "Resposta de {nome}",
+    "publicacaoDe": "Publicação de",
+    "respostaDe": "Resposta de",
     "denuncias": "{total, plural, one {# denúncia} other {# denúncias}}: {motivos}",
     "verContexto": "Ver a conversa",
     "ocultar": "Ocultar",
-    "ocultarConfirmar": "Confirmar: ocultar",
     "manter": "Manter",
     "restaurar": "Restaurar",
     "ocultados": "Ocultados",
@@ -1315,6 +1320,38 @@
       "OCULTAR": "Conteúdo ocultado",
       "MANTER": "Conteúdo mantido",
       "RESTAURAR": "Conteúdo restaurado"
+    },
+    "mensagemDenunciante": "Mensagem para quem denunciou (opcional)",
+    "mensagemAutor": "Mensagem para o autor (opcional)",
+    "cancelar": "Cancelar",
+    "voltar": "← Moderação",
+    "historico": "Histórico por pessoa",
+    "recebidas": "Denúncias recebidas",
+    "feitas": "Denúncias feitas",
+    "decisoes": "Conteúdos ocultados e restaurados",
+    "nada": "Nada por aqui.",
+    "acoesNaConta": "Ações na conta",
+    "confirmar": {
+      "OCULTAR": "Confirmar: ocultar",
+      "MANTER": "Confirmar: manter",
+      "RESTAURAR": "Confirmar: restaurar"
+    },
+    "situacao": {
+      "PENDENTE": "Em análise",
+      "HIDDEN": "Ocultado",
+      "DISMISSED": "Mantido",
+      "DELETED": "Apagado antes da decisão"
+    },
+    "aviso": {
+      "CONTENT_HIDDEN": "Ocultado",
+      "CONTENT_RESTORED": "Restaurado"
+    },
+    "acao": {
+      "TEMP_PASSWORD": "{admin} gerou uma senha temporária",
+      "EMAIL_CHANGED": "{admin} trocou o e-mail",
+      "SIGNED_OUT": "{admin} desconectou a conta",
+      "BLOCKED": "{admin} bloqueou a conta",
+      "UNBLOCKED": "{admin} desbloqueou a conta"
     }
   },
   "Usuarios": {
@@ -1360,5 +1397,27 @@
       "BLOCKED": "{admin} bloqueou {alvo}",
       "UNBLOCKED": "{admin} desbloqueou {alvo}"
     }
+  },
+  "Denuncias": {
+    "titulo": "Minhas denúncias",
+    "entrar": "Entre para ver",
+    "minhas": "Denúncias que fiz",
+    "semMinhas": "Você não denunciou nada.",
+    "sobreMim": "Sobre o meu conteúdo",
+    "moderacaoDisse": "Moderação:",
+    "situacao": {
+      "PENDENTE": "Em análise",
+      "HIDDEN": "Conteúdo ocultado",
+      "DISMISSED": "Conteúdo mantido",
+      "DELETED": "O conteúdo foi apagado"
+    },
+    "aviso": {
+      "CONTENT_HIDDEN": "Ocultado pela moderação",
+      "CONTENT_RESTORED": "Restaurado"
+    },
+    "publicacaoDe": "Publicação de",
+    "respostaDe": "Resposta de",
+    "contaRemovida": "conta removida",
+    "verPublicacao": "Ver publicação"
   }
 }

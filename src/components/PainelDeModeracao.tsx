@@ -1,23 +1,35 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ehModerador } from "@/lib/admin";
+import { buscarMeuPapel } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
 import { BotoesDeModeracao } from "./BotoesDeModeracao";
 
-const AUTOR = { select: { name: true } } as const;
+const AUTOR = { select: { id: true, name: true } } as const;
 
 export async function PainelDeModeracao() {
   // Para quem não modera, a página "não existe"
-  if (!(await ehModerador())) notFound();
+  const papel = await buscarMeuPapel();
+  if (papel === "USUARIO") notFound();
+  const sessao = await obterSessao();
+  const meuId = sessao?.user.id ?? "";
+  // Moderador não vê (nem decide) denúncia contra si mesmo
+  const esconderDeMim = papel !== "ADMIN";
 
-  const [t, tComunidade, format, denuncias, posts, respostas] =
+  const [t, tComunidade, format, denuncias, posts, respostas, pessoas] =
     await Promise.all([
       getTranslations("Moderacao"),
       getTranslations("Comunidade"),
       getFormatter(),
       prisma.report.findMany({
-        where: { resolvedAt: null },
+        where: {
+          resolvedAt: null,
+          postId: { not: null },
+          ...(esconderDeMim
+            ? { OR: [{ targetUserId: null }, { targetUserId: { not: meuId } }] }
+            : {}),
+        },
         orderBy: { createdAt: "asc" },
         take: 200,
         select: {
@@ -41,6 +53,29 @@ export async function PainelDeModeracao() {
         take: 20,
         select: { id: true, postId: true, text: true, author: AUTOR },
       }),
+      // Quem já recebeu ou fez alguma denúncia
+      prisma.user.findMany({
+        where: {
+          OR: [
+            { reports: { some: {} } },
+            {
+              id: {
+                in: (
+                  await prisma.report.findMany({
+                    where: { targetUserId: { not: null } },
+                    distinct: ["targetUserId"],
+                    select: { targetUserId: true },
+                    take: 100,
+                  })
+                ).flatMap((d) => (d.targetUserId ? [d.targetUserId] : [])),
+              },
+            },
+          ],
+        },
+        orderBy: { name: "asc" },
+        take: 50,
+        select: { id: true, name: true },
+      }),
     ]);
   const agora = new Date();
 
@@ -56,6 +91,15 @@ export async function PainelDeModeracao() {
     ...respostas.map((r) => ({ ...r, replyId: r.id })),
   ];
 
+  const nomeComHistorico = (autor: { id: string; name: string }) => (
+    <Link
+      href={`/moderacao/${autor.id}`}
+      className="font-bold text-primaria-clara underline"
+    >
+      {autor.name}
+    </Link>
+  );
+
   return (
     <>
       <section className="flex flex-col gap-3">
@@ -70,6 +114,7 @@ export async function PainelDeModeracao() {
         {[...alvos].map(([chave, lista]) => {
           const { postId, replyId, post, reply, createdAt } = lista[0];
           const alvo = reply ?? post;
+          if (!alvo || postId === null) return null;
           const motivos = [...new Set(lista.map((d) => d.reason))]
             .map((motivo) => tComunidade(`motivo.${motivo}`))
             .join(", ");
@@ -80,9 +125,8 @@ export async function PainelDeModeracao() {
               className="flex flex-col gap-3 rounded-cartao bg-cartao p-4"
             >
               <p className="text-xs text-texto-suave">
-                {t(replyId === null ? "publicacaoDe" : "respostaDe", {
-                  nome: alvo.author.name,
-                })}
+                {t(replyId === null ? "publicacaoDe" : "respostaDe")}{" "}
+                {nomeComHistorico(alvo.author)}
                 {" · "}
                 {format.relativeTime(createdAt, agora)}
               </p>
@@ -113,9 +157,8 @@ export async function PainelDeModeracao() {
               className="flex flex-col gap-3 rounded-cartao bg-cartao p-4"
             >
               <p className="text-xs text-texto-suave">
-                {t(item.replyId === null ? "publicacaoDe" : "respostaDe", {
-                  nome: item.author.name,
-                })}
+                {t(item.replyId === null ? "publicacaoDe" : "respostaDe")}{" "}
+                {nomeComHistorico(item.author)}
               </p>
               <p className="text-sm break-words whitespace-pre-line text-texto-suave">
                 {item.text}
@@ -127,6 +170,24 @@ export async function PainelDeModeracao() {
               />
             </article>
           ))}
+        </section>
+      )}
+
+      {pessoas.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl font-bold">{t("historico")}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {pessoas.map((pessoa) => (
+              <li key={pessoa.id}>
+                <Link
+                  href={`/moderacao/${pessoa.id}`}
+                  className="flex min-h-10 items-center rounded-full bg-cartao px-4 text-sm font-semibold"
+                >
+                  {pessoa.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </>
