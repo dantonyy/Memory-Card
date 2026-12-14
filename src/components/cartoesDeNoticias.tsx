@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { FONTES, type Noticia } from "@/lib/noticias";
+import { LogoDaFonte } from "./LogoDaFonte";
 
 // Desenha os cartões no servidor. Usado em /noticias e na página de cada fonte
 export function cartoesDeNoticias(
@@ -17,24 +18,25 @@ export function cartoesDeNoticias(
     minute: "2-digit",
     timeZone: "America/Sao_Paulo",
   });
-  const nomes = Object.fromEntries(FONTES.map((f) => [f.id, f.nome]));
+  const fontes = Object.fromEntries(FONTES.map((f) => [f.id, f]));
 
   return noticias.map((noticia, indice) => ({
     id: indice,
     fonte: noticia.fonte,
     conteudo: (
       <div className="flex flex-col gap-1 p-1">
-        <p className="text-xs text-texto-suave">
+        <p className="flex items-center gap-1.5 text-xs text-texto-suave">
+          <LogoDaFonte icone={fontes[noticia.fonte].icone} />
           {linkDaFonte ? (
             <Link
               href={`/noticias/${noticia.fonte}`}
               className="font-semibold text-primaria-clara hover:underline"
             >
-              {nomes[noticia.fonte]}
+              {fontes[noticia.fonte].nome}
             </Link>
           ) : (
             <span className="font-semibold text-primaria-clara">
-              {nomes[noticia.fonte]}
+              {fontes[noticia.fonte].nome}
             </span>
           )}
           {" · "}

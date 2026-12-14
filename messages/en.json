@@ -55,6 +55,11 @@
     "ajuda": "Help"
   },
   "Inicio": {
+    "feedAmigos": "Activity",
+    "feedNoticias": "News",
+    "feedSemAmigos": "No activity from people you follow yet.",
+    "feedSemNoticias": "Nothing here. Follow a source to see its news.",
+    "feedVerNoticias": "See sources and news",
     "titulo": "Home",
     "criterioAvaliados": "Top IGDB scores, with 200 ratings or more",
     "criterioEmAlta": "Most marked as “Playing” on IGDB",
@@ -1624,6 +1629,8 @@
     "aviso": "Memory Card is in beta: some things may still change or break."
   },
   "Noticias": {
+    "selo": "News",
+    "avisoSeguindo": "Done, you now follow this source.",
     "titulo": "News",
     "subtitulo": "Gaming news from Brazilian sites (in Portuguese)",
     "todas": "All",

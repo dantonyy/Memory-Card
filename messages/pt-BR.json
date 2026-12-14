@@ -55,6 +55,11 @@
     "ajuda": "Ajuda"
   },
   "Inicio": {
+    "feedAmigos": "Atividades",
+    "feedNoticias": "Notícias",
+    "feedSemAmigos": "Ainda não há atividade de quem você segue.",
+    "feedSemNoticias": "Nada por aqui. Siga um portal para ver as notícias dele.",
+    "feedVerNoticias": "Ver portais e notícias",
     "titulo": "Início",
     "criterioAvaliados": "Maiores notas do IGDB, com 200 avaliações ou mais",
     "criterioEmAlta": "Os mais marcados como “Jogando” no IGDB",
@@ -1624,6 +1629,8 @@
     "aviso": "O Memory Card está em beta: algumas coisas ainda podem mudar ou falhar."
   },
   "Noticias": {
+    "selo": "Notícia",
+    "avisoSeguindo": "Pronto, agora você segue este portal.",
     "titulo": "Notícias",
     "subtitulo": "O que saiu sobre jogos nos portais",
     "todas": "Todas",

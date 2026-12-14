@@ -7,18 +7,21 @@ export const FONTES = [
     nome: "IGN Brasil",
     url: "https://br.ign.com/feed.xml",
     site: "https://br.ign.com",
+    icone: "https://br.ign.com/apple-touch-icon.png",
   },
   {
     id: "adrenaline",
     nome: "Adrenaline",
     url: "https://www.adrenaline.com.br/feed/",
     site: "https://www.adrenaline.com.br",
+    icone: "https://www.adrenaline.com.br/wp-content/uploads/2023/04/cropped-favicon-192x192.jpg",
   },
   {
     id: "canaltech",
     nome: "Canaltech Games",
     url: "https://canaltech.com.br/rss/games/",
     site: "https://canaltech.com.br/games/",
+    icone: "https://canaltech.com.br/apple-touch-icon.png",
   },
 ] as const;
 

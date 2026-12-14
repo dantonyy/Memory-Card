@@ -2,8 +2,12 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buscarNoticias, FONTES } from "@/lib/noticias";
+import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
+import { BotaoSeguirFonte } from "./BotaoSeguirFonte";
 import { cartoesDeNoticias } from "./cartoesDeNoticias";
 import { ListaComVerMais } from "./ListaComVerMais";
+import { LogoDaFonte } from "./LogoDaFonte";
 
 export async function PaginaDaFonte({ id }: { id: string }) {
   const fonte = FONTES.find((f) => f.id === id);
@@ -14,6 +18,14 @@ export async function PaginaDaFonte({ id }: { id: string }) {
     getLocale(),
     buscarNoticias(),
   ]);
+  const sessao = await obterSessao();
+  const seguida = sessao
+    ? await prisma.sourceFollow.findUnique({
+        where: {
+          userId_sourceId: { userId: sessao.user.id, sourceId: fonte.id },
+        },
+      })
+    : null;
   const itens = cartoesDeNoticias(
     todas.filter((noticia) => noticia.fonte === fonte.id),
     { locale, rotuloNovaAba: t("abreEmNovaAba"), linkDaFonte: false },
@@ -24,21 +36,24 @@ export async function PaginaDaFonte({ id }: { id: string }) {
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
       <aside className="flex min-w-0 flex-col gap-4">
         <section className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
-          <div
-            aria-hidden="true"
-            className="flex size-20 items-center justify-center rounded-2xl bg-cartao-2 font-display text-3xl font-bold text-primaria-clara"
-          >
-            {fonte.nome[0]}
-          </div>
+          <LogoDaFonte icone={fonte.icone} classe="size-20 rounded-2xl" />
           <h1 className="font-display text-2xl font-bold">{fonte.nome}</h1>
           <p className="text-sm text-texto-suave">
             {t(`descricoes.${fonte.id}`)}
           </p>
+          {/* Como em seguir pessoas: o botão só aparece para quem entrou */}
+          {sessao && (
+            <BotaoSeguirFonte
+              key={fonte.id}
+              fonteId={fonte.id}
+              seguindo={seguida !== null}
+            />
+          )}
           <a
             href={fonte.site}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 items-center justify-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
+            className="flex min-h-11 items-center justify-center rounded-full border border-borda px-5 text-sm font-bold"
           >
             {t("visitarSite")}
           </a>
@@ -50,8 +65,9 @@ export async function PaginaDaFonte({ id }: { id: string }) {
             <Link
               key={outra.id}
               href={`/noticias/${outra.id}`}
-              className="flex min-h-11 items-center rounded-full bg-cartao-2 px-5 text-sm font-semibold"
+              className="flex min-h-11 items-center gap-2 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
             >
+              <LogoDaFonte icone={outra.icone} />
               {outra.nome}
             </Link>
           ))}

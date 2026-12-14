@@ -325,6 +325,7 @@ model User {
   externalAccounts    ExternalAccount[]
   estatisticas        PerfilEstatistica[]
   destaques           PerfilDestaque[]
+  sourceFollows       SourceFollow[]
   @@index([lastSeenAt])
   @@map("user")
 }
@@ -882,4 +883,17 @@ model ModerationNotice {
 
   @@index([userId, createdAt])
   @@map("moderation_notices")
+}
+
+// Portais de notícias que a pessoa segue. As fontes ficam fixas no código
+// (src/lib/noticias.ts), por isso sourceId é só o texto do id, sem tabela própria.
+model SourceFollow {
+  userId    String
+  sourceId  String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, sourceId])
+  @@map("source_follows")
 }

@@ -3,7 +3,13 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
-const FILTROS = ["tudo", "comunidade", "avaliacoes"] as const;
+const FILTROS = [
+  "tudo",
+  "amigos",
+  "comunidade",
+  "avaliacoes",
+  "noticias",
+] as const;
 type Filtro = (typeof FILTROS)[number];
 
 type Props = {
@@ -11,10 +17,15 @@ type Props = {
   rotulos: Record<Filtro, string>;
   textosVazios: Record<Filtro, string>;
   rotuloVerTudo: string;
+  rotuloVerNoticias: string;
   itens: {
     chave: string;
+    amigos: boolean;
     comunidade: boolean;
     avaliacao: boolean;
+    noticia: boolean;
+    // Fica fora do "Tudo" e aparece só na própria aba
+    soNaAba: boolean;
     conteudo: ReactNode;
   }[];
 };
@@ -26,13 +37,19 @@ export function FiltroDoFeed({
   rotulos,
   textosVazios,
   rotuloVerTudo,
+  rotuloVerNoticias,
   itens,
 }: Props) {
   const [filtro, setFiltro] = useState<Filtro>("tudo");
   const visiveis = itens.filter(
     (item) =>
-      filtro === "tudo" ||
-      (filtro === "comunidade" ? item.comunidade : item.avaliacao),
+      ({
+        tudo: !item.soNaAba,
+        amigos: item.amigos,
+        comunidade: item.comunidade,
+        avaliacoes: item.avaliacao,
+        noticias: item.noticia,
+      })[filtro],
   );
 
   return (
@@ -64,6 +81,15 @@ export function FiltroDoFeed({
           className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primaria-clara underline"
         >
           {rotuloVerTudo}
+        </Link>
+      )}
+
+      {filtro === "noticias" && (
+        <Link
+          href="/noticias"
+          className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primaria-clara underline"
+        >
+          {rotuloVerNoticias}
         </Link>
       )}
 

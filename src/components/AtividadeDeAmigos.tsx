@@ -13,6 +13,7 @@ import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
 import { FiltroDoFeed } from "./FiltroDoFeed";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { itensDasPostagens } from "./itensDasPostagens";
+import { itensDeNoticias } from "./itensDeNoticias";
 import { NomeDaPessoa } from "./NomeDaPessoa";
 import { arroba } from "@/lib/arroba";
 
@@ -21,7 +22,8 @@ export async function AtividadeDeAmigos() {
   const format = await getFormatter();
   const sessao = await obterSessao();
   const meuId = sessao?.user.id ?? null;
-  // Atividades de quem eu sigo e publicações da Comunidade, no mesmo feed
+  // Atividades de quem eu sigo, publicações da Comunidade e notícias dos
+  // portais que sigo, no mesmo feed
   const [atividades, postagens, moderador] = await Promise.all([
     meuId ? buscarAtividadeDeQuemSegue(meuId, 20) : [],
     buscarPostagens(meuId, {}, 20),
@@ -86,8 +88,11 @@ export async function AtividadeDeAmigos() {
     return {
       chave: `atividade-${item.id}`,
       data: item.createdAt,
+      amigos: true,
       comunidade: false,
       avaliacao: item.rating != null,
+      noticia: false,
+      soNaAba: false,
       conteudo: (
         <article className="flex flex-col gap-2.5">
           <div className="flex items-center gap-2.5">
@@ -147,13 +152,18 @@ export async function AtividadeDeAmigos() {
 
   const publicacoes = await itensDasPostagens(postagens, { meuId, moderador });
   const datas = new Map(postagens.map((post) => [post.id, post.createdAt]));
+  const noticias = await itensDeNoticias(meuId, agora);
   const tudo = [
     ...itens,
+    ...noticias,
     ...publicacoes.map((post) => ({
       chave: `post-${post.id}`,
       data: datas.get(post.id) ?? agora,
+      amigos: false,
       comunidade: true,
       avaliacao: false,
+      noticia: false,
+      soNaAba: false,
       conteudo: post.conteudo,
     })),
   ].sort((a, b) => b.data.getTime() - a.data.getTime());
@@ -164,15 +174,20 @@ export async function AtividadeDeAmigos() {
         titulo={t("feed")}
         rotulos={{
           tudo: t("feedTudo"),
+          amigos: t("feedAmigos"),
+          noticias: t("feedNoticias"),
           comunidade: t("feedComunidade"),
           avaliacoes: t("feedAvaliacoes"),
         }}
         textosVazios={{
           tudo: t("feedVazio"),
+          amigos: t("feedSemAmigos"),
+          noticias: t("feedSemNoticias"),
           comunidade: t("feedSemPublicacoes"),
           avaliacoes: t("feedSemAvaliacoes"),
         }}
         rotuloVerTudo={t("feedVerComunidade")}
+        rotuloVerNoticias={t("feedVerNoticias")}
         itens={tudo}
       />
     </section>
