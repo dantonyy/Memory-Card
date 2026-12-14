@@ -46,13 +46,14 @@ type Item = {
   pubDate?: Tag;
   published?: Tag;
   updated?: Tag;
+  category?: Tag[];
 };
 
 const parser = new XMLParser({
   ignoreAttributes: false,
   parseTagValue: false,
   processEntities: false, // as entidades são convertidas em decodificar()
-  isArray: (nome) => nome === "item" || nome === "entry",
+  isArray: (nome) => ["item", "entry", "category"].includes(nome),
 });
 
 const ENTIDADES: Record<string, string> = {
@@ -113,6 +114,14 @@ async function lerFonte(id: FonteId): Promise<Noticia[]> {
       if (!titulo || !link.startsWith("http") || isNaN(data.getTime())) return [];
       // A IGN mistura ofertas de loja no meio das notícias
       if (id === "ign" && /\bOFF\b|oferta|cupom|desconto|promoção/i.test(titulo)) return [];
+
+      // O Adrenaline também publica hardware: fica só o que tem a categoria "Games"
+      if (
+        id === "adrenaline" &&
+        !item.category?.some((c) => limpar(c) === "Games")
+      ) {
+        return [];
+      }
 
       const resumo = limpar(item.description ?? item.summary);
 
