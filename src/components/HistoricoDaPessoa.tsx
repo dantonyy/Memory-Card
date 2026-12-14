@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { buscarMeuPapel } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { arroba } from "@/lib/arroba";
 
 export async function HistoricoDaPessoa({
   params,
@@ -92,14 +93,12 @@ export async function HistoricoDaPessoa({
   return (
     <>
       <p className="text-lg font-bold">
-        {pessoa.name}{" "}
-        {pessoa.username && (
-          <Link
-            href={`/u/${pessoa.username}`}
-            className="text-sm font-semibold text-texto-suave underline"
-          >
-            @{pessoa.username}
+        {pessoa.username ? (
+          <Link href={`/u/${pessoa.username}`} className="underline">
+            {arroba(pessoa)}
           </Link>
+        ) : (
+          pessoa.name
         )}
       </p>
 

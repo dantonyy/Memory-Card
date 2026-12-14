@@ -49,7 +49,9 @@
     "admin": "Admin",
     "moderacao": "Moderation",
     "denuncias": "My reports",
-    "pessoas": "Find people"
+    "pessoas": "Find people",
+    "faleConosco": "Contact us",
+    "ajuda": "Help"
   },
   "Inicio": {
     "titulo": "Home",
@@ -305,7 +307,8 @@
         "palavras": "community discussion posts forum"
       }
     },
-    "pessoas": "People"
+    "pessoas": "People",
+    "verPessoas": "Search “{busca}” in People"
   },
   "Catalogo": {
     "filtros": "Filters",
@@ -964,7 +967,9 @@
       "MENTION": "{nome} mentioned you",
       "REPORT_RESULT": "Your report got an answer",
       "CONTENT_HIDDEN": "Your content was hidden by moderators",
-      "CONTENT_RESTORED": "Your content was restored"
+      "CONTENT_RESTORED": "Your content was restored",
+      "FEEDBACK_ANSWERED": "Your message got an update",
+      "FEEDBACK_ACCEPTED": "Your message was accepted! 🎉"
     }
   },
   "FotoDoPerfil": {
@@ -1095,7 +1100,17 @@
     "mostrarSim": "Visitors can see the site numbers.",
     "mostrarNao": "Hidden from the home page. Only this panel shows them.",
     "usuarios": "Users",
-    "usuariosAjuda": "Temporary password, e-mail change, blocking and action log."
+    "usuariosAjuda": "Temporary password, e-mail change, blocking and action log.",
+    "novidades": "What's new",
+    "novidadesAjuda": "Write what changed in each version. The latest one pops up once for each person.",
+    "gerenciarNovidades": "Write an update",
+    "gerenciarUsuarios": "Manage users",
+    "envios": "Contact us",
+    "enviosAjuda": "Bugs, suggestions and tips. {total, plural, =0 {No new messages.} one {# new message.} other {# new messages.}}",
+    "verEnvios": "View messages",
+    "moderacao": "Moderation",
+    "moderacaoAjuda": "{total, plural, =0 {No reports waiting.} one {# report waiting.} other {# reports waiting.}}",
+    "verModeracao": "View reports"
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1432,5 +1447,87 @@
     "ninguem": "Nobody found.",
     "anterior": "← Previous",
     "proxima": "Next →"
+  },
+  "Novidades": {
+    "titulo": "What's new",
+    "versao": "Version {versao}",
+    "anteriores": "Previous versions",
+    "entendi": "Got it",
+    "campoVersao": "Version",
+    "campoTitulo": "Title",
+    "campoTexto": "What changed (one item per line)",
+    "publicar": "Publish",
+    "publicada": "Update published.",
+    "apagar": "Delete",
+    "confirmarPublicar": "Publish this update to everyone?",
+    "confirmarApagar": "Delete this update?",
+    "erro": "Something went wrong.",
+    "por": "Posted by",
+    "ideias": "💡 Community ideas in this version"
+  },
+  "Envios": {
+    "titulo": "Help",
+    "subtitulo": "Contact us and follow your messages and reports.",
+    "entrarParaUsar": "Sign in to send a message.",
+    "entrar": "Sign in",
+    "aba": {
+      "enviar": "Send",
+      "meus": "My messages",
+      "mural": "Board",
+      "denuncias": "My reports"
+    },
+    "qualTipo": "What is it about?",
+    "tipo": {
+      "BUG": "Bug",
+      "SUGGESTION": "Suggestion",
+      "TIP": "Tip"
+    },
+    "pergunta": {
+      "BUG": "What happened?",
+      "SUGGESTION": "What's your idea?",
+      "TIP": "What's the tip?"
+    },
+    "campoPagina": "Which page was it? (optional)",
+    "dicaPagina": "E.g. profile, library, a game page",
+    "bugPrivado": "Bugs are private: only the admins see them.",
+    "publicar": "Show on the board",
+    "publicarAjuda": "Everyone will see the text and your name, and can support it.",
+    "enviar": "Send",
+    "enviado": "Got it, thanks!",
+    "muitos": "Too many messages in a short time. Try again later.",
+    "andamento": {
+      "NEW": "New",
+      "REVIEWING": "Under review",
+      "DONE": "Accepted",
+      "DECLINED": "Not planned"
+    },
+    "semMeus": "You haven't sent anything yet.",
+    "semMural": "The board is still empty.",
+    "semEnvios": "Nothing here.",
+    "privado": "Private",
+    "noMural": "On the board",
+    "foraDoMural": "Removed from the board",
+    "resposta": "Reply",
+    "apoiar": "Support · {total}",
+    "apoiado": "Supported · {total}",
+    "apoios": "Public · {total, plural, =0 {no supporters} one {# supporter} other {# supporters}}",
+    "apagar": "Delete",
+    "confirmarApagar": "Delete this message?",
+    "erro": "Something went wrong.",
+    "campoAndamento": "Status",
+    "salvar": "Save",
+    "salvo": "Saved.",
+    "respostaPublica": "Reply (shown on the board)",
+    "respostaPrivada": "Reply (only the author sees it)",
+    "tirarDoMural": "Remove from board",
+    "voltarAoMural": "Put back on board",
+    "pagina": "Page: {pagina}",
+    "acatado": {
+      "BUG": "Bug fixed",
+      "SUGGESTION": "Suggestion accepted",
+      "TIP": "Tip accepted"
+    },
+    "naVersao": "Shipped in version {versao}",
+    "campoVersao": "Version (e.g. 1.2)"
   }
 }

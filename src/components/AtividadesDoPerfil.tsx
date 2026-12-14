@@ -15,6 +15,8 @@ import { EstadoVazio } from "./EstadoVazio";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { itensDasPostagens } from "./itensDasPostagens";
 import { ListaComVerMais } from "./ListaComVerMais";
+import { arroba } from "@/lib/arroba";
+import { NomeDaPessoa } from "./NomeDaPessoa";
 
 // "Atividades" (o que a pessoa fez) e "Publicações" (o que ela escreveu).
 // Quem chama já barrou o perfil privado. Aqui valem as outras regras para visitantes:
@@ -32,7 +34,12 @@ export async function AtividadesDoPerfil({
     getFormatter(),
     prisma.user.findUnique({
       where: { id: pessoaId },
-      select: { name: true, activityPublic: true, libraryPublic: true },
+      select: {
+        name: true,
+        username: true,
+        activityPublic: true,
+        libraryPublic: true,
+      },
     }),
   ]);
   if (!pessoa) return null;
@@ -83,7 +90,7 @@ export async function AtividadesDoPerfil({
     },
   });
 
-  const nome = pessoa.name.split(" ")[0];
+  const nome = arroba(pessoa);
   if (
     atividades.length === 0 &&
     postagens.length === 0 &&
@@ -113,20 +120,13 @@ export async function AtividadesDoPerfil({
     // A 1ª <n> é quem fez; a 2ª (só em "seguiu") é quem foi seguido.
     let nomesDesenhados = 0;
     const negrito = (chunks: ReactNode) => {
-      const usuario =
-        nomesDesenhados === 0 ? item.actor.username : item.target?.username;
+      const pessoa = nomesDesenhados === 0 ? item.actor : item.target;
       nomesDesenhados += 1;
 
-      return (
-        <strong className="font-bold text-texto">
-          {usuario ? (
-            <Link href={`/u/${usuario}`} className="hover:underline">
-              {chunks}
-            </Link>
-          ) : (
-            chunks
-          )}
-        </strong>
+      return pessoa ? (
+        <NomeDaPessoa name={pessoa.name} username={pessoa.username} />
+      ) : (
+        <strong className="font-bold text-texto">{chunks}</strong>
       );
     };
     const linkDoJogo = (chunks: ReactNode) =>
@@ -142,9 +142,9 @@ export async function AtividadesDoPerfil({
       );
 
     const valores = {
-      nome: item.actor.name.split(" ")[0],
+      nome: arroba(item.actor),
       jogo: item.game?.title ?? "",
-      alvo: item.target?.name.split(" ")[0] ?? "",
+      alvo: item.target ? arroba(item.target) : "",
       n: negrito,
       j: linkDoJogo,
     };

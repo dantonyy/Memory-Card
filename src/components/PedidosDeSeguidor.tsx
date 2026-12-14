@@ -4,6 +4,7 @@ import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotoesDoPedido } from "./BotoesDoPedido";
 import { SeloDeCargo } from "./SeloDeCargo";
+import { arroba } from "@/lib/arroba";
 
 // Pedidos para seguir esperando a minha resposta (só existem com perfil privado)
 export async function PedidosDeSeguidor() {
@@ -69,7 +70,7 @@ export async function PedidosDeSeguidor() {
                   @{follower.displayUsername ?? follower.username}
                 </span>
               </span>
-              <BotoesDoPedido seguidorId={follower.id} nome={follower.name} />
+              <BotoesDoPedido seguidorId={follower.id} nome={arroba(follower)} />
             </li>
           ))}
         </ul>

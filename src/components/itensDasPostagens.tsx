@@ -9,8 +9,9 @@ import { ApagarPostagem } from "./ApagarPostagem";
 import { Avatar } from "./Avatar";
 import { Denunciar } from "./Denunciar";
 import { InteracoesDaPostagem } from "./InteracoesDaPostagem";
-import { SeloDeCargo } from "./SeloDeCargo";
+import { NomeDaPessoa } from "./NomeDaPessoa";
 import { TextoComMencoes } from "./TextoComMencoes";
+import { arroba } from "@/lib/arroba";
 
 // Desenha os cartões das postagens. Chame só depois de ler o banco (usa o "agora").
 export async function itensDasPostagens(
@@ -68,27 +69,19 @@ export async function itensDasPostagens(
               tamanho="pequeno"
             />
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-1 text-sm font-bold">
-                {author.username ? (
-                  <Link
-                    href={`/u/${author.username}`}
-                    className="truncate hover:underline"
-                  >
-                    {author.name}
-                  </Link>
-                ) : (
-                  <span className="truncate">{author.name}</span>
-                )}
-                {author.papel !== "USUARIO" && (
-                  <SeloDeCargo papel={author.papel} />
-                )}
+              <p className="text-sm">
+                <NomeDaPessoa
+                  name={author.name}
+                  username={author.username}
+                  papel={author.papel}
+                />
               </p>
-              <time
-                dateTime={post.createdAt.toISOString()}
-                className="text-xs text-texto-suave"
-              >
-                {format.relativeTime(post.createdAt, agora)}
-              </time>
+              <p className="text-xs break-words text-texto-suave">
+                {author.username && `@${author.username} · `}
+                <time dateTime={post.createdAt.toISOString()}>
+                  {format.relativeTime(post.createdAt, agora)}
+                </time>
+              </p>
             </div>
             <div className="flex self-start">
               {meuId !== null && post.authorId !== meuId && (
@@ -142,7 +135,7 @@ export async function itensDasPostagens(
             respostas={post.replies.map((resposta) => ({
               id: resposta.id,
               parentId: resposta.parentId,
-              nome: resposta.author.name,
+              nome: arroba(resposta.author),
               marcar: resposta.author.username,
               podeApagar: resposta.authorId === meuId || moderador,
               podeDenunciar: meuId !== null && resposta.authorId !== meuId,
@@ -163,7 +156,10 @@ export async function itensDasPostagens(
                             href={`/u/${resposta.author.username}`}
                             className="hover:underline"
                           >
-                            {resposta.author.name}
+                            {resposta.author.name}{" "}
+                            <span className="font-normal text-texto-suave">
+                              @{resposta.author.username}
+                            </span>
                           </Link>
                         ) : (
                           resposta.author.name

@@ -4,6 +4,7 @@ import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotaoRemoverSeguidor } from "./BotaoRemoverSeguidor";
 import { SeloDeCargo } from "./SeloDeCargo";
+import { arroba } from "@/lib/arroba";
 
 // Quem me segue, com a opção de remover (em Configurações > Privacidade)
 export async function MeusSeguidores() {
@@ -69,7 +70,7 @@ export async function MeusSeguidores() {
               </span>
               <BotaoRemoverSeguidor
                 seguidorId={follower.id}
-                nome={follower.name}
+                nome={arroba(follower)}
               />
             </li>
           ))}

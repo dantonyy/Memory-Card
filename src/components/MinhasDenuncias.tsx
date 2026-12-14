@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { arroba } from "@/lib/arroba";
 
 // Só o que é meu: as denúncias que fiz e as decisões sobre o que escrevi
 export async function MinhasDenuncias() {
@@ -122,10 +123,10 @@ export async function MinhasDenuncias() {
                 {t(emResposta ? "respostaDe" : "publicacaoDe")}{" "}
                 {autor?.username ? (
                   <Link href={`/u/${autor.username}`} className="underline">
-                    {autor.name}
+                    {arroba(autor)}
                   </Link>
                 ) : (
-                  (autor?.name ?? t("contaRemovida"))
+                  (autor ? arroba(autor) : t("contaRemovida"))
                 )}
               </p>
               <blockquote className="border-l-2 border-borda pl-3 text-sm break-words whitespace-pre-line">

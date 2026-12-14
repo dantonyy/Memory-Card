@@ -7,6 +7,7 @@ import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { SeloDeCargo } from "./SeloDeCargo";
 import { SeletorDePapel } from "./SeletorDePapel";
+import { arroba } from "@/lib/arroba";
 
 export async function ListaDeCargos({
   searchParams,
@@ -107,7 +108,7 @@ export async function ListaDeCargos({
                 <SeletorDePapel
                   key={pessoa.papel}
                   pessoaId={pessoa.id}
-                  nome={pessoa.name}
+                  nome={arroba(pessoa)}
                   papel={pessoa.papel}
                 />
               )}

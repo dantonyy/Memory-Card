@@ -7,6 +7,7 @@ import { ehAdmin } from "./admin";
 import { auth } from "./auth";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
+import { arroba } from "@/lib/arroba";
 
 // Só administrador, nunca na própria conta nem na de outro administrador
 // (para mexer num admin, primeiro é preciso tirar o cargo dele).
@@ -17,7 +18,13 @@ async function conferir(alvoId: string) {
   if (!sessao || sessao.user.id === alvoId) return null;
   const alvo = await prisma.user.findUnique({
     where: { id: alvoId },
-    select: { id: true, name: true, email: true, papel: true },
+    select: {
+      id: true,
+      name: true,
+      username: true,
+      email: true,
+      papel: true,
+    },
   });
   if (!alvo || alvo.papel === "ADMIN") return null;
   return { admin: sessao.user, alvo };
@@ -33,9 +40,9 @@ async function registrar(
   await prisma.adminLog.create({
     data: {
       adminId: admin.id,
-      adminName: admin.name,
+      adminName: arroba(admin),
       targetId: alvo.id,
-      targetName: alvo.name,
+      targetName: arroba(alvo),
       action,
       detail,
     },

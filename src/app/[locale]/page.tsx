@@ -6,6 +6,7 @@ import { ContinuarJogando } from "@/components/ContinuarJogando";
 import { InicioVisitante } from "@/components/InicioVisitante";
 import { Indicados } from "@/components/Indicados";
 import { Lancamentos } from "@/components/Lancamentos";
+import { NovidadesNoInicio } from "@/components/NovidadesNoInicio";
 import { NumerosDoSite } from "@/components/NumerosDoSite";
 import { Saudacao } from "@/components/Saudacao";
 import { SuasHoras } from "@/components/SuasHoras";
@@ -84,6 +85,11 @@ async function Conteudo() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
+          {/* Sem esqueleto: enquanto não houver novidade publicada, não aparece */}
+          <Suspense fallback={null}>
+            <NovidadesNoInicio />
+          </Suspense>
+
           <Bloco altura="h-[200px]">
             <SuasHoras />
           </Bloco>

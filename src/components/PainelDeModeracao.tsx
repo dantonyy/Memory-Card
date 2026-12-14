@@ -5,8 +5,11 @@ import { buscarMeuPapel } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { BotoesDeModeracao } from "./BotoesDeModeracao";
+import { arroba } from "@/lib/arroba";
 
-const AUTOR = { select: { id: true, name: true } } as const;
+const AUTOR = {
+  select: { id: true, name: true, username: true },
+} as const;
 
 export async function PainelDeModeracao() {
   // Para quem não modera, a página "não existe"
@@ -74,7 +77,7 @@ export async function PainelDeModeracao() {
         },
         orderBy: { name: "asc" },
         take: 50,
-        select: { id: true, name: true },
+        select: { id: true, name: true, username: true },
       }),
     ]);
   const agora = new Date();
@@ -91,12 +94,16 @@ export async function PainelDeModeracao() {
     ...respostas.map((r) => ({ ...r, replyId: r.id })),
   ];
 
-  const nomeComHistorico = (autor: { id: string; name: string }) => (
+  const nomeComHistorico = (autor: {
+    id: string;
+    name: string;
+    username: string | null;
+  }) => (
     <Link
       href={`/moderacao/${autor.id}`}
       className="font-bold text-primaria-clara underline"
     >
-      {autor.name}
+      {arroba(autor)}
     </Link>
   );
 
@@ -183,7 +190,7 @@ export async function PainelDeModeracao() {
                   href={`/moderacao/${pessoa.id}`}
                   className="flex min-h-10 items-center rounded-full bg-cartao px-4 text-sm font-semibold"
                 >
-                  {pessoa.name}
+                  {arroba(pessoa)}
                 </Link>
               </li>
             ))}

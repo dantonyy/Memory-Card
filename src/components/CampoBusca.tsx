@@ -119,12 +119,15 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
 
   const enderecoDaListaCompleta = `/jogos?q=${encodeURIComponent(consulta)}`;
 
+  const enderecoDasPessoas = `/pessoas?busca=${encodeURIComponent(consulta)}`;
+
   // Tudo o que dá para escolher com as setas, na ordem em que aparece
   const enderecos = [
     ...jogos.map((jogo) => `/jogos/${jogo.slug}`),
     ...pessoas.map((pessoa) => `/u/${pessoa.username}`),
     ...paginas.map((pagina) => pagina.href),
     enderecoDaListaCompleta,
+    enderecoDasPessoas,
   ];
   const ativoValido = ativo < enderecos.length ? ativo : -1;
 
@@ -351,17 +354,30 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
           )}
 
           <Link
-            id={`${idBase}-${enderecos.length - 1}`}
+            id={`${idBase}-${enderecos.length - 2}`}
             role="option"
-            aria-selected={enderecos.length - 1 === ativoValido}
+            aria-selected={enderecos.length - 2 === ativoValido}
             href={enderecoDaListaCompleta}
             onClick={() => {
               fechar();
               setTexto("");
             }}
-            className={`${classeDoItem(enderecos.length - 1)} mt-1 font-bold text-primaria-clara`}
+            className={`${classeDoItem(enderecos.length - 2)} mt-1 font-bold text-primaria-clara`}
           >
             {tBusca("verTodos", { busca: consulta })}
+          </Link>
+          <Link
+            id={`${idBase}-${enderecos.length - 1}`}
+            role="option"
+            aria-selected={enderecos.length - 1 === ativoValido}
+            href={enderecoDasPessoas}
+            onClick={() => {
+              fechar();
+              setTexto("");
+            }}
+            className={`${classeDoItem(enderecos.length - 1)} font-bold text-primaria-clara`}
+          >
+            {tBusca("verPessoas", { busca: consulta })}
           </Link>
         </div>
       )}

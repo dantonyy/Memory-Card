@@ -281,6 +281,11 @@ model User {
   removedGameIds       Int[]    @default([])
   // Bloqueada pela administração: não consegue entrar (nada é apagado)
   blockedAt            DateTime?
+  // Última novidade do site que a pessoa já fechou na janela de aviso
+  seenUpdateId         Int?
+  feedbacks            Feedback[]
+  feedbackVotes        FeedbackVote[]
+  siteUpdates          SiteUpdate[]
   // Cor de destaque do site escolhida pela pessoa (chave de uma lista fixa no código;
   // nulo = violeta, a cor padrão). Acompanha a conta entre dispositivos.
   corDoSite            String?
@@ -763,6 +768,75 @@ enum AdminAction {
 
 // Registro do que os administradores fizeram nas contas. Sem relação com User de
 // propósito: o registro continua mesmo que uma das contas deixe de existir.
+// Novidades de cada versão do site, escritas pela administração
+model SiteUpdate {
+  id        Int      @id @default(autoincrement())
+  // Quem escreveu; se a conta for apagada, a novidade continua sem autor
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  version   String
+  title     String
+  // Uma novidade por linha
+  body      String
+  createdAt DateTime @default(now())
+
+  @@map("site_update")
+}
+
+enum FeedbackType {
+  BUG
+  SUGGESTION
+  TIP
+}
+
+enum FeedbackStatus {
+  NEW
+  REVIEWING
+  DONE
+  DECLINED
+}
+
+// "Fale com a gente": bugs, sugestões e dicas enviados por quem usa o site
+model Feedback {
+  id     Int          @id @default(autoincrement())
+  userId String
+  type   FeedbackType
+  body   String
+  // Em que página aconteceu (só para bug)
+  page   String?
+  // Aparece no mural para todo mundo; bug nunca é público
+  isPublic Boolean        @default(false)
+  // Tirado do mural pela administração
+  hiddenAt DateTime?
+  status   FeedbackStatus @default(NEW)
+  reply    String?
+  // Versão do site em que a ideia entrou ou o bug foi corrigido
+  version  String?
+  // Quando a administração respondeu ou mudou o andamento, e se o autor já viu
+  answeredAt DateTime?
+  seenByUser Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  votes FeedbackVote[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("feedback")
+}
+
+model FeedbackVote {
+  feedbackId Int
+  userId     String
+  createdAt  DateTime @default(now())
+
+  feedback Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([feedbackId, userId])
+  @@map("feedback_vote")
+}
+
 model AdminLog {
   id         Int         @id @default(autoincrement())
   adminId    String

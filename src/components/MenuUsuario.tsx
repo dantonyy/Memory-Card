@@ -181,31 +181,19 @@ export function MenuUsuario() {
           ))}
 
           <Link
-            href="/pessoas"
+            href="/fale-conosco"
             role="menuitem"
             onClick={() => setAberto(false)}
             className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
           >
             <Icone>
-              <circle cx="9" cy="8" r="4" />
-              <path d="M2 21c0-4 3.5-6 7-6s7 2 7 6M17 4.5a4 4 0 0 1 0 7M18.5 15.5c2 .9 3.500 2.700 3.500 5.500" />
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" />
             </Icone>
-            {t("pessoas")}
+            {t("ajuda")}
           </Link>
 
-          <Link
-            href="/denuncias"
-            role="menuitem"
-            onClick={() => setAberto(false)}
-            className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
-          >
-            <Icone>
-              <path d="M12 9v4M12 17h.01M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z" />
-            </Icone>
-            {t("denuncias")}
-          </Link>
-
-          {papel && papel !== "USUARIO" && (
+          {papel === "MODERADOR" && (
             <Link
               href="/moderacao"
               role="menuitem"
@@ -235,6 +223,11 @@ export function MenuUsuario() {
                 <path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z" />
               </Icone>
               {t("admin")}
+              {pendentes > 0 && (
+                <span className="ml-auto rounded-full bg-primaria px-2 text-xs font-bold text-sobre-primaria">
+                  {pendentes}
+                </span>
+              )}
             </Link>
           )}
 

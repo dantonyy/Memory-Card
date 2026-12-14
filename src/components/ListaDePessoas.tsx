@@ -10,6 +10,7 @@ import { BotaoSeguir } from "./BotaoSeguir";
 import { PerfilPrivado } from "./PerfilPrivado";
 import { SeloDeAmizade } from "./SeloDeAmizade";
 import { SeloDeCargo } from "./SeloDeCargo";
+import { arroba } from "@/lib/arroba";
 
 export async function ListaDePessoas({
   params,
@@ -84,7 +85,7 @@ export async function ListaDePessoas({
           href={`/u/${dono.username}`}
           className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara hover:underline"
         >
-          {t("voltarAoPerfil", { nome: dono.name })}
+          {t("voltarAoPerfil", { nome: arroba(dono) })}
         </Link>
       </section>
 
@@ -105,7 +106,7 @@ export async function ListaDePessoas({
       ) : (
         <ul className="grid gap-3 xl:grid-cols-2">
           {pessoas.map((pessoa) => {
-            const arroba = pessoa.displayUsername ?? pessoa.username;
+            const usuario = pessoa.displayUsername ?? pessoa.username;
 
             const avatar = (
               <Avatar
@@ -123,9 +124,9 @@ export async function ListaDePessoas({
                     <span className="truncate">{pessoa.name}</span>
                     <SeloDeCargo papel={pessoa.papel} />
                   </span>
-                  {arroba && (
+                  {usuario && (
                     <span className="block truncate text-sm text-texto-suave">
-                      @{arroba}
+                      @{usuario}
                     </span>
                   )}
                   {pessoa.relacao && (
@@ -166,7 +167,7 @@ export async function ListaDePessoas({
                     {podeRemover && (
                       <BotaoRemoverSeguidor
                         seguidorId={pessoa.id}
-                        nome={pessoa.name}
+                        nome={arroba(pessoa)}
                       />
                     )}
                   </div>

@@ -49,7 +49,9 @@
     "admin": "Administração",
     "moderacao": "Moderação",
     "denuncias": "Minhas denúncias",
-    "pessoas": "Encontrar pessoas"
+    "pessoas": "Encontrar pessoas",
+    "faleConosco": "Fale com a gente",
+    "ajuda": "Ajuda"
   },
   "Inicio": {
     "titulo": "Início",
@@ -305,7 +307,8 @@
         "palavras": "comunidade discussão posts publicações fórum"
       }
     },
-    "pessoas": "Pessoas"
+    "pessoas": "Pessoas",
+    "verPessoas": "Procurar “{busca}” em Pessoas"
   },
   "Catalogo": {
     "filtros": "Filtros",
@@ -964,7 +967,9 @@
       "MENTION": "{nome} marcou você",
       "REPORT_RESULT": "Sua denúncia teve uma resposta",
       "CONTENT_HIDDEN": "Seu conteúdo foi ocultado pela moderação",
-      "CONTENT_RESTORED": "Seu conteúdo foi restaurado"
+      "CONTENT_RESTORED": "Seu conteúdo foi restaurado",
+      "FEEDBACK_ANSWERED": "Seu envio teve retorno",
+      "FEEDBACK_ACCEPTED": "Seu envio foi acatado! 🎉"
     }
   },
   "FotoDoPerfil": {
@@ -1095,7 +1100,17 @@
     "mostrarSim": "Os visitantes veem os números do site.",
     "mostrarNao": "Escondidos da página inicial. Só o painel mostra.",
     "usuarios": "Usuários",
-    "usuariosAjuda": "Senha temporária, troca de e-mail, bloqueio e registro de ações."
+    "usuariosAjuda": "Senha temporária, troca de e-mail, bloqueio e registro de ações.",
+    "novidades": "Novidades",
+    "novidadesAjuda": "Escreva o que mudou em cada versão. A mais recente abre uma vez para cada pessoa.",
+    "gerenciarNovidades": "Escrever novidade",
+    "gerenciarUsuarios": "Gerenciar usuários",
+    "envios": "Fale com a gente",
+    "enviosAjuda": "Bugs, sugestões e dicas. {total, plural, =0 {Nenhum envio novo.} one {# envio novo.} other {# envios novos.}}",
+    "verEnvios": "Ver envios",
+    "moderacao": "Moderação",
+    "moderacaoAjuda": "{total, plural, =0 {Nenhuma denúncia esperando.} one {# denúncia esperando.} other {# denúncias esperando.}}",
+    "verModeracao": "Ver denúncias"
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1432,5 +1447,87 @@
     "ninguem": "Ninguém encontrado.",
     "anterior": "← Anterior",
     "proxima": "Próxima →"
+  },
+  "Novidades": {
+    "titulo": "Novidades",
+    "versao": "Versão {versao}",
+    "anteriores": "Versões anteriores",
+    "entendi": "Entendi",
+    "campoVersao": "Versão",
+    "campoTitulo": "Título",
+    "campoTexto": "O que mudou (uma novidade por linha)",
+    "publicar": "Publicar",
+    "publicada": "Novidade publicada.",
+    "apagar": "Apagar",
+    "confirmarPublicar": "Publicar esta novidade para todo mundo?",
+    "confirmarApagar": "Apagar esta novidade?",
+    "erro": "Não foi possível concluir.",
+    "por": "Publicado por",
+    "ideias": "💡 Ideias da comunidade nesta versão"
+  },
+  "Envios": {
+    "titulo": "Ajuda",
+    "subtitulo": "Fale com a gente e acompanhe seus envios e denúncias.",
+    "entrarParaUsar": "Entre para enviar uma mensagem.",
+    "entrar": "Entrar",
+    "aba": {
+      "enviar": "Enviar",
+      "meus": "Meus envios",
+      "mural": "Mural",
+      "denuncias": "Minhas denúncias"
+    },
+    "qualTipo": "Sobre o que é?",
+    "tipo": {
+      "BUG": "Bug",
+      "SUGGESTION": "Sugestão",
+      "TIP": "Dica"
+    },
+    "pergunta": {
+      "BUG": "O que aconteceu?",
+      "SUGGESTION": "Qual é a sua ideia?",
+      "TIP": "Qual é a dica?"
+    },
+    "campoPagina": "Em que página foi? (opcional)",
+    "dicaPagina": "Ex.: perfil, biblioteca, página de um jogo",
+    "bugPrivado": "Bugs são privados: só a administração vê.",
+    "publicar": "Mostrar no mural",
+    "publicarAjuda": "Todo mundo verá o texto e o seu nome, e poderá apoiar.",
+    "enviar": "Enviar",
+    "enviado": "Recebido, obrigado!",
+    "muitos": "Muitos envios em pouco tempo. Tente mais tarde.",
+    "andamento": {
+      "NEW": "Novo",
+      "REVIEWING": "Em análise",
+      "DONE": "Acatado",
+      "DECLINED": "Não vamos fazer"
+    },
+    "semMeus": "Você ainda não enviou nada.",
+    "semMural": "O mural ainda está vazio.",
+    "semEnvios": "Nada por aqui.",
+    "privado": "Privado",
+    "noMural": "No mural",
+    "foraDoMural": "Retirado do mural",
+    "resposta": "Resposta",
+    "apoiar": "Apoiar · {total}",
+    "apoiado": "Apoiado · {total}",
+    "apoios": "Público · {total, plural, =0 {sem apoios} one {# apoio} other {# apoios}}",
+    "apagar": "Apagar",
+    "confirmarApagar": "Apagar este envio?",
+    "erro": "Não foi possível concluir.",
+    "campoAndamento": "Andamento",
+    "salvar": "Salvar",
+    "salvo": "Salvo.",
+    "respostaPublica": "Resposta (aparece no mural)",
+    "respostaPrivada": "Resposta (só o autor vê)",
+    "tirarDoMural": "Tirar do mural",
+    "voltarAoMural": "Voltar ao mural",
+    "pagina": "Página: {pagina}",
+    "acatado": {
+      "BUG": "Bug corrigido",
+      "SUGGESTION": "Sugestão acatada",
+      "TIP": "Dica acatada"
+    },
+    "naVersao": "Entrou na versão {versao}",
+    "campoVersao": "Versão (ex.: 1.2)"
   }
 }

@@ -7,6 +7,7 @@ import { obterSessao } from "@/lib/sessao";
 import { AcoesDoUsuario } from "./AcoesDoUsuario";
 import { Avatar } from "./Avatar";
 import { SeloDeCargo } from "./SeloDeCargo";
+import { arroba } from "@/lib/arroba";
 
 export async function ListaDeUsuarios({
   searchParams,
@@ -147,7 +148,7 @@ export async function ListaDeUsuarios({
                   <AcoesDoUsuario
                     key={pessoa.email}
                     pessoaId={pessoa.id}
-                    nome={pessoa.name}
+                    nome={arroba(pessoa)}
                     email={pessoa.email}
                     bloqueada={pessoa.blockedAt !== null}
                   />

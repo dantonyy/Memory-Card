@@ -13,7 +13,8 @@ import { DetalhesDaAtividade } from "./DetalhesDaAtividade";
 import { FiltroDoFeed } from "./FiltroDoFeed";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { itensDasPostagens } from "./itensDasPostagens";
-import { SeloDeCargo } from "./SeloDeCargo";
+import { NomeDaPessoa } from "./NomeDaPessoa";
+import { arroba } from "@/lib/arroba";
 
 export async function AtividadeDeAmigos() {
   const t = await getTranslations("Inicio");
@@ -30,8 +31,6 @@ export async function AtividadeDeAmigos() {
   const agora = new Date();
 
   const itens = atividades.map(({ principal: item, anteriores }) => {
-    const primeiroNome = item.actor.name.split(" ")[0];
-
     // Tags usadas nas frases das mensagens: <n> nome em negrito (com link
     // para o perfil), <j> link do jogo.
     // A 1ª <n> da frase é quem fez a atividade; a 2ª (só em "seguiu") é
@@ -39,24 +38,16 @@ export async function AtividadeDeAmigos() {
     let nomesDesenhados = 0;
     const negrito = (chunks: ReactNode) => {
       const pessoa = nomesDesenhados === 0 ? item.actor : item.target;
-      const usuario = pessoa?.username ?? null;
       nomesDesenhados += 1;
 
-      return (
-        <strong className="font-bold text-texto">
-          {usuario ? (
-            <Link href={`/u/${usuario}`} className="hover:underline">
-              {chunks}
-            </Link>
-          ) : (
-            chunks
-          )}
-          {pessoa && pessoa.papel !== "USUARIO" && (
-            <span className="ml-1">
-              <SeloDeCargo papel={pessoa.papel} />
-            </span>
-          )}
-        </strong>
+      return pessoa ? (
+        <NomeDaPessoa
+          name={pessoa.name}
+          username={pessoa.username}
+          papel={pessoa.papel}
+        />
+      ) : (
+        <strong className="font-bold text-texto">{chunks}</strong>
       );
     };
     const linkDoJogo = (chunks: ReactNode) =>
@@ -72,9 +63,9 @@ export async function AtividadeDeAmigos() {
       );
 
     const valores = {
-      nome: primeiroNome,
+      nome: arroba(item.actor),
       jogo: item.game?.title ?? "",
-      alvo: item.target?.name.split(" ")[0] ?? "",
+      alvo: item.target ? arroba(item.target) : "",
       n: negrito,
       j: linkDoJogo,
     };
@@ -108,17 +99,19 @@ export async function AtividadeDeAmigos() {
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm text-texto-suave">{frase}</p>
-              <time
-                dateTime={(item.happenedAt ?? item.createdAt).toISOString()}
-                className="text-xs text-texto-suave"
-              >
-                {item.happenedAt
-                  ? format.dateTime(item.happenedAt, {
-                      dateStyle: "medium",
-                      timeZone: "UTC",
-                    })
-                  : format.relativeTime(item.createdAt, agora)}
-              </time>
+              <p className="text-xs break-words text-texto-suave">
+                {item.actor.username && `@${item.actor.username} · `}
+                <time
+                  dateTime={(item.happenedAt ?? item.createdAt).toISOString()}
+                >
+                  {item.happenedAt
+                    ? format.dateTime(item.happenedAt, {
+                        dateStyle: "medium",
+                        timeZone: "UTC",
+                      })
+                    : format.relativeTime(item.createdAt, agora)}
+                </time>
+              </p>
             </div>
           </div>
 
