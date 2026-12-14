@@ -29,6 +29,7 @@
     "descricao": "Rede social para quem ama jogos"
   },
   "Navegacao": {
+    "noticias": "Notícias",
     "principal": "Navegação principal",
     "inicio": "Início",
     "jogos": "Jogos",
@@ -278,6 +279,10 @@
     "nenhumJogo": "Nenhum jogo encontrado.",
     "verTodos": "Ver todos os resultados de “{busca}”",
     "destinos": {
+      "noticias": {
+        "rotulo": "Notícias",
+        "palavras": "noticias novidades portais ign adrenaline canaltech"
+      },
       "inicio": {
         "rotulo": "Início",
         "palavras": "home principal"
@@ -1617,5 +1622,21 @@
     "selo": "Beta",
     "dica": "Versão de testes. Achou um problema? Conte pra gente.",
     "aviso": "O Memory Card está em beta: algumas coisas ainda podem mudar ou falhar."
+  },
+  "Noticias": {
+    "titulo": "Notícias",
+    "subtitulo": "O que saiu sobre jogos nos portais",
+    "todas": "Todas",
+    "vazio": "Nenhuma notícia no momento. Tente de novo daqui a pouco.",
+    "verMais": "Ver mais",
+    "abreEmNovaAba": "(abre em nova aba)",
+    "visitarSite": "Visitar o site",
+    "outrasFontes": "Outras fontes",
+    "verTodas": "Ver todas as notícias",
+    "descricoes": {
+      "ign": "Notícias e análises de jogos, filmes e séries.",
+      "adrenaline": "Portal de tecnologia, hardware e jogos.",
+      "canaltech": "A seção de jogos do Canaltech, portal de tecnologia."
+    }
   }
 }

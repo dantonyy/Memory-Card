@@ -29,6 +29,7 @@
     "descricao": "A social network for people who love games"
   },
   "Navegacao": {
+    "noticias": "News",
     "principal": "Main navigation",
     "inicio": "Home",
     "jogos": "Games",
@@ -278,6 +279,10 @@
     "nenhumJogo": "No games found.",
     "verTodos": "See all results for “{busca}”",
     "destinos": {
+      "noticias": {
+        "rotulo": "News",
+        "palavras": "news portals ign adrenaline canaltech"
+      },
       "inicio": {
         "rotulo": "Home",
         "palavras": "start main"
@@ -1617,5 +1622,21 @@
     "selo": "Beta",
     "dica": "Test version. Found a problem? Tell us.",
     "aviso": "Memory Card is in beta: some things may still change or break."
+  },
+  "Noticias": {
+    "titulo": "News",
+    "subtitulo": "Gaming news from Brazilian sites (in Portuguese)",
+    "todas": "All",
+    "vazio": "No news right now. Try again in a little while.",
+    "verMais": "See more",
+    "abreEmNovaAba": "(opens in a new tab)",
+    "visitarSite": "Visit website",
+    "outrasFontes": "Other sources",
+    "verTodas": "See all news",
+    "descricoes": {
+      "ign": "News and reviews on games, movies and TV shows.",
+      "adrenaline": "Technology, hardware and gaming portal.",
+      "canaltech": "The gaming section of Canaltech, a technology portal."
+    }
   }
 }
