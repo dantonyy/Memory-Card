@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "./prisma";
 
 // Publicações de perfil privado só aparecem para quem o dono aceitou
@@ -44,6 +45,8 @@ export async function buscarPostagens(
     // "Guardados" e "Respondidas" do perfil
     votes?: { some: { userId: string } };
     replies?: { some: { authorId: string; hiddenAt: null } };
+    // Regras com "OU" entram aqui, para não brigar com a de visibilidade
+    AND?: Prisma.PostWhereInput[];
   } = {},
   quantidade = 50,
 ) {
@@ -56,6 +59,8 @@ export async function buscarPostagens(
       id: true,
       text: true,
       tag: true,
+      genreId: true,
+      platformId: true,
       createdAt: true,
       authorId: true,
       author: AUTOR,

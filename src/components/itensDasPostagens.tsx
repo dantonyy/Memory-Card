@@ -5,6 +5,7 @@ import type { buscarPostagens } from "@/lib/buscar-postagens";
 import { urlCapa } from "@/lib/jogos";
 import { extrairMencoes } from "@/lib/postagens";
 import { prisma } from "@/lib/prisma";
+import { chaveDoTema, enderecoDoTema } from "@/lib/temas";
 import { ApagarPostagem } from "./ApagarPostagem";
 import { Avatar } from "./Avatar";
 import { Denunciar } from "./Denunciar";
@@ -29,8 +30,9 @@ export async function itensDasPostagens(
     abertas?: boolean;
   },
 ) {
-  const [t, format] = await Promise.all([
+  const [t, tCatalogo, format] = await Promise.all([
     getTranslations("Comunidade"),
+    getTranslations("Catalogo"),
     getFormatter(),
   ]);
   const agora = new Date();
@@ -51,6 +53,17 @@ export async function itensDasPostagens(
 
   return postagens.map((post) => {
     const { author, game } = post;
+    // Etiquetas de gênero e plataforma, com link para a página de cada uma
+    const temas = (
+      [
+        ["genero", chaveDoTema("genero", post.genreId), "generos"],
+        ["plataforma", chaveDoTema("plataforma", post.platformId), "plataformas"],
+      ] as const
+    ).flatMap(([tipo, chave, grupo]) =>
+      chave
+        ? [{ href: enderecoDoTema(tipo, chave), nome: tCatalogo(`${grupo}.${chave}`) }]
+        : [],
+    );
 
     return {
       id: post.id,
@@ -93,7 +106,7 @@ export async function itensDasPostagens(
             </div>
           </div>
 
-          {((mostrarJogo && game) || post.tag) && (
+          {((mostrarJogo && game) || post.tag || temas.length > 0) && (
             <div className="flex flex-wrap items-center gap-2">
               {mostrarJogo && game && (
                 <Link
@@ -112,6 +125,15 @@ export async function itensDasPostagens(
                   {game.title}
                 </Link>
               )}
+              {temas.map((tema) => (
+                <Link
+                  key={tema.href}
+                  href={tema.href}
+                  className="rounded-xl bg-cartao-2 px-3 py-2 text-xs font-bold"
+                >
+                  {tema.nome}
+                </Link>
+              ))}
               {post.tag && (
                 <span className="rounded-xl bg-cartao-2 px-3 py-2 text-xs font-bold text-primaria-clara">
                   {t(`tag.${post.tag}`)}

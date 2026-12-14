@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { ehModerador } from "./admin";
+import { GENEROS, PLATAFORMAS } from "./catalogo";
 import { filtroDeVisibilidade } from "./buscar-postagens";
 import { fecharDenunciasDoApagado } from "./fechar-denuncias";
 import {
@@ -12,6 +13,7 @@ import {
 } from "./postagens";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
+import { idDoTema } from "./temas";
 
 // Contra enxurrada: no máximo 5 publicações a cada 5 minutos
 const LIMITE = 5;
@@ -19,12 +21,34 @@ const JANELA_MS = 5 * 60 * 1000;
 
 export type ResultadoPostagem =
   | { ok: true }
-  | { ok: false; erro: "login" | "invalido" | "devagar" };
+  | { ok: false; erro: "login" | "invalido" | "devagar" | "plataforma" };
+
+// O que dá para marcar ao publicar. Com um jogo, só as plataformas dele.
+export async function opcoesDeEtiqueta(
+  gameId: number | null,
+): Promise<{ generos: string[]; plataformas: string[] }> {
+  let ids: Set<number> | null = null;
+  if (gameId !== null && Number.isInteger(gameId)) {
+    const jogo = await prisma.game.findUnique({
+      where: { id: gameId },
+      select: { platforms: { select: { id: true } } },
+    });
+    ids = new Set(jogo?.platforms.map((p) => p.id) ?? []);
+  }
+  return {
+    generos: GENEROS.map((item) => item.chave),
+    plataformas: PLATAFORMAS.filter((item) => !ids || ids.has(item.id)).map(
+      (item) => item.chave,
+    ),
+  };
+}
 
 export async function criarPostagem(dados: {
   texto: string;
   gameId: number | null;
   tag: string | null;
+  genero?: string | null;
+  plataforma?: string | null;
 }): Promise<ResultadoPostagem> {
   const sessao = await obterSessao();
   if (!sessao) return { ok: false, erro: "login" };
@@ -45,6 +69,16 @@ export async function criarPostagem(dados: {
     gameId = jogo.id;
   }
   const tag = TAGS_DE_POSTAGEM.find((valor) => valor === dados.tag) ?? null;
+  const genreId = idDoTema("genero", dados.genero);
+  const platformId = idDoTema("plataforma", dados.plataforma);
+  // O jogo precisa ter saído na plataforma marcada
+  if (gameId !== null && platformId !== null) {
+    const saiu = await prisma.game.findFirst({
+      where: { id: gameId, platforms: { some: { id: platformId } } },
+      select: { id: true },
+    });
+    if (!saiu) return { ok: false, erro: "plataforma" };
+  }
 
   const authorId = sessao.user.id;
   const recentes = await prisma.post.count({
@@ -53,7 +87,7 @@ export async function criarPostagem(dados: {
   if (recentes >= LIMITE) return { ok: false, erro: "devagar" };
 
   const post = await prisma.post.create({
-    data: { authorId, text: texto, gameId, tag },
+    data: { authorId, text: texto, gameId, tag, genreId, platformId },
     select: { id: true },
   });
   await notificar({ actorId: authorId, postId: post.id, texto });

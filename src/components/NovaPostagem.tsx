@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { criarPostagem } from "@/lib/acoes-postagens";
+import { criarPostagem, opcoesDeEtiqueta } from "@/lib/acoes-postagens";
 import { TAGS_DE_POSTAGEM, TAMANHO_DA_POSTAGEM } from "@/lib/postagens";
 import { CampoComMencoes } from "./CampoComMencoes";
 
@@ -18,16 +18,45 @@ const classeCampo =
 
 export function NovaPostagem({
   jogoFixo,
+  generoFixo,
+  plataformaFixa,
 }: {
-  // Na página de um jogo a publicação já vai com a tag dele
+  // Na página de um jogo, gênero ou plataforma a publicação já vai marcada
   jogoFixo?: number;
+  generoFixo?: string;
+  plataformaFixa?: string;
 }) {
   const t = useTranslations("Comunidade");
+  const tCatalogo = useTranslations("Catalogo");
   const [texto, setTexto] = useState("");
   const [jogo, setJogo] = useState<Jogo | null>(null);
   const [procurando, setProcurando] = useState(false);
   const [tag, setTag] = useState("");
   const [enviando, iniciar] = useTransition();
+  const [genero, setGenero] = useState("");
+  const [plataforma, setPlataforma] = useState("");
+  const [opcoes, setOpcoes] = useState<{
+    generos: string[];
+    plataformas: string[];
+  }>({ generos: [], plataformas: [] });
+  const jogoAtual = jogoFixo ?? jogo?.id ?? null;
+
+  useEffect(() => {
+    let ativo = true;
+    opcoesDeEtiqueta(jogoAtual).then((novas) => {
+      if (ativo) setOpcoes(novas);
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [jogoAtual]);
+
+  // Trocou de jogo e a plataforma escolhida não existe nele: deixa de valer
+  const plataformaEscolhida = opcoes.plataformas.includes(plataforma)
+    ? plataforma
+    : "";
+  // Com jogo, o gênero vem dele
+  const generoEscolhido = jogoAtual ? "" : genero;
 
   function publicar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -35,17 +64,29 @@ export function NovaPostagem({
     iniciar(async () => {
       const resultado = await criarPostagem({
         texto,
-        gameId: jogoFixo ?? jogo?.id ?? null,
+        gameId: jogoAtual,
         tag: tag || null,
+        genero: generoFixo ?? (generoEscolhido || null),
+        plataforma: plataformaFixa ?? (plataformaEscolhida || null),
       }).catch(() => ({ ok: false as const, erro: "invalido" as const }));
       if (resultado.ok) {
         setTexto("");
         setJogo(null);
         setTag("");
+        setGenero("");
+        setPlataforma("");
         setProcurando(false);
         toast.success(t("publicado"));
       } else {
-        toast.error(t(resultado.erro === "devagar" ? "devagar" : "erro"));
+        toast.error(
+          t(
+            resultado.erro === "devagar"
+              ? "devagar"
+              : resultado.erro === "plataforma"
+                ? "semEssaPlataforma"
+                : "erro",
+          ),
+        );
       }
     });
   }
@@ -109,6 +150,50 @@ export function NovaPostagem({
             </option>
           ))}
         </select>
+
+        {generoFixo ? (
+          <span className="rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold">
+            {tCatalogo(`generos.${generoFixo}`)}
+          </span>
+        ) : (
+          !jogoAtual && (
+            <select
+              value={genero}
+              onChange={(e) => setGenero(e.target.value)}
+              aria-label={t("generoRotulo")}
+              className={`h-11 max-w-full ${classeCampo}`}
+            >
+              <option value="">{t("semGenero")}</option>
+              {opcoes.generos.map((chave) => (
+                <option key={chave} value={chave}>
+                  {tCatalogo(`generos.${chave}`)}
+                </option>
+              ))}
+            </select>
+          )
+        )}
+
+        {plataformaFixa ? (
+          <span className="rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold">
+            {tCatalogo(`plataformas.${plataformaFixa}`)}
+          </span>
+        ) : (
+          opcoes.plataformas.length > 0 && (
+            <select
+              value={plataformaEscolhida}
+              onChange={(e) => setPlataforma(e.target.value)}
+              aria-label={t("plataformaRotulo")}
+              className={`h-11 max-w-full ${classeCampo}`}
+            >
+              <option value="">{t("semPlataforma")}</option>
+              {opcoes.plataformas.map((chave) => (
+                <option key={chave} value={chave}>
+                  {tCatalogo(`plataformas.${chave}`)}
+                </option>
+              ))}
+            </select>
+          )
+        )}
 
         <button
           type="submit"

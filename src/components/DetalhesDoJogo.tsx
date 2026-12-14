@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { buscarJogoPorSlug, urlCapa } from "@/lib/jogos";
+import { chaveDoTema, enderecoDoTema, type TipoDeTema } from "@/lib/temas";
 import { AcaoBiblioteca } from "./AcaoBiblioteca";
 import { ChipNota } from "./ChipNota";
 import { DiscussaoDoJogo } from "./DiscussaoDoJogo";
@@ -10,6 +12,35 @@ import { FundoDoJogo } from "./FundoDoJogo";
 
 const classeEtiqueta =
   "rounded-full bg-cartao-2 px-3 py-1 text-sm font-semibold text-texto";
+
+// Gênero ou plataforma com página própria vira link; o resto fica só o nome
+function Etiqueta({
+  tipo,
+  id,
+  nome,
+}: {
+  tipo: TipoDeTema;
+  id: number;
+  nome: string;
+}) {
+  const chave = chaveDoTema(tipo, id);
+  return (
+    <li>
+      {chave ? (
+        <Link
+          href={enderecoDoTema(tipo, chave)}
+          className={`${classeEtiqueta} flex min-h-9 items-center underline decoration-borda underline-offset-4 hover:decoration-current`}
+        >
+          {nome}
+        </Link>
+      ) : (
+        <span className={`${classeEtiqueta} flex min-h-9 items-center`}>
+          {nome}
+        </span>
+      )}
+    </li>
+  );
+}
 
 // Cartões levemente transparentes, para a arte do fundo aparecer atrás
 const classeCartao = "rounded-cartao bg-cartao/85 p-4 backdrop-blur-md md:p-6";
@@ -67,9 +98,12 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
             </h2>
             <ul className="flex flex-wrap gap-2">
               {jogo.genres.map((genero) => (
-                <li key={genero.id} className={classeEtiqueta}>
-                  {genero.name}
-                </li>
+                <Etiqueta
+                  key={genero.id}
+                  tipo="genero"
+                  id={genero.id}
+                  nome={genero.name}
+                />
               ))}
             </ul>
           </div>
@@ -82,9 +116,12 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
             </h2>
             <ul className="flex flex-wrap gap-2">
               {jogo.platforms.map((plataforma) => (
-                <li key={plataforma.id} className={classeEtiqueta}>
-                  {plataforma.name}
-                </li>
+                <Etiqueta
+                  key={plataforma.id}
+                  tipo="plataforma"
+                  id={plataforma.id}
+                  nome={plataforma.name}
+                />
               ))}
             </ul>
           </div>

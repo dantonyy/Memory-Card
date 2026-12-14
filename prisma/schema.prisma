@@ -54,6 +54,7 @@ model Genre {
   id    Int    @id
   name  String
   games Game[]
+  posts Post[]
 
   @@map("genres")
 }
@@ -62,6 +63,7 @@ model Platform {
   id    Int    @id
   name  String
   games Game[]
+  posts Post[]
 
   @@map("platforms")
 }
@@ -615,12 +617,17 @@ model Post {
   text      String
   gameId    Int?
   tag       PostTag?
+  // Etiquetas extras: dão página própria a gêneros e plataformas
+  genreId    Int?
+  platformId Int?
   createdAt DateTime @default(now())
   // Ocultada pela moderação: some do site, mas dá para restaurar
   hiddenAt  DateTime?
 
-  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  game   Game? @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  game     Game?     @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  genre    Genre?    @relation(fields: [genreId], references: [id], onDelete: SetNull)
+  platform Platform? @relation(fields: [platformId], references: [id], onDelete: SetNull)
 
   replies       PostReply[]
   votes         PostVote[]
@@ -630,6 +637,8 @@ model Post {
 
   @@index([createdAt])
   @@index([gameId, createdAt])
+  @@index([genreId, createdAt])
+  @@index([platformId, createdAt])
   @@index([authorId, createdAt])
   @@map("posts")
 }
