@@ -24,6 +24,7 @@ const botaoPrincipal =
 // Página inicial de quem ainda não entrou: o que é o site e como começar
 export async function InicioVisitante() {
   const t = await getTranslations("Visitante");
+  const tBeta = await getTranslations("Beta");
   // Se o IGDB não responder, a vitrine usa os mais bem avaliados do nosso banco
   const emAlta = await buscarEmAlta(6).catch(() => []);
   const jogos = emAlta.length > 0 ? emAlta : await buscarMaisAvaliados(6);
@@ -53,6 +54,7 @@ export async function InicioVisitante() {
               {t("entrar")}
             </Link>
           </div>
+          <p className="max-w-xl text-sm text-texto-suave">{tBeta("aviso")}</p>
         </div>
 
         {/* Cartão ilustrativo: os dados são inventados e a legenda diz isso */}

@@ -22,6 +22,7 @@ const DESTINOS_DA_BUSCA = [
 export async function Cabecalho() {
   const tBusca = await getTranslations("BuscaGlobal");
   const t = await getTranslations("Navegacao");
+  const tBeta = await getTranslations("Beta");
 
   // Rótulos e palavras-chave já traduzidos: o filtro roda no navegador
   const destinos = DESTINOS_DA_BUSCA.map((destino) => ({
@@ -34,13 +35,26 @@ export async function Cabecalho() {
   // Computador: tudo em uma linha, como menu do site.
   return (
     <header className="flex flex-wrap items-center gap-3 px-4 py-3 md:flex-nowrap md:gap-4 md:border-b md:border-borda md:px-6">
-      {/* Logo: leva ao Início */}
-      <Link href="/" className="flex min-h-11 items-center gap-2">
-        <Logo tamanho={36} />
-        <span className="sr-only font-display text-xl font-bold sm:not-sr-only md:sr-only lg:not-sr-only">
-          Memory<span className="text-primaria-clara">Card</span>
-        </span>
-      </Link>
+      <div className="flex shrink-0 items-center gap-1.5">
+        {/* Logo: leva ao Início */}
+        <Link href="/" className="flex min-h-11 items-center gap-2">
+          <Logo tamanho={36} />
+          <span className="sr-only font-display text-xl font-bold sm:not-sr-only md:sr-only lg:not-sr-only">
+            Memory<span className="text-primaria-clara">Card</span>
+          </span>
+        </Link>
+        {/* Selo de versão de testes: leva à Ajuda, para relatar problemas */}
+        <Link
+          href="/fale-conosco"
+          title={tBeta("dica")}
+          className="flex min-h-11 items-center"
+        >
+          <span className="rounded-full border border-primaria px-2 py-0.5 text-[10px] font-bold tracking-wide text-primaria-clara uppercase">
+            {tBeta("selo")}
+          </span>
+          <span className="sr-only">{tBeta("dica")}</span>
+        </Link>
+      </div>
 
       <div className="hidden md:block">
         <Suspense fallback={null}>

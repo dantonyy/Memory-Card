@@ -1612,5 +1612,10 @@
         "c64": "Computador doméstico de 8 bits da Commodore, lançado em 1982."
       }
     }
+  },
+  "Beta": {
+    "selo": "Beta",
+    "dica": "Versão de testes. Achou um problema? Conte pra gente.",
+    "aviso": "O Memory Card está em beta: algumas coisas ainda podem mudar ou falhar."
   }
 }

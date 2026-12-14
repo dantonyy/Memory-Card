@@ -1612,5 +1612,10 @@
         "c64": "Commodore's 8-bit home computer, released in 1982."
       }
     }
+  },
+  "Beta": {
+    "selo": "Beta",
+    "dica": "Test version. Found a problem? Tell us.",
+    "aviso": "Memory Card is in beta: some things may still change or break."
   }
 }
