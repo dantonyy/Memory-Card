@@ -10,6 +10,7 @@ export const ORDENS = [
   "populares",
   "nota",
   "recentes",
+  "embreve",
   "antigos",
   "az",
   "za",
@@ -180,6 +181,8 @@ const ORDENACAO = {
   populares: { totalRatingCount: { sort: "desc", nulls: "last" } },
   nota: { totalRating: { sort: "desc", nulls: "last" } },
   recentes: { releasedAt: { sort: "desc", nulls: "last" } },
+  // O que sai primeiro vem primeiro
+  embreve: { releasedAt: { sort: "asc", nulls: "last" } },
   antigos: { releasedAt: { sort: "asc", nulls: "last" } },
   az: { title: "asc" },
   za: { title: "desc" },
@@ -244,6 +247,8 @@ export async function buscarCatalogo({
   // Data de lançamento: o ano escolhido e/ou "já lançado" (ordem por recentes)
   const lancamento = {
     ...(ordem === "recentes" ? { lte: new Date() } : {}),
+    // "Em breve": só o que ainda não saiu
+    ...(ordem === "embreve" ? { gt: new Date() } : {}),
     ...(ano ? intervaloDoAno(ano) : {}),
   };
 

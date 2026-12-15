@@ -1,3 +1,5 @@
+import { auth } from "@/lib/auth";
+import { buscarJogosNoIgdb } from "@/lib/buscar-no-igdb";
 import { prisma } from "@/lib/prisma";
 
 // Busca rápida do cabeçalho: devolve os jogos e as pessoas que combinam com o texto.
@@ -8,7 +10,7 @@ export async function GET(request: Request) {
 
   // Menos de 2 letras: nem consulta o banco
   if (consulta.length < 2) {
-    return Response.json({ jogos: [], pessoas: [] });
+    return Response.json({ jogos: [], pessoas: [], externos: [] });
   }
 
   // "@dantony" também vale: o @ não faz parte do nome de usuário
@@ -56,7 +58,24 @@ export async function GET(request: Request) {
         }),
   ]);
 
+  // Poucos jogos no nosso catálogo: procura também no IGDB, para quem está logado
+  // (limite do IGDB: 4 pedidos por segundo, então só quando faz falta)
+  let externos: Awaited<ReturnType<typeof buscarJogosNoIgdb>> = [];
+  if (jogos.length < 3 && consulta.length >= 3) {
+    try {
+      const sessao = await auth.api.getSession({ headers: request.headers });
+      if (sessao) {
+        const doIgdb = await buscarJogosNoIgdb(consulta);
+        const jaMostrados = new Set(jogos.map((jogo) => jogo.title));
+        externos = doIgdb.filter((jogo) => !jaMostrados.has(jogo.title));
+      }
+    } catch {
+      // IGDB fora do ar: a busca segue só com o nosso catálogo
+    }
+  }
+
   return Response.json({
+    externos,
     jogos: jogos.map((jogo) => ({
       id: jogo.id,
       title: jogo.title,

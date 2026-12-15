@@ -102,6 +102,7 @@
     "feedSemAvaliacoes": "No recent ratings from people you follow.",
     "verTudo": "See all",
     "lancamentos": "New releases",
+    "emBreve": "Coming soon",
     "indicados": "Picked for you",
     "porqueCurte": "Because you like {genero}",
     "maisAvaliados": "Top rated",
@@ -282,6 +283,10 @@
     "paginas": "Pages and settings",
     "buscando": "Searching…",
     "nenhumJogo": "No games found.",
+    "naoCatalogados": "Not in the catalog yet",
+    "adicionar": "Tap to add",
+    "adicionando": "Adding…",
+    "erroAdicionar": "Could not add the game. Please try again.",
     "verTodos": "See all results for “{busca}”",
     "destinos": {
       "noticias": {
@@ -339,6 +344,7 @@
       "populares": "Most popular",
       "nota": "Highest rated",
       "recentes": "Newest releases",
+      "embreve": "Coming soon",
       "antigos": "Oldest",
       "az": "A–Z",
       "za": "Z–A"

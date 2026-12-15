@@ -102,6 +102,7 @@
     "feedSemAvaliacoes": "Nenhuma avaliação recente de quem você segue.",
     "verTudo": "Ver tudo",
     "lancamentos": "Lançamentos",
+    "emBreve": "Em breve",
     "indicados": "Indicados para você",
     "porqueCurte": "Porque você curte {genero}",
     "maisAvaliados": "Mais bem avaliados",
@@ -282,6 +283,10 @@
     "paginas": "Páginas e configurações",
     "buscando": "Buscando…",
     "nenhumJogo": "Nenhum jogo encontrado.",
+    "naoCatalogados": "Ainda não está no catálogo",
+    "adicionar": "Toque para adicionar",
+    "adicionando": "Adicionando…",
+    "erroAdicionar": "Não deu para adicionar o jogo. Tente de novo.",
     "verTodos": "Ver todos os resultados de “{busca}”",
     "destinos": {
       "noticias": {
@@ -339,6 +344,7 @@
       "populares": "Mais populares",
       "nota": "Melhor nota",
       "recentes": "Lançamentos recentes",
+      "embreve": "Em breve",
       "antigos": "Mais antigos",
       "az": "A–Z",
       "za": "Z–A"

@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { consultarIgdb } from "./igdb";
+import { TIPOS_DE_JOGO } from "./igdb-config";
 import { prisma } from "./prisma";
 
 // Monta a URL da capa no IGDB. Tamanhos: t_cover_small, t_cover_big, t_720p...
@@ -84,6 +85,37 @@ export async function buscarNovosJogos(quantidade = 6) {
     take: quantidade,
     select: { ...camposDoCartao, releasedAt: true },
   });
+}
+
+// "Em breve": os lançamentos mais aguardados que ainda não saíram. A expectativa
+// (hypes) não fica no nosso banco, então o ranking vem do IGDB e fica em cache.
+export async function buscarEmBreve(quantidade = 4) {
+  "use cache";
+  cacheLife("hours");
+
+  const agora = Math.floor(Date.now() / 1000);
+  const ranking = await consultarIgdb<{ id: number }[]>(
+    "games",
+    `fields id;
+     where first_release_date > ${agora} & hypes >= 5
+       & game_type = (${TIPOS_DE_JOGO.join(", ")});
+     sort hypes desc;
+     limit 50;`,
+  );
+  const ids = ranking.map((item) => item.id);
+
+  const jogos = await prisma.game.findMany({
+    where: {
+      igdbId: { in: ids },
+      coverImageId: { not: null },
+      releasedAt: { gt: new Date() },
+    },
+    select: { ...camposDoCartao, igdbId: true, releasedAt: true },
+  });
+
+  return jogos
+    .sort((a, b) => ids.indexOf(a.igdbId) - ids.indexOf(b.igdbId))
+    .slice(0, quantidade);
 }
 
 // Página do jogo: tudo o que o IGDB trouxe sobre ele. Vazio se o slug não existe.

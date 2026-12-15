@@ -5,11 +5,14 @@ import {
   useEffect,
   useId,
   useState,
+  useTransition,
   type FocusEvent,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { adicionarJogoAoCatalogo } from "@/lib/acoes-catalogo";
 import { Link, useRouter } from "@/i18n/navigation";
 import { IconePixel } from "./IconePixel";
 
@@ -20,6 +23,13 @@ type JogoEncontrado = {
   title: string;
   slug: string;
   coverImageId: string | null;
+  ano: number | null;
+};
+
+type JogoExterno = {
+  igdbId: number;
+  title: string;
+  coverImageId: string;
   ano: number | null;
 };
 
@@ -63,11 +73,14 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
   const [texto, setTexto] = useState("");
   const [aberto, setAberto] = useState(false);
   const [ativo, setAtivo] = useState(-1);
+  const [adicionando, iniciarAdicao] = useTransition();
+  const [idAdicionando, setIdAdicionando] = useState<number | null>(null);
   // Guarda de qual texto é o resultado, para não mostrar o de uma busca antiga
   const [resultado, setResultado] = useState<{
     consulta: string;
     jogos: JogoEncontrado[];
     pessoas: PessoaEncontrada[];
+    externos: JogoExterno[];
   } | null>(null);
 
   const consulta = texto.trim();
@@ -88,15 +101,17 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
         const dados = (await resposta.json()) as {
           jogos: JogoEncontrado[];
           pessoas: PessoaEncontrada[];
+          externos?: JogoExterno[];
         };
         setResultado({
           consulta,
           jogos: dados.jogos,
           pessoas: dados.pessoas,
+          externos: dados.externos ?? [],
         });
       } catch {
         if (controle.signal.aborted) return;
-        setResultado({ consulta, jogos: [], pessoas: [] });
+        setResultado({ consulta, jogos: [], pessoas: [], externos: [] });
       }
     }, 250);
 
@@ -110,6 +125,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
     buscaValida && resultado?.consulta === consulta ? resultado : null;
   const jogos = resultadoAtual?.jogos ?? [];
   const pessoas = resultadoAtual?.pessoas ?? [];
+  const externos = resultadoAtual?.externos ?? [];
   const buscando = buscaValida && resultado?.consulta !== consulta;
 
   const consultaNormalizada = normalizar(consulta);
@@ -142,6 +158,20 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
     fechar();
     setTexto("");
     router.push(endereco);
+  }
+
+  // Traz o jogo do IGDB para o catálogo e abre a página dele
+  function adicionar(jogo: JogoExterno) {
+    setIdAdicionando(jogo.igdbId);
+    iniciarAdicao(async () => {
+      const resposta = await adicionarJogoAoCatalogo(jogo.igdbId);
+      setIdAdicionando(null);
+      if (resposta.ok) {
+        irPara(`/jogos/${resposta.slug}`);
+      } else {
+        toast.error(tBusca("erroAdicionar"));
+      }
+    });
   }
 
   function aoEnviar(evento: FormEvent<HTMLFormElement>) {
@@ -276,6 +306,42 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
               </p>
             )}
           </div>
+
+          {externos.length > 0 && (
+            <div role="group" aria-label={tBusca("naoCatalogados")}>
+              <p aria-hidden="true" className={titulo}>
+                {tBusca("naoCatalogados")}
+              </p>
+              {externos.map((jogo) => (
+                <button
+                  key={jogo.igdbId}
+                  type="button"
+                  disabled={adicionando}
+                  onClick={() => adicionar(jogo)}
+                  className={`${classeDoItem(-1)} w-full text-left disabled:opacity-60`}
+                >
+                  <Image
+                    src={urlDaCapa(jogo.coverImageId)}
+                    alt=""
+                    width={36}
+                    height={48}
+                    className="h-12 w-9 shrink-0 rounded-md object-cover"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-texto">
+                      {jogo.title}
+                    </span>
+                    <span className="block truncate text-xs text-texto-suave">
+                      {jogo.ano ? `${jogo.ano} · ` : ""}
+                      {idAdicionando === jogo.igdbId
+                        ? tBusca("adicionando")
+                        : tBusca("adicionar")}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {pessoas.length > 0 && (
             <div role="group" aria-label={tBusca("pessoas")}>

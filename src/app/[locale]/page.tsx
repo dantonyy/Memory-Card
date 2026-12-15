@@ -5,6 +5,7 @@ import { ComunidadeNoInicio } from "@/components/ComunidadeNoInicio";
 import { ContinuarJogando } from "@/components/ContinuarJogando";
 import { InicioVisitante } from "@/components/InicioVisitante";
 import { Indicados } from "@/components/Indicados";
+import { EmBreve } from "@/components/EmBreve";
 import { Lancamentos } from "@/components/Lancamentos";
 import { NovidadesNoInicio } from "@/components/NovidadesNoInicio";
 import { NumerosDoSite } from "@/components/NumerosDoSite";
@@ -98,6 +99,10 @@ async function Conteudo() {
           <Suspense fallback={null}>
             <Indicados />
           </Suspense>
+
+          <Bloco altura="h-[240px]">
+            <EmBreve />
+          </Bloco>
 
           <Bloco altura="h-[240px]">
             <Lancamentos />
