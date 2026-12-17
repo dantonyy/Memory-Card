@@ -18,6 +18,8 @@ export type RegrasDoBanner = {
   // Chance de o 5★ ser o destaque quando NÃO há garantia (0 a 1);
   // null = o banner não tem 50/50 (padrão, iniciante, crônicas)
   chanceDoDestaque: number | null;
+  // Banner de colaboração: pity separado dos banners comuns
+  colaboracao?: boolean;
 };
 
 // Chave = tipo de banner no UIGF (o 400 já foi juntado ao 301)
@@ -60,6 +62,7 @@ export type JogoComHistorico = "GENSHIN" | "HSR";
 // Honkai: Star Rail. Chave = gacha_type do jogo. Diferenças para o Genshin:
 // o banner de cone de luz (12) tem pity de 80 e chance de 75% de vir o destaque,
 // o iniciante (2) é garantido em 50 e não existe "Capturing Radiance".
+// Os de colaboração (21 e 22) repetem as regras do 11 e do 12, com pity próprio.
 export const REGRAS_HSR: Record<string, RegrasDoBanner> = {
   "1": {
     tipo: "padrao",
@@ -85,6 +88,20 @@ export const REGRAS_HSR: Record<string, RegrasDoBanner> = {
     pityMaximoQuatro: 10,
     chanceDoDestaque: 0.75,
   },
+  "21": {
+    tipo: "personagem",
+    pityMaximoCinco: 90,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.5,
+    colaboracao: true,
+  },
+  "22": {
+    tipo: "arma",
+    pityMaximoCinco: 80,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.75,
+    colaboracao: true,
+  },
 };
 
 export const REGRAS_POR_JOGO: Record<
@@ -104,7 +121,7 @@ export const TIPO_DO_ITEM_DA_ARMA: Record<JogoComHistorico, string> = {
 // Ordem em que os banners aparecem nas telas
 export const ORDEM_DOS_BANNERS: Record<JogoComHistorico, string[]> = {
   GENSHIN: ["301", "302", "200", "500", "100"],
-  HSR: ["11", "12", "1", "2"],
+  HSR: ["11", "12", "21", "22", "1", "2"],
 };
 
 // Capturing Radiance (versão 5.0, 28/08/2024): nos banners de personagem, a chance

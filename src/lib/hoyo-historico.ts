@@ -6,8 +6,8 @@
 // - Os registros viram um arquivo UIGF em memória e passam pelo mesmo leitor
 //   (lerUigf) dos arquivos importados, então a validação é uma só.
 // - Incremental: o histórico vem do mais novo para o mais antigo e os ids crescem
-//   com o tempo. Com o maior id já conhecido, a busca para na primeira página que
-//   chega a ele.
+//   com o tempo. Com o maior id já conhecido DE CADA BANNER, a busca daquele banner
+//   para na primeira página que chega a ele.
 
 import type { JogoHoyo, ParametrosDoHistorico } from "./hoyo-link";
 import { lerUigf, type ContaImportada } from "./uigf";
@@ -16,6 +16,8 @@ import { lerUigf, type ContaImportada } from "./uigf";
 type ConfigDaApi = {
   host: string;
   caminho: string;
+  // Banners que só respondem em outro endereço (no comum vêm vazios, sem erro)
+  caminhoPorBanner?: Record<string, string>;
   // Tipos de banner consultados (gacha_type)
   banners: string[];
   // Fuso fixo de cada servidor, em horas (não tem horário de verão)
@@ -36,8 +38,13 @@ const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
   HSR: {
     host: "public-operation-hkrpg-sg.hoyoverse.com",
     caminho: "/common/hkrpg_gacha_record/api/getGachaLog",
-    // 1 padrão, 2 iniciante, 11 personagem, 12 cone de luz
-    banners: ["1", "2", "11", "12"],
+    // 1 padrão, 2 iniciante, 11 personagem, 12 cone de luz,
+    // 21 e 22 personagem e cone de luz de colaboração
+    banners: ["1", "2", "11", "12", "21", "22"],
+    caminhoPorBanner: {
+      "21": "/common/hkrpg_gacha_record/api/getLdGachaLog",
+      "22": "/common/hkrpg_gacha_record/api/getLdGachaLog",
+    },
     fusos: {
       prod_official_usa: -5,
       prod_official_eur: 1,
@@ -138,7 +145,8 @@ async function buscarPagina(
     `end_id=${fimId}`,
     `authkey=${parametros.authkey}`,
   ].join("&");
-  const url = `https://${config.host}${config.caminho}?${consulta}`;
+  const caminho = config.caminhoPorBanner?.[banner] ?? config.caminho;
+  const url = `https://${config.host}${caminho}?${consulta}`;
 
   for (let tentativa = 1; tentativa <= TENTATIVAS_POR_PAGINA; tentativa++) {
     let corpo: unknown;
@@ -197,8 +205,9 @@ export async function buscarHistorico(
   jogo: JogoHoyo,
   parametros: ParametrosDoHistorico,
   aoProgredir?: (progresso: ProgressoDoHistorico) => void,
-  // Maior id de desejo que a conta já tem: só o que for mais novo é trazido
-  idMaximoConhecido?: bigint | null,
+  // Maior id que a conta já tem em cada banner (chave = bannerType gravado):
+  // só o que for mais novo é trazido. Banner sem chave é baixado por inteiro.
+  idsConhecidos?: ReadonlyMap<string, bigint>,
 ): Promise<ResultadoDoHistorico> {
   const config = CONFIG_DA_API[jogo];
   const fuso = config.fusos[parametros.region];
@@ -210,6 +219,10 @@ export async function buscarHistorico(
   for (const banner of config.banners) {
     let fimId = "0";
     let paginas = 0;
+    // No Genshin o 400 é gravado como 301
+    const idMaximoConhecido = idsConhecidos?.get(
+      jogo === "GENSHIN" && banner === "400" ? "301" : banner,
+    );
 
     while (paginas < MAXIMO_DE_PAGINAS_POR_BANNER) {
       const pagina = await buscarPagina(config, parametros, banner, fimId);
@@ -229,7 +242,6 @@ export async function buscarHistorico(
           return { ok: false, erro: "resposta-invalida" };
         }
         if (
-          idMaximoConhecido !== null &&
           idMaximoConhecido !== undefined &&
           BigInt(textoDoId) <= idMaximoConhecido
         ) {

@@ -170,9 +170,11 @@ export async function executarImportacao(
     });
 
     // Os ids dos desejos crescem com o tempo: só precisa baixar o que for mais novo
-    // que o maior id já CONFIRMADO pelo jogo. Desejos vindos de arquivo não contam,
-    // para a importação direta poder confirmá-los.
-    const maisNovo = await prisma.gachaPull.aggregate({
+    // que o maior id já CONFIRMADO pelo jogo em cada banner (um banner que passou a
+    // ser lido depois ainda precisa do histórico antigo). Desejos vindos de arquivo
+    // não contam, para a importação direta poder confirmá-los.
+    const maisNovos = await prisma.gachaPull.groupBy({
+      by: ["bannerType"],
       where: { accountId: conta.id, verified: true },
       _max: { recordId: true },
     });
@@ -202,7 +204,13 @@ export async function executarImportacao(
           })
           .catch(() => {});
       },
-      maisNovo._max.recordId,
+      new Map(
+        maisNovos.flatMap((linha) =>
+          linha._max.recordId === null
+            ? []
+            : [[linha.bannerType, linha._max.recordId] as const],
+        ),
+      ),
     );
 
     if (!resultado.ok) return await falhar(sessao.id, resultado.erro);

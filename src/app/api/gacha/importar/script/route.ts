@@ -134,7 +134,7 @@ if ($achados.Count -eq 0) {
 $link = $achados[$achados.Count - 1].Value
 `;
 
-const BUSCA_HSR = String.raw`# 1) Procura o link no cache do jogo (o jogo precisa estar fechado: ele trava o arquivo)
+const BUSCA_HSR = String.raw`# 1) Procura o link no cache do jogo (pode ficar aberto: o arquivo é copiado antes)
 $dados = $null
 foreach ($nome in @('Player.log', 'Player-prev.log')) {
   $registro = Join-Path $env:USERPROFILE ('AppData\LocalLow\Cognosphere\Star Rail\' + $nome)
@@ -170,41 +170,55 @@ try {
 } catch {}
 if (-not $cache) {
   Dizer 'Não achei o histórico guardado pelo jogo.' 'Yellow'
-  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar, feche o jogo e rode o comando de novo.' 'Yellow'
+  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar e rode o comando de novo.' 'Yellow'
   Finalizar
   return
 }
 
+# Lê uma cópia temporária, porque o jogo aberto pode travar o original.
+# A cópia tem a chave do histórico, então é apagada logo em seguida.
 $bytes = $null
+$copia = Join-Path ([IO.Path]::GetTempPath()) ('memorycard_' + [Guid]::NewGuid().ToString('N'))
 try {
-  $fluxo = [IO.File]::Open($cache.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
-  try {
-    $bytes = New-Object byte[] $fluxo.Length
-    $lidos = 0
-    while ($lidos -lt $bytes.Length) {
-      $parte = $fluxo.Read($bytes, $lidos, $bytes.Length - $lidos)
-      if ($parte -le 0) { break }
-      $lidos += $parte
-    }
-  } finally {
-    $fluxo.Dispose()
-  }
+  Copy-Item -LiteralPath $cache.FullName -Destination $copia -Force
+  $bytes = [IO.File]::ReadAllBytes($copia)
 } catch {
-  Dizer 'O jogo ainda está aberto e trava o arquivo do histórico.' 'Yellow'
-  Dizer 'Feche o Honkai: Star Rail por completo (confira no Gerenciador de Tarefas) e rode o comando de novo.' 'Yellow'
+  Dizer 'Não consegui copiar o arquivo do histórico.' 'Yellow'
+  Dizer 'Feche o Honkai: Star Rail por completo e rode o comando de novo.' 'Yellow'
   Finalizar
   return
+} finally {
+  if (Test-Path -LiteralPath $copia) { Remove-Item -LiteralPath $copia -Force }
 }
 
 $conteudo = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
 $achados = [regex]::Matches($conteudo, 'https://public-operation-hkrpg-sg\.hoyoverse\.com/common/hkrpg_gacha_record/api/getGachaLog\?[A-Za-z0-9_%+/=&.\-]+')
 if ($achados.Count -eq 0) {
   Dizer 'Não achei o link do histórico.' 'Yellow'
-  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar, feche o jogo e rode o comando de novo.' 'Yellow'
+  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, espere carregar e rode o comando de novo.' 'Yellow'
   Finalizar
   return
 }
-$link = $achados[$achados.Count - 1].Value
+# O cache guarda links antigos e nem sempre o último é o mais novo: testa cada um
+# na própria HoYoverse, do fim para o começo, e fica com o primeiro aceito
+$candidatos = @($achados | ForEach-Object { $_.Value })
+[array]::Reverse($candidatos)
+$candidatos = @($candidatos | Select-Object -Unique | Select-Object -First 30)
+Dizer ('Testando os links guardados pelo jogo (' + $candidatos.Count + ')...') 'Gray'
+$link = $null
+foreach ($candidato in $candidatos) {
+  try {
+    $resposta = Invoke-RestMethod -Uri $candidato -Method Get -TimeoutSec 15
+    if ($resposta.retcode -eq 0) { $link = $candidato; break }
+  } catch {}
+  Start-Sleep -Milliseconds 400
+}
+if (-not $link) {
+  Dizer 'Todos os links guardados pelo jogo já venceram.' 'Yellow'
+  Dizer 'Abra o Honkai: Star Rail, entre em __ONDE__, troque de página e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
 `;
 
 const JOGOS = {

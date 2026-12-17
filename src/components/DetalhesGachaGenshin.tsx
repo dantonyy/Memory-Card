@@ -3,6 +3,7 @@ import { IconeDoItem } from "@/components/IconeDoItem";
 import { ListaComModal } from "@/components/ListaComModal";
 import { buscarItensPadrao } from "@/lib/gacha-catalogo";
 import {
+  REGRAS_POR_JOGO,
   chaveDoNome,
   TIPO_DO_ITEM_DA_ARMA,
   type JogoComHistorico,
@@ -137,7 +138,14 @@ export async function DetalhesGachaGenshin({
     );
   }
 
-  function nomeDoBanner(tipo: ResumoDoBanner["tipo"]): string {
+  function nomeDoBanner({ tipo, bannerType }: ResumoDoBanner): string {
+    const nome = nomeDoTipo(tipo);
+    return REGRAS_POR_JOGO[jogo][bannerType]?.colaboracao
+      ? `${nome} · ${t("colaboracao")}`
+      : nome;
+  }
+
+  function nomeDoTipo(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
       case "personagem":
         return t("bannerPersonagem");
@@ -190,7 +198,7 @@ export async function DetalhesGachaGenshin({
   const repetidos = colecao.filter((i) => i.extras > 0);
 
   const nomeDoBannerPorTipo = new Map(
-    e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b.tipo)]),
+    e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b)]),
   );
   // No banner de armas o item é arma; nos demais, o catálogo decide
   const tipoDoItemPorBanner = new Map(
@@ -247,7 +255,7 @@ export async function DetalhesGachaGenshin({
             <section key={banner.bannerType} className={classeDoCartao}>
               <div className="flex flex-col gap-1">
                 <h2 className="font-display text-xl font-bold">
-                  {nomeDoBanner(banner.tipo)}
+                  {nomeDoBanner(banner)}
                 </h2>
                 <p className="text-xs text-texto-suave">
                   {t("desejosNoBanner", { n: numero.format(banner.total) })}
@@ -353,7 +361,7 @@ export async function DetalhesGachaGenshin({
                 <div className="flex flex-col gap-2">
                   <p className={classeDoRotulo}>{t("cincoDoBanner")}</p>
                   <ListaComModal
-                    titulo={`${nomeDoBanner(banner.tipo)} · ${t("cincoDoBanner")}`}
+                    titulo={`${nomeDoBanner(banner)} · ${t("cincoDoBanner")}`}
                     itens={[...banner.cincoEstrelas].reverse().map((c) => {
                       const resultado = textoDoResultado(c.resultado);
                       const nomeDoItem = c.nome ?? c.itemId;

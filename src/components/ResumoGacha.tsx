@@ -13,7 +13,11 @@ import {
   carregarDadosGacha,
   resumirCinquenta,
 } from "@/lib/gacha-resumo-genshin";
-import { chaveDoNome, type JogoComHistorico } from "@/lib/gacha-regras";
+import {
+  REGRAS_POR_JOGO,
+  chaveDoNome,
+  type JogoComHistorico,
+} from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
@@ -86,7 +90,14 @@ export async function ResumoGacha({
   }
   const { estatisticas: e, icones } = resumo;
 
-  function nomeDoBanner(tipo: ResumoDoBanner["tipo"]): string {
+  function nomeDoBanner({ tipo, bannerType }: ResumoDoBanner): string {
+    const nome = nomeDoTipo(tipo);
+    return REGRAS_POR_JOGO[jogo][bannerType]?.colaboracao
+      ? `${nome} · ${tHistorico("colaboracao")}`
+      : nome;
+  }
+
+  function nomeDoTipo(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
       case "personagem":
         return tHistorico("bannerPersonagem");
@@ -126,7 +137,7 @@ export async function ResumoGacha({
     return [
       {
         chave: banner.bannerType,
-        nome: nomeDoBanner(banner.tipo),
+        nome: nomeDoBanner(banner),
         atual: banner.pityAtualCinco,
         maximo: banner.pityMaximoCinco,
       },
@@ -169,7 +180,7 @@ export async function ResumoGacha({
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold">{nomeDoItem}</span>
           <span className="text-xs text-texto-suave">
-            {[relativo, nomeDoBanner(ultimo.banner.tipo)]
+            {[relativo, nomeDoBanner(ultimo.banner)]
               .filter(Boolean)
               .join(" · ")}
           </span>
