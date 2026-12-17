@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { urlCapa } from "@/lib/jogos";
+import { urlCapa } from "@/lib/capa";
 
 // Linha compacta usada nas listas da coluna lateral do Início.
 export function LinhaDeJogo({

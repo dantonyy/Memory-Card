@@ -3,10 +3,8 @@ import { consultarIgdb } from "./igdb";
 import { TIPOS_DE_JOGO } from "./igdb-config";
 import { prisma } from "./prisma";
 
-// Monta a URL da capa no IGDB. Tamanhos: t_cover_small, t_cover_big, t_720p...
-export function urlCapa(coverImageId: string, tamanho = "t_cover_big") {
-  return `https://images.igdb.com/igdb/image/upload/${tamanho}/${coverImageId}.jpg`;
-}
+// A função urlCapa mudou para ./capa; esta linha mantém os imports antigos funcionando
+export { urlCapa } from "./capa";
 
 const camposDoCartao = {
   id: true,
@@ -51,6 +49,72 @@ export async function buscarEmAlta(quantidade = 5) {
     .slice(0, quantidade);
 }
 
+// Posição de cada jogo no ranking "jogando" do IGDB: só os ids do IGDB, em ordem
+// (até 500). Serve para dizer "este jogo é o #8 no IGDB" ao lado de outra lista.
+export async function buscarRankingDoIgdb(): Promise<number[]> {
+  "use cache";
+  cacheLife("hours");
+
+  const ranking = await consultarIgdb<{ game_id: number }[]>(
+    "popularity_primitives",
+    `fields game_id, value;
+     where popularity_type = ${POPULARIDADE_JOGANDO};
+     sort value desc;
+     limit 500;`,
+  );
+  return ranking.map((item) => item.game_id);
+}
+
+// Ranking do próprio site: quantas pessoas marcaram cada jogo como "Jogando".
+// Empate: vem primeiro o jogo marcado como "Jogando" há menos tempo.
+// Só números por jogo, nada de quem é a pessoa (por isso pode ficar em cache).
+export async function buscarRankingDoSite(): Promise<
+  { gameId: number; jogando: number }[]
+> {
+  "use cache";
+  cacheLife("minutes");
+
+  const linhas = await prisma.libraryEntry.groupBy({
+    by: ["gameId"],
+    where: { status: "PLAYING" },
+    _count: { _all: true },
+    _max: { statusChangedAt: true },
+    orderBy: [
+      { _count: { gameId: "desc" } },
+      { _max: { statusChangedAt: "desc" } },
+    ],
+    take: 200,
+  });
+  return linhas.map((linha) => ({
+    gameId: linha.gameId,
+    jogando: linha._count._all,
+  }));
+}
+
+// "Mais jogados aqui": os jogos com mais gente jogando no Memory Card
+export async function buscarMaisJogadosNoSite(quantidade = 5) {
+  "use cache";
+  cacheLife("minutes");
+
+  // Pega mais do que o necessário porque jogo sem capa não entra na lista
+  const ranking = (await buscarRankingDoSite()).slice(0, 30);
+  const jogos = await prisma.game.findMany({
+    where: {
+      id: { in: ranking.map((item) => item.gameId) },
+      coverImageId: { not: null },
+    },
+    select: { ...camposDoCartao, igdbId: true },
+  });
+  const porId = new Map(jogos.map((jogo) => [jogo.id, jogo]));
+
+  return ranking
+    .flatMap((item) => {
+      const jogo = porId.get(item.gameId);
+      return jogo ? [{ ...jogo, jogando: item.jogando }] : [];
+    })
+    .slice(0, quantidade);
+}
+
 // "Mais bem avaliados": as maiores notas do IGDB. O mínimo de avaliações evita
 // que um jogo com meia dúzia de notas 100 fique no topo.
 export async function buscarMaisAvaliados(quantidade = 5) {
@@ -75,11 +139,103 @@ export async function buscarNovosJogos(quantidade = 6) {
   "use cache";
   cacheLife("hours");
 
+  // Jogo recém-lançado ainda não tem avaliações. Para ele não ficar de fora, entram
+  // também os lançados nos últimos 60 dias que tinham expectativa alta no IGDB.
+  let aguardados: number[] = [];
+  try {
+    const agora = Math.floor(Date.now() / 1000);
+    const lista = await consultarIgdb<{ id: number }[]>(
+      "games",
+      `fields id;
+       where first_release_date > ${agora - 60 * 24 * 60 * 60}
+         & first_release_date <= ${agora} & hypes >= 5
+         & game_type = (${TIPOS_DE_JOGO.join(", ")});
+       sort first_release_date desc;
+       limit 50;`,
+    );
+    aguardados = lista.map((item) => item.id);
+  } catch {
+    // IGDB fora do ar: fica só com o critério das avaliações
+  }
+
+  return prisma.game.findMany({
+    where: {
+      coverImageId: { not: null },
+      releasedAt: { lte: new Date() },
+      OR: [{ totalRatingCount: { gte: 5 } }, { igdbId: { in: aguardados } }],
+    },
+    orderBy: { releasedAt: "desc" },
+    take: quantidade,
+    select: { ...camposDoCartao, releasedAt: true },
+  });
+}
+
+// Abas do bloco "Lançamentos" do Início. Todas só trazem jogos já lançados.
+const NOVE_MESES_EM_DIAS = 90;
+const GENERO_INDIE = 32;
+
+// "Mais esperados": os recém-lançados que tinham mais expectativa (hypes) no IGDB.
+// Como em "Em breve", o ranking vem do IGDB e fica em cache.
+export async function buscarMaisEsperadosLancados(quantidade = 4) {
+  "use cache";
+  cacheLife("hours");
+
+  const agora = Math.floor(Date.now() / 1000);
+  const ranking = await consultarIgdb<{ id: number }[]>(
+    "games",
+    `fields id;
+     where first_release_date > ${agora - NOVE_MESES_EM_DIAS * 24 * 60 * 60}
+       & first_release_date <= ${agora} & hypes >= 5
+       & game_type = (${TIPOS_DE_JOGO.join(", ")});
+     sort hypes desc;
+     limit 50;`,
+  );
+  const ids = ranking.map((item) => item.id);
+
+  const jogos = await prisma.game.findMany({
+    where: { igdbId: { in: ids }, coverImageId: { not: null } },
+    select: { ...camposDoCartao, igdbId: true, releasedAt: true },
+  });
+
+  return jogos
+    .sort((a, b) => ids.indexOf(a.igdbId) - ids.indexOf(b.igdbId))
+    .slice(0, quantidade);
+}
+
+// "Mais avaliados": melhores notas entre os lançados nos últimos 90 dias
+export async function buscarMaisAvaliadosLancados(quantidade = 4) {
+  "use cache";
+  cacheLife("hours");
+
+  const agora = new Date();
+  const inicio = new Date(
+    agora.getTime() - NOVE_MESES_EM_DIAS * 24 * 60 * 60 * 1000,
+  );
+
+  return prisma.game.findMany({
+    where: {
+      coverImageId: { not: null },
+      releasedAt: { gte: inicio, lte: agora },
+      totalRating: { not: null },
+      totalRatingCount: { gte: 5 },
+    },
+    orderBy: { totalRating: "desc" },
+    take: quantidade,
+    select: { ...camposDoCartao, releasedAt: true },
+  });
+}
+
+// "Indie": os lançamentos mais recentes com o gênero Indie
+export async function buscarIndiesLancados(quantidade = 4) {
+  "use cache";
+  cacheLife("hours");
+
   return prisma.game.findMany({
     where: {
       coverImageId: { not: null },
       releasedAt: { lte: new Date() },
       totalRatingCount: { gte: 5 },
+      genres: { some: { id: GENERO_INDIE } },
     },
     orderBy: { releasedAt: "desc" },
     take: quantidade,
