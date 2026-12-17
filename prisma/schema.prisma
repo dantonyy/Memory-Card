@@ -407,6 +407,28 @@ enum GachaSource {
   MANUAL // digitados pela pessoa
 }
 
+// Qual era o 5★ em destaque de cada banner (gacha_id). Hoje só o Honkai informa
+// o banner em cada desejo. Atualizada por src/lib/sincronizar-banners-hsr.ts.
+model GachaBanner {
+  id             Int       @id @default(autoincrement())
+  game           GachaGame
+  // Mesmo valor de GachaPull.bannerId
+  bannerId       String
+  // gacha_type: 11/12 (normais) e 21/22 (colaboração)
+  bannerType     String
+  // Mesmo valor de GachaPull.itemId
+  featuredItemId String
+  name           String
+  version        String
+  startsAt       DateTime?
+  endsAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([game, bannerId])
+  @@map("gacha_banners")
+}
+
 // Conta de um jogo gacha ligada ao perfil. O UID é informado pela pessoa e NÃO é
 // verificado (qualquer um pode digitar o UID de outra pessoa): a tela avisa isso.
 model GachaAccount {

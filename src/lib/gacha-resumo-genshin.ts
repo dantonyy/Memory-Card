@@ -1,5 +1,8 @@
 import { cache } from "react";
-import { buscarItensPadrao } from "./gacha-catalogo";
+import {
+  buscarDestaquesDosBanners,
+  buscarItensPadrao,
+} from "./gacha-catalogo";
 import { calcularEstatisticas, type ResumoDoBanner } from "./gacha-estatisticas";
 import type { JogoComHistorico } from "./gacha-regras";
 import { buscarIconesDoCatalogo } from "./gacha-icones";
@@ -10,12 +13,13 @@ import { prisma } from "./prisma";
 // uma única consulta ao banco (como um cache por requisição).
 export const carregarDadosGacha = cache(
   async (jogo: JogoComHistorico, contaId: number) => {
-  const [pulls, itensPadrao, icones] = await Promise.all([
+  const [pulls, itensPadrao, icones, destaques] = await Promise.all([
     prisma.gachaPull.findMany({
       where: { accountId: contaId },
       select: {
         recordId: true,
         bannerType: true,
+        bannerId: true,
         itemId: true,
         name: true,
         itemType: true,
@@ -25,11 +29,12 @@ export const carregarDadosGacha = cache(
     }),
     buscarItensPadrao(jogo),
     buscarIconesDoCatalogo(jogo),
+    buscarDestaquesDosBanners(jogo),
   ]);
   if (pulls.length === 0) return null;
 
   return {
-    estatisticas: calcularEstatisticas(jogo, pulls, itensPadrao),
+    estatisticas: calcularEstatisticas(jogo, pulls, itensPadrao, destaques),
     icones,
   };
   },

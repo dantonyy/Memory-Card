@@ -1,7 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { IconeDoItem } from "@/components/IconeDoItem";
 import { ListaComModal } from "@/components/ListaComModal";
-import { buscarItensPadrao } from "@/lib/gacha-catalogo";
+import {
+  buscarDestaquesDosBanners,
+  buscarItensPadrao,
+} from "@/lib/gacha-catalogo";
 import {
   REGRAS_POR_JOGO,
   chaveDoNome,
@@ -77,7 +80,6 @@ function BarraDePity({
 
 // Corpo do histórico detalhado (visão geral, banners, últimos 5★ e coleção) do
 // Genshin ou do HSR. Quem chama já conferiu que a pessoa pode ver este histórico.
-// No HSR ficam só os números de pity: o 50/50 ainda não é calculado.
 export async function DetalhesGachaGenshin({
   contaId,
   jogo = "GENSHIN",
@@ -91,12 +93,13 @@ export async function DetalhesGachaGenshin({
     getLocale(),
   ]);
 
-  const [pulls, itensPadrao, icones] = await Promise.all([
+  const [pulls, itensPadrao, icones, destaques] = await Promise.all([
     prisma.gachaPull.findMany({
       where: { accountId: contaId },
       select: {
         recordId: true,
         bannerType: true,
+        bannerId: true,
         itemId: true,
         name: true,
         itemType: true,
@@ -106,6 +109,7 @@ export async function DetalhesGachaGenshin({
     }),
     buscarItensPadrao(jogo),
     buscarIconesDoCatalogo(jogo),
+    buscarDestaquesDosBanners(jogo),
   ]);
   if (pulls.length === 0) return null;
 
@@ -175,7 +179,7 @@ export async function DetalhesGachaGenshin({
     }
   }
 
-  const e = calcularEstatisticas(jogo, pulls, itensPadrao);
+  const e = calcularEstatisticas(jogo, pulls, itensPadrao, destaques);
   const total = e.total;
   // Só 4★ e 5★ entram nas estatísticas: os 3★ são comuns demais
   const soma = (campo: "quatro" | "cinco") =>
@@ -245,7 +249,7 @@ export async function DetalhesGachaGenshin({
         {e.porBanner.map((banner) => {
           const temPity = banner.tipo !== "iniciante";
           const disputa =
-            !ehHsr && (banner.tipo === "personagem" || banner.tipo === "arma");
+            banner.tipo === "personagem" || banner.tipo === "arma";
           const chance =
             banner.chanceDoDestaqueAgora === null
               ? null
@@ -310,7 +314,8 @@ export async function DetalhesGachaGenshin({
                       {t("garantidoDesconhecido")}
                     </p>
                   )}
-                  {banner.tipo === "personagem" &&
+                  {!ehHsr &&
+                    banner.tipo === "personagem" &&
                     banner.garantidoAgora === false && (
                       <p className="text-xs text-texto-suave">
                         {t("ajudaRadiance")}

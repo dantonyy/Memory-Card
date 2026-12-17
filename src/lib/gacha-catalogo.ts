@@ -6,6 +6,17 @@ import { prisma } from "./prisma";
 
 type Jogo = "GENSHIN" | "HSR" | "ZZZ" | "WUWA" | "ENDFIELD";
 
+// bannerId -> id do item em destaque naquele banner
+export async function buscarDestaquesDosBanners(
+  jogo: Jogo,
+): Promise<Map<string, string>> {
+  const banners = await prisma.gachaBanner.findMany({
+    where: { game: jogo },
+    select: { bannerId: true, featuredItemId: true },
+  });
+  return new Map(banners.map((b) => [b.bannerId, b.featuredItemId]));
+}
+
 // Itens que estão (ou já estiveram) no banner padrão do jogo, com a data de entrada
 export async function buscarItensPadrao(jogo: Jogo): Promise<ItemPadrao[]> {
   const itens = await prisma.gachaItem.findMany({

@@ -45,9 +45,6 @@ export async function ResumoGacha({
   params: Promise<{ usuario: string }>;
   jogo?: JogoComHistorico;
 }) {
-  // No HSR mostramos só o pity: o 50/50 depende de saber o destaque de cada
-  // banner, e isso ainda não está no catálogo.
-  const comCinquenta = jogo === "GENSHIN";
   const { usuario } = await params;
   const [t, tHistorico, locale, sessao] = await Promise.all([
     getTranslations("PerfilGacha"),
@@ -163,7 +160,7 @@ export async function ResumoGacha({
     const relativo = new Intl.RelativeTimeFormat(locale, {
       numeric: "auto",
     }).format(-dias, "day");
-    const resultado = comCinquenta ? textoDoResultado(ultimo.resultado) : null;
+    const resultado = textoDoResultado(ultimo.resultado);
 
     blocoDoUltimo = (
       <div className="flex items-center gap-3">
@@ -205,12 +202,7 @@ export async function ResumoGacha({
   const personagem = e.porBanner.find((b) => b.tipo === "personagem");
   const { ganhos, perdidos, taxa } = resumirCinquenta(personagem);
   // "Sua sorte" é só do dono
-  const sorteCompleta = souEu ? calcularSorte(personagem) : null;
-  // Sem 50/50 não dá para calcular o gasto por destaque: fica só a média por 5★
-  const sorte =
-    sorteCompleta && !comCinquenta
-      ? { media: sorteCompleta.media, destaque: null }
-      : sorteCompleta;
+  const sorte = souEu ? calcularSorte(personagem) : null;
   const formatarNumero = (valor: number) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(valor);
 
@@ -316,7 +308,7 @@ export async function ResumoGacha({
                 );
               })}
             </div>
-            {comCinquenta && personagem?.garantidoAgora === true && (
+            {personagem?.garantidoAgora === true && (
               <p className="text-xs font-semibold text-texto-suave">
                 {tHistorico("garantidoSim")}
               </p>
@@ -332,7 +324,7 @@ export async function ResumoGacha({
             )}
           </div>
 
-          {comCinquenta && personagem && (
+          {personagem && (
             <div className="flex flex-col gap-2">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-cartao-2 p-3">

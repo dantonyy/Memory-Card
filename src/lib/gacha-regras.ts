@@ -140,6 +140,27 @@ export function chaveDoNome(nome: string): string {
     .replace(/[^a-z0-9]+/g, "");
 }
 
+// "Celestial Invitation" do Honkai: cada jogador escolhe 7 personagens que podem
+// vir quando perde o 50/50, e alguns limitados entraram nessa lista (chave = nome,
+// valor = desde quando). Como o histórico não diz qual era o destaque do banner,
+// um 5★ desses, sem garantia, pode ter sido vitória ou derrota: não classificamos.
+export const ESCOLHIVEIS_NA_DERROTA: Record<
+  JogoComHistorico,
+  ReadonlyMap<string, Date>
+> = {
+  GENSHIN: new Map(),
+  HSR: new Map([
+    // Versão 3.2
+    ["seele", new Date("2025-04-08T00:00:00Z")],
+    ["blade", new Date("2025-04-08T00:00:00Z")],
+    ["fuxuan", new Date("2025-04-08T00:00:00Z")],
+    // Versão 4.2
+    ["yunli", new Date("2026-04-21T00:00:00Z")],
+    ["argenti", new Date("2026-04-21T00:00:00Z")],
+    ["silverwolf", new Date("2026-04-21T00:00:00Z")],
+  ]),
+};
+
 // Um item do banner padrão, como vem do catálogo no banco
 export type ItemPadrao = {
   nameKey: string;
@@ -170,6 +191,8 @@ export function ehItemPadrao(
   pool: PoolPadrao,
   // "Weapon" no Genshin, "Light Cone" no HSR
   tipoDaArma = "Weapon",
+  // Limitados que também podem vir numa derrota (só personagens)
+  escolhiveis?: ReadonlyMap<string, Date>,
 ): boolean | null {
   if (!nome) return null;
   // Catálogo vazio (jogo ainda sem lista de itens padrão): não dá para saber
@@ -182,7 +205,12 @@ export function ehItemPadrao(
         : null;
   if (tipoDoItem === null) return null;
 
-  const desde = pool.get(`${tipoDoItem}:${chaveDoNome(nome)}`);
-  if (desde === undefined) return false;
-  return quando >= desde;
+  const chave = chaveDoNome(nome);
+  const desde = pool.get(`${tipoDoItem}:${chave}`);
+  if (desde !== undefined) return quando >= desde;
+
+  const escolhivelDesde =
+    tipoDoItem === "Character" ? escolhiveis?.get(chave) : undefined;
+  if (escolhivelDesde !== undefined && quando >= escolhivelDesde) return null;
+  return false;
 }

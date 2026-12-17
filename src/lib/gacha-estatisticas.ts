@@ -4,10 +4,12 @@
 
 import {
   CHANCE_COM_RADIANCE,
+  ESCOLHIVEIS_NA_DERROTA,
   RADIANCE_DESDE,
   REGRAS_POR_JOGO,
   ORDEM_DOS_BANNERS,
   TIPO_DO_ITEM_DA_ARMA,
+  chaveDoNome,
   ehItemPadrao,
   montarPoolPadrao,
   type ItemPadrao,
@@ -25,6 +27,8 @@ export type PullParaEstatistica = {
   // Estrelas: 3, 4 ou 5
   rarity: number;
   pulledAt: Date;
+  // Id do banner específico (gacha_id do Honkai); o Genshin não informa
+  bannerId?: string | null;
 };
 
 export type ResultadoDoCinco =
@@ -98,11 +102,48 @@ function compararPorOrdem(a: PullParaEstatistica, b: PullParaEstatistica) {
   return a.recordId < b.recordId ? -1 : a.recordId > b.recordId ? 1 : 0;
 }
 
+// Cada banner (gacha_id) tem um único destaque. Um 5★ que não pode vir numa
+// derrota só pode ser o destaque, e isso resolve os ambíguos do mesmo banner.
+function deduzirDestaques(
+  jogo: JogoComHistorico,
+  pulls: PullParaEstatistica[],
+  pool: PoolPadrao,
+): Map<string, string> {
+  const nomes = new Map<string, Set<string>>();
+  for (const pull of pulls) {
+    const tipo = REGRAS_POR_JOGO[jogo][pull.bannerType]?.tipo;
+    if (pull.rarity !== 5 || !pull.bannerId || !pull.name || !tipo) continue;
+    const padrao = ehItemPadrao(
+      tipo,
+      pull.name,
+      pull.pulledAt,
+      pool,
+      TIPO_DO_ITEM_DA_ARMA[jogo],
+      ESCOLHIVEIS_NA_DERROTA[jogo],
+    );
+    if (padrao !== false) continue;
+    const lista = nomes.get(pull.bannerId) ?? new Set<string>();
+    lista.add(chaveDoNome(pull.name));
+    nomes.set(pull.bannerId, lista);
+  }
+
+  // Com dois nomes no mesmo id (ex.: banner de escolha) não dá para deduzir
+  const destaques = new Map<string, string>();
+  for (const [bannerId, lista] of nomes) {
+    const [unico] = lista;
+    if (lista.size === 1 && unico) destaques.set(bannerId, unico);
+  }
+  return destaques;
+}
+
 function resumirBanner(
   jogo: JogoComHistorico,
   bannerType: string,
   pulls: PullParaEstatistica[],
   pool: PoolPadrao,
+  destaques: ReadonlyMap<string, string>,
+  // bannerId -> itemId em destaque, da tabela gacha_banners
+  destaquesDoCatalogo: ReadonlyMap<string, string>,
 ): ResumoDoBanner {
   const regras = REGRAS_POR_JOGO[jogo][bannerType];
   const tipo: TipoDeBanner = regras?.tipo ?? "padrao";
@@ -142,14 +183,33 @@ function resumirBanner(
       let resultado: ResultadoDoCinco = "sem-disputa";
 
       if (temDisputa) {
-        const padrao = ehItemPadrao(
+        let padrao = ehItemPadrao(
           tipo,
           pull.name,
           pull.pulledAt,
           pool,
           TIPO_DO_ITEM_DA_ARMA[jogo],
+          ESCOLHIVEIS_NA_DERROTA[jogo],
         );
-        if (padrao === null) {
+        // Ambíguo, mas já sabemos o destaque deste banner
+        const destaque = pull.bannerId ? destaques.get(pull.bannerId) : undefined;
+        if (padrao === null && destaque && pull.name) {
+          padrao = chaveDoNome(pull.name) !== destaque;
+        }
+        // Banner cadastrado manda em tudo: não é o destaque dele = derrota.
+        // Ids "nome_..." (arquivos sem id) ficam com a regra acima.
+        const idDoDestaque = pull.bannerId
+          ? destaquesDoCatalogo.get(pull.bannerId)
+          : undefined;
+        if (idDoDestaque && /^\d+$/.test(pull.itemId)) {
+          padrao = pull.itemId !== idDoDestaque;
+        }
+        if (padrao === null && garantido === true) {
+          // Com garantia só pode ser o destaque, mesmo que o item seja ambíguo
+          resultado = "garantido";
+          garantidos++;
+          garantido = false;
+        } else if (padrao === null) {
           resultado = "indeterminado";
           indeterminados++;
           garantido = null;
@@ -240,6 +300,7 @@ export function calcularEstatisticas(
   jogo: JogoComHistorico,
   pulls: PullParaEstatistica[],
   itensPadrao: ItemPadrao[],
+  destaquesDoCatalogo: ReadonlyMap<string, string> = new Map(),
 ): EstatisticasDoGenshin {
   const pool = montarPoolPadrao(itensPadrao);
   const ordenados = [...pulls].sort(compararPorOrdem);
@@ -258,8 +319,16 @@ export function calcularEstatisticas(
     const ib = ordemDosBanners.indexOf(b);
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
   });
+  const destaques = deduzirDestaques(jogo, ordenados, pool);
   const porBanner = tipos.map((tipo) =>
-    resumirBanner(jogo, tipo, porTipo.get(tipo) ?? [], pool),
+    resumirBanner(
+      jogo,
+      tipo,
+      porTipo.get(tipo) ?? [],
+      pool,
+      destaques,
+      destaquesDoCatalogo,
+    ),
   );
 
   // Coleção: cópias de cada personagem e arma de 4★ e 5★
