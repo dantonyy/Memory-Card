@@ -90,7 +90,11 @@ export type EstatisticasDoGenshin = {
   ultimosCinco: (CincoEstrelas & { bannerType: string })[];
 };
 
-function compararPorId(a: PullParaEstatistica, b: PullParaEstatistica) {
+// Ordem pela data do desejo; o id só desempata (ex.: um desejo de 10). Só o id não
+// basta: o dos arquivos sem id é inventado e não segue a mesma escala do id do jogo.
+function compararPorOrdem(a: PullParaEstatistica, b: PullParaEstatistica) {
+  const diferenca = a.pulledAt.getTime() - b.pulledAt.getTime();
+  if (diferenca !== 0) return diferenca;
   return a.recordId < b.recordId ? -1 : a.recordId > b.recordId ? 1 : 0;
 }
 
@@ -238,7 +242,7 @@ export function calcularEstatisticas(
   itensPadrao: ItemPadrao[],
 ): EstatisticasDoGenshin {
   const pool = montarPoolPadrao(itensPadrao);
-  const ordenados = [...pulls].sort(compararPorId);
+  const ordenados = [...pulls].sort(compararPorOrdem);
 
   // Agrupa por tipo de banner (cada um tem o seu próprio pity)
   const porTipo = new Map<string, PullParaEstatistica[]>();

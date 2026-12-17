@@ -110,6 +110,27 @@ export async function reivindicarSessao(
   });
 }
 
+// O paimon.moe não traz o id dos desejos: o importador dele cria um id sintético
+// (termina em 9xxxxxxxx), que nunca é igual ao do jogo. Por isso, o período que o
+// jogo também informa ficaria em dobro. Aqui saem essas cópias: em cada banner,
+// os sintéticos a partir do primeiro desejo confirmado pelo jogo. O que é mais
+// antigo fica, porque só existe no arquivo. Devolve quantos foram apagados.
+function apagarCopiasDoPaimon(accountId: number) {
+  return prisma.$executeRaw`
+    DELETE FROM gacha_pulls AS copia
+    WHERE copia."accountId" = ${accountId}
+      AND copia."verified" = false
+      AND copia."recordId" % 1000000000 >= 900000000
+      AND copia."pulledAt" >= (
+        SELECT MIN(jogo."pulledAt")
+        FROM gacha_pulls AS jogo
+        WHERE jogo."accountId" = copia."accountId"
+          AND jogo."bannerType" = copia."bannerType"
+          AND jogo."verified" = true
+      )
+  `;
+}
+
 async function falhar(sessaoId: string, erro: ErroDaImportacao) {
   await prisma.gachaImportSession.update({
     where: { id: sessaoId },
@@ -229,10 +250,14 @@ export async function executarImportacao(
       ]);
     }
 
+    // Roda mesmo sem desejo novo: assim conserta contas que já estavam em dobro
+    const copiasApagadas = await apagarCopiasDoPaimon(conta.id);
+
     const total = await prisma.gachaPull.count({
       where: { accountId: conta.id },
     });
-    const novos = total - antes;
+    // As cópias apagadas contavam em "antes", então voltam para a conta
+    const novos = total + copiasApagadas - antes;
 
     await prisma.gachaAccount.update({
       where: { id: conta.id },
