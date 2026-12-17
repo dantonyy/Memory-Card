@@ -25,6 +25,15 @@ import { SemHistoricoDoGenshin } from "./SemHistoricoDoGenshin";
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
 
+// Verde só para quem ganhou o 50/50, vermelho para quem perdeu; o resto é neutro
+const COR_DO_RESULTADO: Record<ResultadoDoCinco, string> = {
+  ganhou: "text-menta",
+  perdeu: "text-perigo",
+  garantido: "text-texto",
+  indeterminado: "text-texto-suave",
+  "sem-disputa": "text-texto-suave",
+};
+
 export async function ResumoGacha({
   params,
   jogo = "GENSHIN",
@@ -164,11 +173,19 @@ export async function ResumoGacha({
               .filter(Boolean)
               .join(" · ")}
           </span>
-          {resultado && (
-            <span className="text-xs font-semibold text-menta">
-              {resultado}
-            </span>
-          )}
+          <span className="text-xs text-texto-suave">
+            {resultado && (
+              <>
+                <span
+                  className={`font-semibold ${COR_DO_RESULTADO[ultimo.resultado]}`}
+                >
+                  {resultado}
+                </span>
+                {" · "}
+              </>
+            )}
+            {tHistorico("noDesejo", { n: ultimo.pity })}
+          </span>
         </div>
       </div>
     );

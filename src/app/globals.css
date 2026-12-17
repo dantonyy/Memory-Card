@@ -52,6 +52,7 @@
   --destaque: #6d4fd6;
   --amarelo: #ffc857;
   --menta: #0f7a57;
+  --perigo: #b3261e;
   --nota: #241c22;
   --tinta: #241c22;
   --sombra: rgba(92, 52, 32, 0.14);
@@ -73,6 +74,7 @@
   --destaque: #a78bfa;
   --amarelo: #ffc857;
   --menta: #2fd3a0;
+  --perigo: #ff6b7a;
   --nota: #ffc857;
   --tinta: #241c22;
   --sombra: rgba(0, 0, 0, 0.45);
@@ -166,6 +168,7 @@
   --color-destaque: var(--destaque);
   --color-amarelo: var(--amarelo);
   --color-menta: var(--menta);
+  --color-perigo: var(--perigo);
   --color-nota: var(--nota);
   --color-tinta: var(--tinta);
   --color-pixel: var(--pixel-cor);
