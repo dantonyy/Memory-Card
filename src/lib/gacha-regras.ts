@@ -1,4 +1,4 @@
-// Regras de pity do Genshin Impact e do Honkai: Star Rail usadas nos cálculos. Os
+// Regras de pity do Genshin Impact, do Honkai: Star Rail e do Zenless Zone Zero usadas nos cálculos. Os
 // limites de pity e as chances ficam aqui; a lista de itens do banner padrão fica no banco (tabela gacha_items),
 // porque muda com as versões do jogo.
 
@@ -7,7 +7,8 @@ export type TipoDeBanner =
   | "padrao"
   | "personagem"
   | "arma"
-  | "cronicas";
+  | "cronicas"
+  | "bangboo";
 
 export type RegrasDoBanner = {
   tipo: TipoDeBanner;
@@ -57,7 +58,7 @@ export const REGRAS_GENSHIN: Record<string, RegrasDoBanner> = {
 };
 
 // Jogos que têm histórico importado e estatísticas
-export type JogoComHistorico = "GENSHIN" | "HSR";
+export type JogoComHistorico = "GENSHIN" | "HSR" | "ZZZ";
 
 // Honkai: Star Rail. Chave = gacha_type do jogo. Diferenças para o Genshin:
 // o banner de cone de luz (12) tem pity de 80 e chance de 75% de vir o destaque,
@@ -104,24 +105,62 @@ export const REGRAS_HSR: Record<string, RegrasDoBanner> = {
   },
 };
 
+// Zenless Zone Zero (Signal Search). Chave = gacha_type do jogo. Os ranks S, A e B
+// ficam gravados como 5, 4 e 3 estrelas. O rank A é garantido a cada 10 sinais
+// (o mesmo papel do 4★ dos outros jogos). O pity de cada canal é separado.
+// Fonte: página de gacha do Prydwen (conferida em dez/2026).
+export const REGRAS_ZZZ: Record<string, RegrasDoBanner> = {
+  // Canal padrão (Stable Channel): 6 agentes e 6 W-Engines de rank S, sem 50/50
+  "1": {
+    tipo: "padrao",
+    pityMaximoCinco: 90,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: null,
+  },
+  // Canal exclusivo (agentes): 50/50, e perdeu = o próximo rank S é o destaque
+  "2": {
+    tipo: "personagem",
+    pityMaximoCinco: 90,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.5,
+  },
+  // Canal de W-Engine: pity 80 e 75% de chance do destaque
+  "3": {
+    tipo: "arma",
+    pityMaximoCinco: 80,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: 0.75,
+  },
+  // Canal de Bangboo: pity 80 e sem 50/50 (a pessoa escolhe o alvo)
+  "5": {
+    tipo: "bangboo",
+    pityMaximoCinco: 80,
+    pityMaximoQuatro: 10,
+    chanceDoDestaque: null,
+  },
+};
+
 export const REGRAS_POR_JOGO: Record<
   JogoComHistorico,
   Record<string, RegrasDoBanner>
 > = {
   GENSHIN: REGRAS_GENSHIN,
   HSR: REGRAS_HSR,
+  ZZZ: REGRAS_ZZZ,
 };
 
 // Como o jogo chama o item do banner "de arma" (itemType gravado nos pulls)
 export const TIPO_DO_ITEM_DA_ARMA: Record<JogoComHistorico, string> = {
   GENSHIN: "Weapon",
   HSR: "Light Cone",
+  ZZZ: "Weapon",
 };
 
 // Ordem em que os banners aparecem nas telas
 export const ORDEM_DOS_BANNERS: Record<JogoComHistorico, string[]> = {
   GENSHIN: ["301", "302", "200", "500", "100"],
   HSR: ["11", "12", "21", "22", "1", "2"],
+  ZZZ: ["2", "3", "1", "5"],
 };
 
 // Capturing Radiance (versão 5.0, 28/08/2024): nos banners de personagem, a chance
@@ -149,6 +188,7 @@ export const ESCOLHIVEIS_NA_DERROTA: Record<
   ReadonlyMap<string, Date>
 > = {
   GENSHIN: new Map(),
+  ZZZ: new Map(),
   HSR: new Map([
     // Versão 3.2
     ["seele", new Date("2025-04-08T00:00:00Z")],

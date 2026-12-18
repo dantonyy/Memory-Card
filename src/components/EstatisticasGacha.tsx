@@ -15,9 +15,15 @@ export async function EstatisticasGacha({
   params: Promise<{ usuario: string; jogo: string }>;
 }) {
   const { usuario, jogo } = await params;
-  // Por enquanto só o Genshin e o HSR têm importador e cálculos
+  // Por enquanto só o Genshin, o HSR e o ZZZ têm importador e cálculos
   const codigoDoJogo =
-    jogo === "genshin" ? "GENSHIN" : jogo === "hsr" ? "HSR" : null;
+    jogo === "genshin"
+      ? "GENSHIN"
+      : jogo === "hsr"
+        ? "HSR"
+        : jogo === "zzz"
+          ? "ZZZ"
+          : null;
   if (!codigoDoJogo) notFound();
 
   const [t, sessao] = await Promise.all([

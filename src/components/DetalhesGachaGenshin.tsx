@@ -88,6 +88,7 @@ export async function DetalhesGachaGenshin({
   jogo?: JogoComHistorico;
 }) {
   const ehHsr = jogo === "HSR";
+  const ehZzz = jogo === "ZZZ";
   const [t, locale] = await Promise.all([
     getTranslations("GachaEstatisticas"),
     getLocale(),
@@ -152,11 +153,17 @@ export async function DetalhesGachaGenshin({
   function nomeDoTipo(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
       case "personagem":
-        return t("bannerPersonagem");
+        return ehZzz ? t("canalExclusivo") : t("bannerPersonagem");
       case "arma":
-        return ehHsr ? t("bannerConeDeLuz") : t("bannerArma");
+        return ehHsr
+          ? t("bannerConeDeLuz")
+          : ehZzz
+            ? t("canalWEngine")
+            : t("bannerArma");
       case "padrao":
-        return t("bannerPadrao");
+        return ehZzz ? t("canalPadraoZzz") : t("bannerPadrao");
+      case "bangboo":
+        return t("canalBangboo");
       case "cronicas":
         return t("bannerCronicas");
       case "iniciante":
@@ -201,6 +208,12 @@ export async function DetalhesGachaGenshin({
   // Todos os itens repetidos: a lista mostra 5 e o modal mostra o resto
   const repetidos = colecao.filter((i) => i.extras > 0);
 
+  const tituloDaColecao = ehZzz
+    ? t("colecaoZzz")
+    : ehHsr
+      ? t("colecaoHsr")
+      : t("colecao");
+
   const nomeDoBannerPorTipo = new Map(
     e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b)]),
   );
@@ -217,6 +230,9 @@ export async function DetalhesGachaGenshin({
       {!historicoCompleto && (
         <p className="text-xs text-texto-suave">{t("avisoParcial")}</p>
       )}
+      {ehZzz && (
+        <p className="text-xs text-texto-suave">{t("avisoRanksZzz")}</p>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold">{t("visaoGeral")}</h2>
@@ -232,7 +248,7 @@ export async function DetalhesGachaGenshin({
               n: numero.format(quatro),
               p: porcento(quatro, total),
             })}
-            ajuda={t("ajudaQuatro")}
+            ajuda={ehZzz ? t("ajudaQuatroZzz") : t("ajudaQuatro")}
           />
           <CartaoDeNumero
             rotulo={t("cincoRotulo")}
@@ -240,7 +256,13 @@ export async function DetalhesGachaGenshin({
               n: numero.format(cinco),
               p: porcento(cinco, total),
             })}
-            ajuda={ehHsr ? t("ajudaCincoHsr") : t("ajudaCinco")}
+            ajuda={
+              ehHsr
+                ? t("ajudaCincoHsr")
+                : ehZzz
+                  ? t("ajudaCincoZzz")
+                  : t("ajudaCinco")
+            }
           />
         </div>
       </section>
@@ -315,6 +337,7 @@ export async function DetalhesGachaGenshin({
                     </p>
                   )}
                   {!ehHsr &&
+                    !ehZzz &&
                     banner.tipo === "personagem" &&
                     banner.garantidoAgora === false && (
                       <p className="text-xs text-texto-suave">
@@ -444,47 +467,71 @@ export async function DetalhesGachaGenshin({
       </section>
 
       <section className={classeDoCartao}>
-        <h2 className="font-display text-xl font-bold">
-          {ehHsr ? t("colecaoHsr") : t("colecao")}
-        </h2>
+        <h2 className="font-display text-xl font-bold">{tituloDaColecao}</h2>
         <p className="text-xs text-texto-suave">
-          {ehHsr ? t("ajudaColecaoHsr") : t("ajudaColecao")}
+          {ehZzz
+            ? t("ajudaColecaoZzz")
+            : ehHsr
+              ? t("ajudaColecaoHsr")
+              : t("ajudaColecao")}
         </p>
 
         {maisConstelacoes && (
           <p className="text-sm font-semibold">
-            {t(ehHsr ? "maisEidolons" : "maisConstelacoes", {
-              nome: maisConstelacoes.nome ?? maisConstelacoes.itemId,
-              n: Math.min(maisConstelacoes.extras, 6),
-            })}
+            {t(
+              ehZzz
+                ? "maisMindscapes"
+                : ehHsr
+                  ? "maisEidolons"
+                  : "maisConstelacoes",
+              {
+                nome: maisConstelacoes.nome ?? maisConstelacoes.itemId,
+                n: Math.min(maisConstelacoes.extras, 6),
+              },
+            )}
           </p>
         )}
         {maisRefinamentos && (
           <p className="text-sm font-semibold">
-            {t(ehHsr ? "maisSobreposicoes" : "maisRefinamentos", {
-              nome: maisRefinamentos.nome ?? maisRefinamentos.itemId,
-              n: Math.min(maisRefinamentos.copias, 5),
-            })}
+            {t(
+              ehZzz
+                ? "maisFases"
+                : ehHsr
+                  ? "maisSobreposicoes"
+                  : "maisRefinamentos",
+              {
+                nome: maisRefinamentos.nome ?? maisRefinamentos.itemId,
+                n: Math.min(maisRefinamentos.copias, 5),
+              },
+            )}
           </p>
         )}
         <p className="text-sm">
           {t("totalPersonagens", { n: personagens.length })}
         </p>
         <p className="text-sm">
-          {t(ehHsr ? "totalConesDeLuz" : "totalArmas", { n: armas.length })}
+          {t(
+            ehZzz
+              ? "totalWEngines"
+              : ehHsr
+                ? "totalConesDeLuz"
+                : "totalArmas",
+            { n: armas.length },
+          )}
         </p>
 
         {repetidos.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("semRepetidos")}</p>
         ) : (
           <ListaComModal
-            titulo={ehHsr ? t("colecaoHsr") : t("colecao")}
+            titulo={tituloDaColecao}
             itens={repetidos.map((item) => {
-              // Genshin: constelação (C) e refinamento (R). HSR: eidolon (E) e sobreposição (S)
+              // Genshin: constelação (C) e refinamento (R). HSR: eidolon (E) e sobreposição (S).
+              // ZZZ: Mindscape (M) e fase da W-Engine (P)
               const rotulo =
                 item.tipoDoItem === "Character"
-                  ? `${ehHsr ? "E" : "C"}${Math.min(item.extras, 6)}`
-                  : `${ehHsr ? "S" : "R"}${Math.min(item.copias, 5)}`;
+                  ? `${ehZzz ? "M" : ehHsr ? "E" : "C"}${Math.min(item.extras, 6)}`
+                  : `${ehZzz ? "P" : ehHsr ? "S" : "R"}${Math.min(item.copias, 5)}`;
               const nomeDoItem = item.nome ?? item.itemId;
               return (
                 <li

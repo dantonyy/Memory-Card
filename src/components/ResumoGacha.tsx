@@ -97,13 +97,21 @@ export async function ResumoGacha({
   function nomeDoTipo(tipo: ResumoDoBanner["tipo"]): string {
     switch (tipo) {
       case "personagem":
-        return tHistorico("bannerPersonagem");
+        return jogo === "ZZZ"
+          ? tHistorico("canalExclusivo")
+          : tHistorico("bannerPersonagem");
       case "arma":
         return jogo === "HSR"
           ? tHistorico("bannerConeDeLuz")
-          : tHistorico("bannerArma");
+          : jogo === "ZZZ"
+            ? tHistorico("canalWEngine")
+            : tHistorico("bannerArma");
       case "padrao":
-        return tHistorico("bannerPadrao");
+        return jogo === "ZZZ"
+          ? tHistorico("canalPadraoZzz")
+          : tHistorico("bannerPadrao");
+      case "bangboo":
+        return tHistorico("canalBangboo");
       default:
         return "";
     }
@@ -258,12 +266,14 @@ export async function ResumoGacha({
             {NOME_DO_JOGO[jogo]}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href={{ pathname: "/banners", query: { jogo } }}
-              className="text-sm font-semibold text-primaria"
-            >
-              {t("verBanners")}
-            </Link>
+            {jogo !== "ZZZ" && (
+              <Link
+                href={{ pathname: "/banners", query: { jogo } }}
+                className="text-sm font-semibold text-primaria"
+              >
+                {t("verBanners")}
+              </Link>
+            )}
             {souEu && (
               <CadeadoDePrivacidade
                 publico={conta.historyPublic}

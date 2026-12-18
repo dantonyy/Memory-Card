@@ -16,7 +16,6 @@ import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { AdicionarGuiasDeEstatisticas } from "./AdicionarGuiasDeEstatisticas";
-import { PainelDoZzz } from "./PainelDoZzz";
 import { ResumoGacha } from "./ResumoGacha";
 
 export async function EstatisticasDoPerfil({
@@ -74,7 +73,10 @@ export async function EstatisticasDoPerfil({
     if (!jogo || !conectados.has(jogo) || guias.includes(jogo)) continue;
     if (!souEu) {
       if (!JOGOS_COM_PAINEL.includes(jogo)) continue;
-      if ((jogo === "GENSHIN" || jogo === "HSR") && !historicoPublico.has(jogo)) {
+      if (
+        (jogo === "GENSHIN" || jogo === "HSR" || jogo === "ZZZ") &&
+        !historicoPublico.has(jogo)
+      ) {
         continue;
       }
     }
@@ -153,7 +155,7 @@ export async function EstatisticasDoPerfil({
       </nav>
 
       <div className="min-w-0">
-        {(ativo === "GENSHIN" || ativo === "HSR") && (
+        {(ativo === "GENSHIN" || ativo === "HSR" || ativo === "ZZZ") && (
           <Suspense
             fallback={
               <Carregando />
@@ -163,11 +165,6 @@ export async function EstatisticasDoPerfil({
           </Suspense>
         )}
 
-        {ativo === "ZZZ" && (
-          <Suspense fallback={<Carregando />}>
-            <PainelDoZzz params={params} />
-          </Suspense>
-        )}
 
         {ativo === null && (
           <p className="text-sm text-texto-suave">{t("vazioDono")}</p>

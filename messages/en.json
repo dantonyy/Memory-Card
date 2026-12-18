@@ -141,19 +141,6 @@
     "zeraram": "Completed it",
     "horas": "Hours logged"
   },
-  "PainelZzz": {
-    "titulo": "Zenless Zone Zero",
-    "subtitulo": "The signals you imported, split by channel.",
-    "canalExclusivo": "Exclusive Channel (agents)",
-    "canalWEngine": "W-Engine Channel",
-    "canalPadrao": "Standard Channel",
-    "canalBangboo": "Bangboo Channel",
-    "sinais": "{count, plural, one {# signal} other {# signals}}",
-    "rankS": "S-Rank",
-    "rankA": "A-Rank",
-    "rankB": "B-Rank",
-    "aviso": "Pity and 50/50 for Zenless Zone Zero are still being prepared. For now, this is a summary of what was imported."
-  },
   "Jogo": {
     "lancamento": "Release",
     "semData": "To be announced",
@@ -793,7 +780,19 @@
     "ajudaColecaoHsr": "Duplicate characters become eidolons (E1 to E6) and duplicate Light Cones become superimpositions (S2 to S5). Only 4★ and 5★ from imported warps count.",
     "maisEidolons": "Most eidolons: {nome} (E{n})",
     "maisSobreposicoes": "Most superimpositions: {nome} (S{n})",
-    "totalConesDeLuz": "{n} different Light Cones (4★ and 5★)"
+    "totalConesDeLuz": "{n} different Light Cones (4★ and 5★)",
+    "canalExclusivo": "Exclusive Channel (agents)",
+    "canalWEngine": "W-Engine Channel",
+    "canalPadraoZzz": "Stable Channel",
+    "canalBangboo": "Bangboo Channel",
+    "avisoRanksZzz": "In Zenless Zone Zero, the 5★ and 4★ labels on this page mean S-Rank and A-Rank.",
+    "ajudaQuatroZzz": "The base chance of an A-Rank is 9.4% per signal on the Exclusive and Stable channels (15% on W-Engine and Bangboo), and an A-Rank is guaranteed every 10 signals.",
+    "ajudaCincoZzz": "The base chance of an S-Rank is 0.6% on the Exclusive and Stable channels (1% on W-Engine and Bangboo). An S-Rank is guaranteed at signal 90 (80 on the W-Engine and Bangboo channels).",
+    "colecaoZzz": "Mindscapes and phases",
+    "ajudaColecaoZzz": "Duplicate agents raise their Mindscape (M1 to M6) and duplicate W-Engines raise their phase (P2 to P5). Only S-Rank and A-Rank signals from the imported history count.",
+    "maisMindscapes": "Most Mindscapes: {nome} (M{n})",
+    "maisFases": "Most phases: {nome} (P{n})",
+    "totalWEngines": "{n} different W-Engines (S-Rank and A-Rank)"
   },
   "PerfilGacha": {
     "verBanners": "See banners",

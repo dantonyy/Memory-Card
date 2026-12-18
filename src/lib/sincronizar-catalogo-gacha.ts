@@ -212,6 +212,25 @@ async function lerJsonZzz<T>(nome: string): Promise<T> {
 // A Enka marca o rank como 4 = S, 3 = A, 2 = B; guardamos 5, 4 e 3 (como nos outros
 // jogos), assim o S vale o mesmo que um 5★. O id do jogo fica em itemId, para ligar
 // os itens aos banners depois. Agentes são "Character" e W-Engines são "Weapon".
+// Os 6 agentes e os 6 W-Engines de rank S do canal padrão (Stable Channel). Estão lá
+// desde o lançamento do jogo (04/07/2024) e são o que "perde o 50/50" nos canais
+// exclusivo e de W-Engine.
+const ITENS_PADRAO_ZZZ = [
+  "Nekomata",
+  "Soldier 11",
+  "Koleda",
+  "Lycaon",
+  "Grace",
+  "Rina",
+  "Steel Cushion",
+  "Hellfire Gears",
+  "The Restrained",
+  "The Brimstone",
+  "Fusion Compiler",
+  "Weeping Cradle",
+];
+const PADRAO_ZZZ_DESDE = new Date("2024-07-04T00:00:00Z");
+
 export async function sincronizarCatalogoZzz(
   refazer = false,
 ): Promise<ResultadoDaSincronia> {
@@ -319,6 +338,16 @@ export async function sincronizarCatalogoZzz(
   if (novos.length > 0) {
     await prisma.gachaItem.createMany({ data: novos, skipDuplicates: true });
   }
+
+  // Marca os itens do canal padrão (só os que ainda não têm data)
+  await prisma.gachaItem.updateMany({
+    where: {
+      game: "ZZZ",
+      standardSince: null,
+      nameKey: { in: ITENS_PADRAO_ZZZ.map(chaveDoNome) },
+    },
+    data: { standardSince: PADRAO_ZZZ_DESDE },
+  });
 
   return { novos: novos.length, atualizados, semIcone };
 }

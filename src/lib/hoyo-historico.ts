@@ -341,6 +341,8 @@ export async function buscarHistorico(
             : {}),
           ...(jogo === "ZZZ"
             ? {
+                // O ZZZ manda gacha_id "0" (não identifica o banner): fica sem id
+                gacha_id: null,
                 item_type:
                   TIPO_DO_ITEM_ZZZ[String(registro.item_type)] ??
                   registro.item_type,

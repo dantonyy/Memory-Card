@@ -141,19 +141,6 @@
     "zeraram": "Zeraram",
     "horas": "Horas registradas"
   },
-  "PainelZzz": {
-    "titulo": "Zenless Zone Zero",
-    "subtitulo": "Os sinais que você importou, separados por canal.",
-    "canalExclusivo": "Canal exclusivo (agentes)",
-    "canalWEngine": "Canal de W-Engine",
-    "canalPadrao": "Canal padrão",
-    "canalBangboo": "Canal de Bangboo",
-    "sinais": "{count, plural, one {# sinal} other {# sinais}}",
-    "rankS": "Rank S",
-    "rankA": "Rank A",
-    "rankB": "Rank B",
-    "aviso": "Pity e 50/50 do Zenless Zone Zero ainda estão sendo preparados. Por enquanto, este é o resumo do que foi importado."
-  },
   "Jogo": {
     "lancamento": "Lançamento",
     "semData": "Data a anunciar",
@@ -793,7 +780,19 @@
     "ajudaColecaoHsr": "Personagens repetidos viram eidolons (de E1 a E6) e cones de luz repetidos viram sobreposições (de S2 a S5). Só contam 4★ e 5★ vindos dos desejos importados.",
     "maisEidolons": "Mais eidolons: {nome} (E{n})",
     "maisSobreposicoes": "Mais sobreposições: {nome} (S{n})",
-    "totalConesDeLuz": "{n} cones de luz diferentes (4★ e 5★)"
+    "totalConesDeLuz": "{n} cones de luz diferentes (4★ e 5★)",
+    "canalExclusivo": "Canal exclusivo (agentes)",
+    "canalWEngine": "Canal de W-Engine",
+    "canalPadraoZzz": "Canal padrão",
+    "canalBangboo": "Canal de Bangboo",
+    "avisoRanksZzz": "No Zenless Zone Zero, os rótulos 5★ e 4★ desta página correspondem aos ranks S e A.",
+    "ajudaQuatroZzz": "A chance base de um rank A é 9,4% por sinal nos canais exclusivo e padrão (15% nos de W-Engine e Bangboo), e há um rank A garantido a cada 10 sinais.",
+    "ajudaCincoZzz": "A chance base de um rank S é 0,6% nos canais exclusivo e padrão (1% nos de W-Engine e Bangboo). O rank S é garantido no sinal 90 (80 nos canais de W-Engine e Bangboo).",
+    "colecaoZzz": "Mindscapes e fases",
+    "ajudaColecaoZzz": "Agentes repetidos sobem de Mindscape (de M1 a M6) e W-Engines repetidas sobem de fase (de P2 a P5). Só contam ranks S e A vindos dos sinais importados.",
+    "maisMindscapes": "Mais Mindscapes: {nome} (M{n})",
+    "maisFases": "Mais fases: {nome} (P{n})",
+    "totalWEngines": "{n} W-Engines diferentes (rank S e A)"
   },
   "PerfilGacha": {
     "verBanners": "Ver banners",
