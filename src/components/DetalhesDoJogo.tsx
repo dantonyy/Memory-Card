@@ -9,6 +9,8 @@ import { AcaoBiblioteca } from "./AcaoBiblioteca";
 import { ChipNota } from "./ChipNota";
 import { DiscussaoDoJogo } from "./DiscussaoDoJogo";
 import { FundoDoJogo } from "./FundoDoJogo";
+import { NumerosDoJogoNoSite } from "./NumerosDoJogoNoSite";
+import { QuemEstaJogando } from "./QuemEstaJogando";
 
 const classeEtiqueta =
   "rounded-full bg-cartao-2 px-3 py-1 text-sm font-semibold text-texto";
@@ -240,6 +242,24 @@ export async function DetalhesDoJogo({ slug }: { slug: string }) {
             </section>
           )}
         </div>
+
+        {/* Quem está jogando: lê o banco, por isso tem o próprio Suspense */}
+        <Suspense
+          fallback={
+            <div className="h-28 animate-pulse rounded-cartao bg-cartao" />
+          }
+        >
+          <QuemEstaJogando gameId={jogo.id} />
+        </Suspense>
+
+        {/* Números do jogo no site (só totais) */}
+        <Suspense
+          fallback={
+            <div className="h-28 animate-pulse rounded-cartao bg-cartao" />
+          }
+        >
+          <NumerosDoJogoNoSite gameId={jogo.id} />
+        </Suspense>
 
         {/* O que estão falando sobre este jogo */}
         <Suspense

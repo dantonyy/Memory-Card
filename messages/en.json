@@ -126,6 +126,20 @@
     "feedSemPublicacoes": "No posts yet.",
     "feedVerComunidade": "Open Community"
   },
+  "QuemEstaJogando": {
+    "titulo": "Who plays this game",
+    "vazio": "Nobody has marked this game as \"Playing\" here yet.",
+    "total": "{count, plural, one {# person plays this game} other {# people play this game}}",
+    "outros": "{count, plural, one {and # more person} other {and # more people}}"
+  },
+  "NumerosDoJogo": {
+    "titulo": "Our numbers",
+    "numero": "{n, number}",
+    "horasValor": "{horas, number} h",
+    "naBiblioteca": "In libraries",
+    "zeraram": "Completed it",
+    "horas": "Hours logged"
+  },
   "Jogo": {
     "lancamento": "Release",
     "semData": "To be announced",

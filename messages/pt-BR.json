@@ -126,6 +126,20 @@
     "feedSemPublicacoes": "Ainda não há publicações.",
     "feedVerComunidade": "Abrir a Comunidade"
   },
+  "QuemEstaJogando": {
+    "titulo": "Quem joga este jogo",
+    "vazio": "Ninguém marcou este jogo como \"Jogando\" por aqui ainda.",
+    "total": "{count, plural, one {# pessoa joga este jogo} other {# pessoas jogam este jogo}}",
+    "outros": "{count, plural, one {e mais # pessoa} other {e mais # pessoas}}"
+  },
+  "NumerosDoJogo": {
+    "titulo": "Nossos números",
+    "numero": "{n, number}",
+    "horasValor": "{horas, number} h",
+    "naBiblioteca": "Na biblioteca",
+    "zeraram": "Zeraram",
+    "horas": "Horas registradas"
+  },
   "Jogo": {
     "lancamento": "Lançamento",
     "semData": "Data a anunciar",
