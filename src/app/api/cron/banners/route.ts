@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import {
   sincronizarCatalogoGenshin,
   sincronizarCatalogoHsr,
+  sincronizarCatalogoZzz,
 } from "@/lib/sincronizar-catalogo-gacha";
 import { sincronizarBannersGenshin } from "@/lib/sincronizar-banners-genshin";
 import { sincronizarBannersHsr } from "@/lib/sincronizar-banners-hsr";
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
     ["bannersGenshin", sincronizarBannersGenshin],
     ["catalogoHsr", sincronizarCatalogoHsr],
     ["catalogoGenshin", () => sincronizarCatalogoGenshin()],
+    ["catalogoZzz", () => sincronizarCatalogoZzz()],
   ];
 
   const resultado: Record<string, unknown> = {};

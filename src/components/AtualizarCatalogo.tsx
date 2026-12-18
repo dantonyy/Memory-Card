@@ -7,6 +7,7 @@ import { atualizarCatalogoGacha } from "@/lib/acoes-admin";
 const JOGOS = [
   { jogo: "GENSHIN", nome: "Genshin Impact" },
   { jogo: "HSR", nome: "Honkai: Star Rail" },
+  { jogo: "ZZZ", nome: "Zenless Zone Zero" },
 ] as const;
 
 export function AtualizarCatalogo() {
@@ -15,7 +16,7 @@ export function AtualizarCatalogo() {
   const [rodando, setRodando] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
 
-  function atualizar(jogo: "GENSHIN" | "HSR") {
+  function atualizar(jogo: "GENSHIN" | "HSR" | "ZZZ") {
     setRodando(jogo);
     setMensagens((antes) => ({ ...antes, [jogo]: "" }));
     iniciar(async () => {

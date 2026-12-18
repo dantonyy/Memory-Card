@@ -196,6 +196,133 @@ export async function sincronizarCatalogoGenshin(
   return { novos: novos.length, atualizados, semIcone };
 }
 
+const DADOS_ZZZ =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/";
+
+type AgenteZzz = { Name: string; Rarity: number; Image?: string; CircleIcon?: string };
+type EngineZzz = { ItemName: string; Rarity: number; ImagePath?: string };
+
+async function lerJsonZzz<T>(nome: string): Promise<T> {
+  const resposta = await fetch(DADOS_ZZZ + nome);
+  if (!resposta.ok) throw new Error(`${nome}: HTTP ${resposta.status}`);
+  return (await resposta.json()) as T;
+}
+
+// Zenless Zone Zero: agentes, W-Engines, nomes e ícones vêm dos dados públicos da Enka.
+// A Enka marca o rank como 4 = S, 3 = A, 2 = B; guardamos 5, 4 e 3 (como nos outros
+// jogos), assim o S vale o mesmo que um 5★. O id do jogo fica em itemId, para ligar
+// os itens aos banners depois. Agentes são "Character" e W-Engines são "Weapon".
+export async function sincronizarCatalogoZzz(
+  refazer = false,
+): Promise<ResultadoDaSincronia> {
+  const [agentes, engines, locs] = await Promise.all([
+    lerJsonZzz<Record<string, AgenteZzz>>("avatars.json"),
+    lerJsonZzz<Record<string, EngineZzz>>("weapons.json"),
+    lerJsonZzz<Record<string, Record<string, string>>>("locs.json"),
+  ]);
+  const nomes = locs.en;
+  if (!nomes) throw new Error("locs.json sem o idioma en");
+
+  const candidatos = new Map<string, Candidato & { itemId: string }>();
+  function adicionar(candidato: Candidato & { itemId: string }) {
+    if (!candidatos.has(candidato.nameKey)) {
+      candidatos.set(candidato.nameKey, candidato);
+    }
+  }
+
+  for (const [id, agente] of Object.entries(agentes)) {
+    const nome = nomes[agente.Name];
+    if (!nome || agente.Rarity < 3) continue;
+    const chave = chaveDoNome(nome);
+    if (!chave) continue;
+    adicionar({
+      itemId: id,
+      nameKey: chave,
+      name: nome,
+      itemType: "Character",
+      rarity: agente.Rarity + 1,
+      opcoesDeIcone: [agente.Image, agente.CircleIcon].filter(
+        (c): c is string => Boolean(c),
+      ),
+    });
+  }
+
+  for (const [id, engine] of Object.entries(engines)) {
+    const nome = nomes[engine.ItemName];
+    if (!nome || !engine.ImagePath) continue;
+    const chave = chaveDoNome(nome);
+    if (!chave) continue;
+    adicionar({
+      itemId: id,
+      nameKey: chave,
+      name: nome,
+      itemType: "Weapon",
+      rarity: engine.Rarity + 1,
+      opcoesDeIcone: [engine.ImagePath],
+    });
+  }
+
+  const existentes = await prisma.gachaItem.findMany({
+    where: { game: "ZZZ" },
+    select: { nameKey: true, iconPath: true },
+  });
+  const iconePorChave = new Map(existentes.map((i) => [i.nameKey, i.iconPath]));
+
+  const aProcessar = [...candidatos.values()].filter(
+    (c) => refazer || !iconePorChave.get(c.nameKey),
+  );
+
+  const novos: {
+    game: "ZZZ";
+    nameKey: string;
+    name: string;
+    itemId: string;
+    itemType: string;
+    rarity: number;
+    iconPath: string | null;
+  }[] = [];
+  const semIcone: string[] = [];
+  let atualizados = 0;
+
+  for (const candidato of aProcessar) {
+    let icone: string | null = null;
+    for (const opcao of candidato.opcoesDeIcone) {
+      const existe = await imagemExiste(opcao);
+      await esperar(PAUSA_MS);
+      if (existe) {
+        icone = opcao;
+        break;
+      }
+    }
+    if (!icone) semIcone.push(candidato.name);
+
+    if (iconePorChave.has(candidato.nameKey)) {
+      // Só o ícone e o id do jogo: nome e raridade do catálogo ficam como estão
+      await prisma.gachaItem.updateMany({
+        where: { game: "ZZZ", nameKey: candidato.nameKey },
+        data: { iconPath: icone, itemId: candidato.itemId },
+      });
+      atualizados += 1;
+    } else {
+      novos.push({
+        game: "ZZZ",
+        nameKey: candidato.nameKey,
+        name: candidato.name,
+        itemId: candidato.itemId,
+        itemType: candidato.itemType,
+        rarity: candidato.rarity,
+        iconPath: icone,
+      });
+    }
+  }
+
+  if (novos.length > 0) {
+    await prisma.gachaItem.createMany({ data: novos, skipDuplicates: true });
+  }
+
+  return { novos: novos.length, atualizados, semIcone };
+}
+
 // O caminho que a Enka informa vem sem o prefixo "/ui/hsr/"
 function comPrefixo(caminho: string | undefined): string[] {
   if (!caminho) return [];
