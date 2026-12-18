@@ -1,4 +1,4 @@
-// Busca o histórico de desejos do Genshin e do Honkai: Star Rail (servidor global) na
+// Busca o histórico de desejos do Genshin, do Honkai: Star Rail e do Zenless Zone Zero (servidor global) na
 // API da HoYoverse, usando a chave temporária do link que o jogo gera.
 //
 // - O endereço da API é FIXO: nunca se usa uma URL vinda da pessoa.
@@ -20,10 +20,12 @@ type ConfigDaApi = {
   caminhoPorBanner?: Record<string, string>;
   // Tipos de banner consultados (gacha_type)
   banners: string[];
+  // Nome do parâmetro que escolhe o banner na consulta
+  parametroDoBanner: "gacha_type" | "real_gacha_type";
   // Fuso fixo de cada servidor, em horas (não tem horário de verão)
   fusos: Record<string, number>;
   // Chave do jogo no arquivo UIGF montado em memória
-  chaveUigf: "hk4e" | "hkrpg";
+  chaveUigf: "hk4e" | "hkrpg" | "nap";
 };
 
 const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
@@ -32,6 +34,7 @@ const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
     caminho: "/gacha_info/api/getGachaLog",
     // 400 (banner de personagem 2) é juntado ao 301 ao final, como no UIGF
     banners: ["100", "200", "301", "302", "400", "500"],
+    parametroDoBanner: "gacha_type",
     fusos: { os_usa: -5, os_euro: 1, os_asia: 8, os_cht: 8 },
     chaveUigf: "hk4e",
   },
@@ -41,6 +44,7 @@ const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
     // 1 padrão, 2 iniciante, 11 personagem, 12 cone de luz,
     // 21 e 22 personagem e cone de luz de colaboração
     banners: ["1", "2", "11", "12", "21", "22"],
+    parametroDoBanner: "gacha_type",
     caminhoPorBanner: {
       "21": "/common/hkrpg_gacha_record/api/getLdGachaLog",
       "22": "/common/hkrpg_gacha_record/api/getLdGachaLog",
@@ -53,6 +57,27 @@ const CONFIG_DA_API: Record<JogoHoyo, ConfigDaApi> = {
     },
     chaveUigf: "hkrpg",
   },
+  ZZZ: {
+    host: "public-operation-common-sg.hoyoverse.com",
+    caminho: "/common/gacha_record/api/getGachaLog",
+    // 1 padrão, 2 canal exclusivo (agentes), 3 canal de W-Engine, 5 Bangboo
+    banners: ["1", "2", "3", "5"],
+    parametroDoBanner: "real_gacha_type",
+    fusos: {
+      prod_gf_us: -5,
+      prod_gf_eu: 1,
+      prod_gf_jp: 8,
+      prod_gf_sg: 8,
+    },
+    chaveUigf: "nap",
+  },
+};
+
+// O ZZZ chama os itens de "Agents" e "W-Engines"; no Memory Card eles ficam como
+// "Character" e "Weapon", iguais ao catálogo (gacha_items) e aos outros jogos
+const TIPO_DO_ITEM_ZZZ: Record<string, string> = {
+  Agents: "Character",
+  "W-Engines": "Weapon",
 };
 
 const TAMANHO_DA_PAGINA = 20;
@@ -139,7 +164,7 @@ async function buscarPagina(
     `lang=${IDIOMA_DOS_NOMES}`,
     `region=${parametros.region}`,
     `game_biz=${parametros.gameBiz}`,
-    `gacha_type=${banner}`,
+    `${config.parametroDoBanner}=${banner}`,
     "page=1",
     `size=${TAMANHO_DA_PAGINA}`,
     `end_id=${fimId}`,
@@ -312,6 +337,13 @@ export async function buscarHistorico(
             ? {
                 uigf_gacha_type:
                   registro.gacha_type === "400" ? "301" : registro.gacha_type,
+              }
+            : {}),
+          ...(jogo === "ZZZ"
+            ? {
+                item_type:
+                  TIPO_DO_ITEM_ZZZ[String(registro.item_type)] ??
+                  registro.item_type,
               }
             : {}),
         })),

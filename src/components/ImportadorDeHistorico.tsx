@@ -43,7 +43,7 @@ export function ImportadorDeHistorico({
 }: {
   accountId: number;
   // Qual jogo importar (muda o script e o passo 1 do passo a passo)
-  jogo?: "GENSHIN" | "HSR";
+  jogo?: "GENSHIN" | "HSR" | "ZZZ";
   // Já começa com o passo a passo aberto (usado dentro de uma janela)
   iniciarAberto?: boolean;
   // Chamado quando a pessoa fecha o painel
@@ -269,7 +269,15 @@ export function ImportadorDeHistorico({
       <h3 className="font-display text-lg font-bold">{t("importarTitulo")}</h3>
 
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
-        <li>{t(jogo === "HSR" ? "importarPasso1Hsr" : "importarPasso1")}</li>
+        <li>
+          {t(
+            jogo === "HSR"
+              ? "importarPasso1Hsr"
+              : jogo === "ZZZ"
+                ? "importarPasso1Zzz"
+                : "importarPasso1",
+          )}
+        </li>
         <li>{t("importarPasso2")}</li>
         <li>{t("importarPasso3")}</li>
         <li>{t("importarPasso4")}</li>

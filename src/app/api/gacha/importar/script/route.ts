@@ -1,5 +1,5 @@
 // Entrega o script do PowerShell que a pessoa executa colando o comando do site
-// (?jogo=GENSHIN ou ?jogo=HSR; só muda o trecho que procura o link no computador).
+// (?jogo=GENSHIN, ?jogo=HSR ou ?jogo=ZZZ; só muda o trecho que procura o link no computador).
 // O script roda só na memória (irm + scriptblock) e nunca mostra o link nem a chave.
 // Escrito sem crases e sem "${" para caber dentro de um template do TypeScript.
 
@@ -221,6 +221,37 @@ if (-not $link) {
 }
 `;
 
+const BUSCA_ZZZ = String.raw`# 1) Procura o link no registro do jogo (Player.log guarda o link do histórico aberto)
+$link = $null
+foreach ($nome in @('Player.log', 'Player-prev.log')) {
+  $caminho = Join-Path $env:USERPROFILE ('AppData\LocalLow\miHoYo\ZenlessZoneZero\' + $nome)
+  if (-not (Test-Path -LiteralPath $caminho)) { continue }
+  $texto = $null
+  try {
+    $fluxo = [IO.File]::Open($caminho, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    try {
+      $leitor = New-Object IO.StreamReader($fluxo)
+      $texto = $leitor.ReadToEnd()
+    } finally {
+      $fluxo.Dispose()
+    }
+  } catch {
+    continue
+  }
+  $achados = [regex]::Matches($texto, 'https://gs\.hoyoverse\.com/nap/event/[A-Za-z0-9_\-]+/index\.html\?[A-Za-z0-9_%+/=&.\-]+')
+  if ($achados.Count -gt 0) {
+    $link = $achados[$achados.Count - 1].Value
+    break
+  }
+}
+if (-not $link) {
+  Dizer 'Não achei o link do histórico.' 'Yellow'
+  Dizer 'Abra o Zenless Zone Zero, entre em __ONDE__, espere carregar e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+`;
+
 const JOGOS = {
   GENSHIN: {
     nome: "Genshin Impact",
@@ -232,12 +263,18 @@ const JOGOS = {
     onde: "Warp > Histórico",
     busca: BUSCA_HSR,
   },
+  ZZZ: {
+    nome: "Zenless Zone Zero",
+    onde: "Busca de Sinal > Histórico",
+    busca: BUSCA_ZZZ,
+  },
 } as const;
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
   // Só os jogos da lista: qualquer outro valor vira Genshin
-  const jogo = url.searchParams.get("jogo") === "HSR" ? "HSR" : "GENSHIN";
+  const pedido = url.searchParams.get("jogo");
+  const jogo = pedido === "HSR" ? "HSR" : pedido === "ZZZ" ? "ZZZ" : "GENSHIN";
   const config = JOGOS[jogo];
 
   // Função no replace: um texto com "$" seria interpretado como padrão de troca

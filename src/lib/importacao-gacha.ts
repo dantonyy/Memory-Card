@@ -1,4 +1,4 @@
-// Importação do histórico gacha pelo comando do PowerShell (Genshin e Honkai: Star Rail).
+// Importação do histórico gacha pelo comando do PowerShell (Genshin, Honkai: Star Rail e Zenless Zone Zero).
 //
 // Fluxo: o site cria uma sessão com um código de uso único -> a pessoa roda o
 // comando -> o script envia o link do jogo com esse código -> o servidor baixa o
@@ -55,7 +55,11 @@ export async function criarSessaoDeImportacao(
     select: { id: true, game: true },
   });
   if (!conta) return { ok: false, erro: "conta-nao-encontrada" };
-  if (conta.game !== "GENSHIN" && conta.game !== "HSR") {
+  if (
+    conta.game !== "GENSHIN" &&
+    conta.game !== "HSR" &&
+    conta.game !== "ZZZ"
+  ) {
     return { ok: false, erro: "jogo-nao-suportado" };
   }
 
@@ -145,7 +149,11 @@ export async function executarImportacao(
 ): Promise<void> {
   try {
     const jogo: JogoHoyo | null =
-      sessao.game === "GENSHIN" || sessao.game === "HSR" ? sessao.game : null;
+      sessao.game === "GENSHIN" ||
+      sessao.game === "HSR" ||
+      sessao.game === "ZZZ"
+        ? sessao.game
+        : null;
     if (!jogo) return await falhar(sessao.id, "erro-interno");
 
     const conta =

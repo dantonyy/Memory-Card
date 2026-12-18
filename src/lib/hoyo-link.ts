@@ -1,17 +1,19 @@
-// Leitura segura do link do histórico de desejos que o jogo gera (Genshin e Honkai:
-// Star Rail, servidor global). O servidor NUNCA acessa esse link: só confere o endereço
+// Leitura segura do link do histórico de desejos que o jogo gera (Genshin, Honkai:
+// Star Rail e Zenless Zone Zero, servidor global). O servidor NUNCA acessa esse link: só confere o endereço
 // e extrai os parâmetros; depois chama um endereço fixo da HoYoverse (veja hoyo-historico.ts).
 //
 // A chave (authkey) é temporária (24 h) e só lê o histórico, mas é tratada como
 // segredo: nunca é gravada nem registrada em log.
 
-export type JogoHoyo = "GENSHIN" | "HSR";
+export type JogoHoyo = "GENSHIN" | "HSR" | "ZZZ";
 
 // O que muda de um jogo para outro no link: o game_biz e o formato do servidor (region)
 const CONFIG_DO_LINK: Record<JogoHoyo, { gameBiz: string; region: RegExp }> = {
   GENSHIN: { gameBiz: "hk4e_global", region: /^os_[a-z]{2,8}$/ },
   // Ex.: prod_official_usa, prod_official_eur, prod_official_asia, prod_official_cht
   HSR: { gameBiz: "hkrpg_global", region: /^prod_official_[a-z]{2,8}$/ },
+  // Ex.: prod_gf_us, prod_gf_eu, prod_gf_jp, prod_gf_sg
+  ZZZ: { gameBiz: "nap_global", region: /^prod_gf_[a-z]{2,8}$/ },
 };
 
 export type ParametrosDoHistorico = {
@@ -20,7 +22,7 @@ export type ParametrosDoHistorico = {
   authkeyVer: string;
   signType: string;
   authAppid: string;
-  // Genshin: os_usa, os_euro, os_asia, os_cht. HSR: prod_official_usa, ...
+  // Genshin: os_usa, os_euro, os_asia, os_cht. HSR: prod_official_usa, ... ZZZ: prod_gf_us, ...
   region: string;
   gameBiz: string;
 };

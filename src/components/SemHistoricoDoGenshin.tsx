@@ -16,7 +16,7 @@ export function SemHistoricoDoGenshin({
   // Nome para mostrar na tela (ex.: "Honkai: Star Rail")
   jogo: string;
   // Qual importador abrir
-  codigoDoJogo?: "GENSHIN" | "HSR";
+  codigoDoJogo?: "GENSHIN" | "HSR" | "ZZZ";
 }) {
   const t = useTranslations("GuiasEstatisticas");
   const dialogo = useRef<HTMLDialogElement>(null);

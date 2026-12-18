@@ -141,6 +141,19 @@
     "zeraram": "Completed it",
     "horas": "Hours logged"
   },
+  "PainelZzz": {
+    "titulo": "Zenless Zone Zero",
+    "subtitulo": "The signals you imported, split by channel.",
+    "canalExclusivo": "Exclusive Channel (agents)",
+    "canalWEngine": "W-Engine Channel",
+    "canalPadrao": "Standard Channel",
+    "canalBangboo": "Bangboo Channel",
+    "sinais": "{count, plural, one {# signal} other {# signals}}",
+    "rankS": "S-Rank",
+    "rankA": "A-Rank",
+    "rankB": "B-Rank",
+    "aviso": "Pity and 50/50 for Zenless Zone Zero are still being prepared. For now, this is a summary of what was imported."
+  },
   "Jogo": {
     "lancamento": "Release",
     "semData": "To be announced",
@@ -696,6 +709,7 @@
     "avisoConsultando": "Looking up your in-game account. This may take a few seconds...",
     "avisoFalha": "Something went wrong. Please try again in a moment.",
     "importarPasso1Hsr": "Open Honkai: Star Rail, go to Warp > History, and wait for it to load. The game can stay open.",
+    "importarPasso1Zzz": "Open Zenless Zone Zero, go to Signal Search > History, and wait for it to load. The game can stay open.",
     "importarModalTitulo": "Importing your history",
     "importarEtapaComando": "Run the command in PowerShell",
     "importarEtapaBaixar": "Download the game history",

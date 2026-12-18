@@ -16,6 +16,7 @@ import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { AdicionarGuiasDeEstatisticas } from "./AdicionarGuiasDeEstatisticas";
+import { PainelDoZzz } from "./PainelDoZzz";
 import { ResumoGacha } from "./ResumoGacha";
 
 export async function EstatisticasDoPerfil({
@@ -162,16 +163,10 @@ export async function EstatisticasDoPerfil({
           </Suspense>
         )}
 
-        {ativo !== null && ativo !== "GENSHIN" && ativo !== "HSR" && (
-          <div className="flex flex-col gap-2 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
-            <h3 className="font-display text-xl font-bold">
-              {NOME_DO_JOGO[ativo]}
-            </h3>
-            <p className="text-sm font-semibold text-primaria-clara">
-              {t("emBreve")}
-            </p>
-            <p className="text-sm text-texto-suave">{t("painelEmBreve")}</p>
-          </div>
+        {ativo === "ZZZ" && (
+          <Suspense fallback={<Carregando />}>
+            <PainelDoZzz params={params} />
+          </Suspense>
         )}
 
         {ativo === null && (
