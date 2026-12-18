@@ -258,6 +258,11 @@ export async function ResumoGacha({
             {NOME_DO_JOGO[jogo]}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
+            {jogo === "HSR" && (
+              <Link href="/banners" className="text-sm font-semibold text-primaria">
+                {t("verBanners")}
+              </Link>
+            )}
             {souEu && (
               <CadeadoDePrivacidade
                 publico={conta.historyPublic}

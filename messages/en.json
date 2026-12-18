@@ -767,6 +767,7 @@
     "totalConesDeLuz": "{n} different Light Cones (4★ and 5★)"
   },
   "PerfilGacha": {
+    "verBanners": "See banners",
     "pityAtual": "Current pity",
     "ultimoCinco": "Latest 5★",
     "ganhos": "50/50 won",
@@ -1667,5 +1668,33 @@
       "adrenaline": "Technology, hardware and gaming portal.",
       "canaltech": "The gaming section of Canaltech, a technology portal."
     }
+  },
+  "Banners": {
+    "cronica": "Chronicled Wish",
+    "armas": "Weapons",
+    "armasECones": "Weapons and Light Cones",
+    "linhaDoTempo": "Timeline",
+    "todos": "All",
+    "hoje": "Today",
+    "jogoSemDados": "No data for this game yet",
+    "restam": "{n}d",
+    "titulo": "Banners",
+    "subtitulo": "What is live and what has passed in Honkai: Star Rail.",
+    "buscar": "Search character or light cone",
+    "botaoBuscar": "Search",
+    "limpar": "Clear",
+    "noAr": "Live now",
+    "emBreve": "Coming soon",
+    "anteriores": "Past banners",
+    "versao": "Version {v}",
+    "colaboracao": "Collaboration",
+    "personagens": "Characters",
+    "cones": "Light cones",
+    "terminaEm": "{dias, plural, =0 {ends today} one {ends in # day} other {ends in # days}}",
+    "voce": "You warped here {n, plural, one {# time} other {# times}}",
+    "seus5": "Your 5★: {nomes}",
+    "vazio": "No banners found.",
+    "semDados": "We do not have the banners yet.",
+    "verMais": "See more"
   }
 }

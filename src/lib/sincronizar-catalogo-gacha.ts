@@ -1,6 +1,7 @@
 // Atualiza o catálogo de itens do gacha (tabela gacha_items) a partir dos dados
 // públicos da Enka.Network. Usado pelos scripts em scripts/ e pela página /admin.
 import { chaveDoNome } from "./gacha-regras";
+import { buscarItensDoHsr } from "./nomes-hsr";
 import { prisma } from "./prisma";
 
 export type ResultadoDaSincronia = {
@@ -201,7 +202,37 @@ function comPrefixo(caminho: string | undefined): string[] {
   return [`/ui/hsr/${caminho.replace(/^\/+/, "")}`];
 }
 
-// Honkai: os nomes vêm dos desejos já importados; aqui só achamos a imagem
+type ItemVisto = {
+  itemId: string;
+  name: string | null;
+  itemType: string | null;
+  rarity: number;
+};
+
+// Itens que aparecem em algum banner, mesmo que ninguém os tenha puxado
+async function itensDosBanners(): Promise<ItemVisto[]> {
+  const banners = await prisma.gachaBanner.findMany({
+    where: { game: "HSR" },
+    select: { featuredItemId: true, featuredFourIds: true },
+  });
+  if (banners.length === 0) return [];
+
+  const raridades = new Map<string, number>();
+  for (const banner of banners) {
+    for (const id of banner.featuredFourIds ?? []) raridades.set(id, 4);
+    raridades.set(banner.featuredItemId, 5);
+  }
+
+  const nomes = await buscarItensDoHsr();
+  return [...raridades].flatMap(([itemId, rarity]) => {
+    const item = nomes.get(itemId);
+    return item
+      ? [{ itemId, rarity, name: item.name, itemType: item.itemType }]
+      : [];
+  });
+}
+
+// Honkai: os nomes vêm dos desejos importados e dos banners; aqui achamos a imagem
 export async function sincronizarCatalogoHsr(
   refazer = false,
 ): Promise<ResultadoDaSincronia> {
@@ -210,16 +241,33 @@ export async function sincronizarCatalogoHsr(
     lerJsonHsr<Record<string, ConeEnka>>("honker_weps.json"),
   ]);
   // 4★ e 5★ já vistos nos desejos de qualquer conta de HSR (um por item)
-  const vistos = await prisma.gachaPull.findMany({
+  const puxados = await prisma.gachaPull.findMany({
     where: { account: { game: "HSR" }, rarity: { gte: 4 }, name: { not: null } },
     distinct: ["itemId"],
     select: { itemId: true, name: true, itemType: true, rarity: true },
   });
+  const doBanner = await itensDosBanners();
+  const jaPuxados = new Set(puxados.map((item) => item.itemId));
+  const vistos: ItemVisto[] = [
+    ...puxados,
+    ...doBanner.filter((item) => !jaPuxados.has(item.itemId)),
+  ];
 
   const existentes = await prisma.gachaItem.findMany({
     where: { game: "HSR" },
-    select: { nameKey: true, iconPath: true },
+    select: { nameKey: true, iconPath: true, itemId: true },
   });
+  // Liga o id do jogo aos itens que já estavam no catálogo
+  const semId = new Set(
+    existentes.filter((i) => !i.itemId).map((i) => i.nameKey),
+  );
+  for (const item of vistos) {
+    if (!item.name || !semId.has(chaveDoNome(item.name))) continue;
+    await prisma.gachaItem.updateMany({
+      where: { game: "HSR", nameKey: chaveDoNome(item.name) },
+      data: { itemId: item.itemId },
+    });
+  }
   const iconePorChave = new Map(existentes.map((i) => [i.nameKey, i.iconPath]));
 
   const aProcessar = vistos.filter((item) => {
@@ -275,6 +323,7 @@ export async function sincronizarCatalogoHsr(
           name: item.name,
           itemType: ehCone ? "Light Cone" : "Character",
           rarity: item.rarity,
+          itemId: id,
           iconPath: icone,
         },
       });

@@ -15,6 +15,7 @@ type Banner = {
   bannerId: string;
   bannerType: string;
   featuredItemId: string;
+  featuredFourIds: string[];
   name: string;
   version: string;
   startsAt: Date | null;
@@ -42,6 +43,11 @@ function lerBanner(bruto: unknown): Banner | null {
     bannerId: b.id,
     bannerType: b.gacha_type,
     featuredItemId: String(b.rateup),
+    featuredFourIds: Array.isArray(b.rateup4)
+      ? b.rateup4
+          .filter((id): id is number => Number.isInteger(id) && id > 0)
+          .map(String)
+      : [],
     name: typeof b.desc === "string" ? b.desc.slice(0, 200) : "",
     version: typeof b.version === "string" ? b.version.slice(0, 20) : "",
     startsAt: data(b.start_time),
@@ -64,16 +70,21 @@ export async function sincronizarBannersHsr(): Promise<ResultadoDosBanners> {
 
   const existentes = await prisma.gachaBanner.findMany({
     where: { game: "HSR" },
-    select: { bannerId: true, featuredItemId: true },
+    select: { bannerId: true, featuredItemId: true, featuredFourIds: true },
   });
+  // Resumo dos destaques de cada banner, para saber o que mudou
+  const assinatura = (b: {
+    featuredItemId: string;
+    featuredFourIds: string[] | null;
+  }) => [b.featuredItemId, ...(b.featuredFourIds ?? [])].join(",");
   const destaquePorId = new Map(
-    existentes.map((b) => [b.bannerId, b.featuredItemId]),
+    existentes.map((b) => [b.bannerId, assinatura(b)]),
   );
 
   const novos = banners.filter((b) => !destaquePorId.has(b.bannerId));
   const mudaram = banners.filter((b) => {
     const atual = destaquePorId.get(b.bannerId);
-    return atual !== undefined && atual !== b.featuredItemId;
+    return atual !== undefined && atual !== assinatura(b);
   });
 
   if (novos.length > 0) {

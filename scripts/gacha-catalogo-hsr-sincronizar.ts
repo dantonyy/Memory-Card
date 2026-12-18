@@ -9,6 +9,10 @@ import { sincronizarBannersHsr } from "../src/lib/sincronizar-banners-hsr";
 import { sincronizarCatalogoHsr } from "../src/lib/sincronizar-catalogo-gacha";
 
 async function main() {
+  // Os banners vêm antes: o catálogo também traz os itens que aparecem neles
+  const banners = await sincronizarBannersHsr();
+  console.log(`Banners novos: ${banners.novos}`);
+  console.log(`Banners corrigidos: ${banners.atualizados}`);
   const resultado = await sincronizarCatalogoHsr(process.argv.includes("--refazer"));
   console.log(`Itens novos inseridos: ${resultado.novos}`);
   console.log(`Itens atualizados: ${resultado.atualizados}`);
@@ -16,9 +20,6 @@ async function main() {
   if (resultado.semIcone.length > 0) {
     console.log(`  ${resultado.semIcone.join(", ")}`);
   }
-  const banners = await sincronizarBannersHsr();
-  console.log(`Banners novos: ${banners.novos}`);
-  console.log(`Banners corrigidos: ${banners.atualizados}`);
   await prisma.$disconnect();
 }
 

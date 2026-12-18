@@ -767,6 +767,7 @@
     "totalConesDeLuz": "{n} cones de luz diferentes (4★ e 5★)"
   },
   "PerfilGacha": {
+    "verBanners": "Ver banners",
     "pityAtual": "Pity atual",
     "ultimoCinco": "Último 5★",
     "ganhos": "50/50 ganhos",
@@ -1667,5 +1668,33 @@
       "adrenaline": "Portal de tecnologia, hardware e jogos.",
       "canaltech": "A seção de jogos do Canaltech, portal de tecnologia."
     }
+  },
+  "Banners": {
+    "cronica": "Crônica",
+    "armas": "Armas",
+    "armasECones": "Armas e cones de luz",
+    "linhaDoTempo": "Linha do tempo",
+    "todos": "Todos",
+    "hoje": "Hoje",
+    "jogoSemDados": "Ainda sem dados deste jogo",
+    "restam": "{n}d",
+    "titulo": "Banners",
+    "subtitulo": "O que está no ar e o que já passou no Honkai: Star Rail.",
+    "buscar": "Buscar personagem ou cone de luz",
+    "botaoBuscar": "Buscar",
+    "limpar": "Limpar",
+    "noAr": "No ar agora",
+    "emBreve": "Em breve",
+    "anteriores": "Anteriores",
+    "versao": "Versão {v}",
+    "colaboracao": "Colaboração",
+    "personagens": "Personagens",
+    "cones": "Cones de luz",
+    "terminaEm": "{dias, plural, =0 {termina hoje} one {termina em # dia} other {termina em # dias}}",
+    "voce": "Você puxou {n, plural, one {# vez} other {# vezes}} aqui",
+    "seus5": "Seus 5★: {nomes}",
+    "vazio": "Nenhum banner encontrado.",
+    "semDados": "Ainda não temos os banners cadastrados.",
+    "verMais": "Ver mais"
   }
 }

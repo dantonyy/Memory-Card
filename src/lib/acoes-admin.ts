@@ -15,6 +15,7 @@ import {
   sincronizarCatalogoHsr,
   type ResultadoDaSincronia,
 } from "@/lib/sincronizar-catalogo-gacha";
+import { sincronizarBannersGenshin } from "@/lib/sincronizar-banners-genshin";
 import { sincronizarBannersHsr } from "@/lib/sincronizar-banners-hsr";
 
 // Toda Server Action pode ser chamada direto pelo navegador, então cada uma
@@ -26,12 +27,13 @@ export async function atualizarCatalogoGacha(
   if (jogo !== "GENSHIN" && jogo !== "HSR") return { ok: false };
 
   try {
+    // O mesmo botão traz os banners, antes do catálogo que os usa
+    if (jogo === "HSR") await sincronizarBannersHsr();
+    if (jogo === "GENSHIN") await sincronizarBannersGenshin();
     const resultado =
       jogo === "GENSHIN"
         ? await sincronizarCatalogoGenshin()
         : await sincronizarCatalogoHsr();
-    // No Honkai o mesmo botão também traz os banners novos
-    if (jogo === "HSR") await sincronizarBannersHsr();
     return { ok: true, resultado };
   } catch (erro) {
     console.error("Falha ao atualizar o catálogo", jogo, erro);

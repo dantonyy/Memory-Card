@@ -418,6 +418,8 @@ model GachaBanner {
   bannerType     String
   // Mesmo valor de GachaPull.itemId
   featuredItemId String
+  // Os 4★ em destaque (ids dos itens)
+  featuredFourIds String[] @default([])
   name           String
   version        String
   startsAt       DateTime?
@@ -544,6 +546,8 @@ model GachaItem {
   // É o mesmo resultado de chaveDoNome(), em src/lib/gacha-regras.ts.
   nameKey       String
   name          String
+  // Id do item no jogo (hoje só o Honkai preenche); liga o item aos banners
+  itemId        String?
   // "Character" ou "Weapon", como a HoYoverse informa
   itemType      String
   rarity        Int
