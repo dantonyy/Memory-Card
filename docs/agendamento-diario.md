@@ -1,4 +1,23 @@
-# Agendamento diário da atualização do IGDB
+# Agendamento diário
+
+## Banners e catálogo do gacha (Vercel Cron) — FEITO em 17/12/2026
+
+Todo dia às 09:00 UTC (06:00 em Brasília) a Vercel chama `GET /api/cron/banners`
+(configurado em `vercel.json`). A rota faz o mesmo que os botões do `/admin`:
+banners do Honkai, banners do Genshin e, depois, o catálogo (ícones) de cada um.
+Cada tarefa é independente: se uma falhar, as outras rodam.
+
+- Proteção: a rota só responde com o cabeçalho `Authorization: Bearer <CRON_SECRET>`,
+  que a Vercel manda sozinha. A variável `CRON_SECRET` existe só na Vercel (ambiente
+  Production); nunca vai para o chat nem para o Git. Sem ela configurada, a rota devolve 401.
+- Plano Hobby: 1 execução por dia, sem garantia do minuto exato.
+- Testar à mão: painel da Vercel → Settings → Cron Jobs → Run; depois ver a linha
+  "Atualização diária dos banners" em Logs (as quatro tarefas devem trazer números, não "falhou").
+- Trocar a senha: gerar outro valor, atualizar `CRON_SECRET` na Vercel e fazer um novo deploy.
+- Se a Enka ainda não tiver um patch novo, os itens novos ficam sem ícone; o próprio
+  agendamento corrige no dia em que ela publicar.
+
+## Atualização do IGDB
 
 **Status: PENDENTE.** Nada disto foi executado ainda.
 
