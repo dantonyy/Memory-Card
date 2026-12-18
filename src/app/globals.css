@@ -25,21 +25,106 @@
 }
 
 /*
-  TEMAS. Três paletas (Fogueira é a padrão), cada uma com modo claro e escuro.
-  data-theme="dark" no <html> = noite; data-cor="violeta"/"arcade" = outra paleta.
-  Componentes nunca usam cor ou tamanho fixo: sempre estas variáveis.
+  TEMAS. A identidade do GAMEmora é a Aurora (guia de marca, dezembro de 2026):
+  interface escura, violeta e branca; rosa só na ação principal (um botão rosa por
+  área). Aurora é o padrão e vem sem atributo. Fogueira, Noite violeta e Arcade calmo
+  continuam como temas opcionais (data-cor="fogueira" | "violeta" | "arcade").
+  data-theme="dark" no <html> = noite. Componentes nunca usam cor ou tamanho fixo:
+  sempre estas variáveis.
+
+  Papéis: --primaria = violeta (identidade, seleção, foco); --acao = rosa (botão
+  principal); --destaque = violeta claro (links e detalhes); --amarelo = âmbar, só
+  nota e raridade lendária; --perigo = só erro e exclusão.
 */
 :root {
   color-scheme: light;
 
   /* forma */
   --raio-cartao: 18px;
+  --raio-controle: 14px; /* botões, campos, selects (guia: 14 px) */
   --raio-selo: 10px; /* avatares, selos e miniaturas */
   --pixel-tam: 0px; /* borda pixel desligada (volta num tema futuro) */
   --pixel-cor: transparent;
-  --fonte-titulo: var(--font-sora);
+  --fonte-titulo: var(--font-red-hat);
 
-  /* Fogueira, dia */
+  /* Botão de ação (rosa, com brilho) e fundo dos destaques grandes */
+  --acao-degrade: linear-gradient(180deg, #ff4d9a, #e0187b);
+  --brilho-acao: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 26px -6px rgba(255, 46, 136, 0.75);
+  --degrade-destaque: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--primaria) 60%, var(--fundo)) 0%,
+    color-mix(in srgb, var(--primaria) 30%, var(--fundo)) 55%,
+    var(--cartao) 100%
+  );
+
+  /* Aurora, claro (PROPOSTA: o guia só define a interface escura) */
+  --fundo: #f4f1ff;
+  --cartao: #ffffff;
+  --cartao-2: #ece7ff;
+  --borda: #d9d1f5;
+  --texto: #1a1535;
+  --texto-suave: #5b5680;
+  --primaria: #6d3fe0;
+  --primaria-clara: #5a2fc4;
+  --sobre-primaria: #ffffff;
+  --acao: #e0187b;
+  --acao-clara: #c2146c;
+  --sobre-acao: #ffffff;
+  --destaque: #6d3fe0;
+  --amarelo: #ffc857;
+  --menta: #0f7a57;
+  --perigo: #c4263a;
+  --nota: #1a1535;
+  --tinta: #1a1535;
+  --sombra: rgba(60, 30, 140, 0.14);
+  --vidro: rgba(255, 255, 255, 0.72);
+  --linha-de-luz: rgba(26, 21, 53, 0.1);
+  --fundo-camadas:
+    radial-gradient(48rem 32rem at 90% -8%, rgba(139, 92, 246, 0.16), transparent 62%),
+    radial-gradient(40rem 30rem at -10% 18%, rgba(255, 61, 139, 0.08), transparent 62%),
+    radial-gradient(rgba(91, 61, 245, 0.1) 1px, transparent 1.6px) 0 0 / 28px 28px;
+}
+
+/* Aurora, escuro (a interface da marca) */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --fundo: #0a0916;
+  --cartao: #15122b;
+  --cartao-2: #1e1a3f;
+  --borda: #2e2a55;
+  --texto: #f4f1ff;
+  --texto-suave: #a9a4c8;
+  --primaria: #8b5cf6;
+  --primaria-clara: #b79cff;
+  --sobre-primaria: #0a0916; /* branco sobre #8B5CF6 dá só 4,2:1; o escuro dá 4,7:1 */
+  --acao: #e0187b;
+  --acao-clara: #ff4d9a;
+  --sobre-acao: #ffffff;
+  --destaque: #b79cff;
+  --amarelo: #ffc857;
+  --menta: #2fd3a0;
+  --perigo: #ff5a6e;
+  --nota: #ffc857;
+  --tinta: #0a0916;
+  --sombra: rgba(0, 0, 0, 0.5);
+  --vidro: rgba(255, 255, 255, 0.05);
+  --linha-de-luz: rgba(244, 241, 255, 0.1);
+  /* Fundo: manchas de aurora (violeta e rosa), grade de pontos e estrelas */
+  --fundo-camadas:
+    radial-gradient(56rem 38rem at 88% -10%, rgba(139, 92, 246, 0.3), transparent 62%),
+    radial-gradient(46rem 34rem at -12% 22%, rgba(255, 61, 139, 0.15), transparent 62%),
+    radial-gradient(rgba(244, 241, 255, 0.07) 1px, transparent 1.6px) 0 0 / 28px 28px,
+    radial-gradient(1.5px 1.5px at 40px 60px, rgba(244, 241, 255, 0.6), transparent) 0 0 / 360px 340px,
+    radial-gradient(1px 1px at 190px 140px, rgba(244, 241, 255, 0.45), transparent) 0 0 / 360px 340px,
+    radial-gradient(1.5px 1.5px at 310px 40px, rgba(183, 156, 255, 0.6), transparent) 0 0 / 360px 340px,
+    radial-gradient(1px 1px at 120px 280px, rgba(244, 241, 255, 0.4), transparent) 0 0 / 360px 340px;
+}
+
+/* Temas opcionais (o escuro vem depois de cada claro, para ganhar a prioridade) */
+
+/* Fogueira, claro */
+[data-cor="fogueira"] {
   --fundo: #fbf6f1;
   --cartao: #ffffff;
   --cartao-2: #f5ede6;
@@ -49,6 +134,9 @@
   --primaria: #b8431a;
   --primaria-clara: #9e3813;
   --sobre-primaria: #ffffff;
+  --acao: #b8431a;
+  --acao-clara: #9e3813;
+  --sobre-acao: #ffffff;
   --destaque: #6d4fd6;
   --amarelo: #ffc857;
   --menta: #0f7a57;
@@ -56,12 +144,15 @@
   --nota: #241c22;
   --tinta: #241c22;
   --sombra: rgba(92, 52, 32, 0.14);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
 /* Fogueira, noite */
-[data-theme="dark"] {
-  color-scheme: dark;
-
+[data-theme="dark"][data-cor="fogueira"] {
   --fundo: #17141a;
   --cartao: #231f29;
   --cartao-2: #2d2833;
@@ -71,6 +162,9 @@
   --primaria: #ff8a5c;
   --primaria-clara: #ffa47e;
   --sobre-primaria: #2a1208;
+  --acao: #ff8a5c;
+  --acao-clara: #ffa47e;
+  --sobre-acao: #2a1208;
   --destaque: #a78bfa;
   --amarelo: #ffc857;
   --menta: #2fd3a0;
@@ -78,9 +172,14 @@
   --nota: #ffc857;
   --tinta: #241c22;
   --sombra: rgba(0, 0, 0, 0.45);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
-/* Noite violeta: claro (o escuro vem depois, para ganhar a prioridade) */
+/* Noite violeta, claro */
 [data-cor="violeta"] {
   --fundo: #f4f2fe;
   --cartao: #ffffff;
@@ -91,14 +190,24 @@
   --primaria: #5b3df5;
   --primaria-clara: #4b2fd0;
   --sobre-primaria: #ffffff;
+  --acao: #5b3df5;
+  --acao-clara: #4b2fd0;
+  --sobre-acao: #ffffff;
   --destaque: #0b756a;
   --amarelo: #ffc857;
   --menta: #0f7a57;
+  --perigo: #b3261e;
   --nota: #1b1740;
   --tinta: #1b1740;
   --sombra: rgba(60, 40, 160, 0.16);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
+/* Noite violeta, noite */
 [data-theme="dark"][data-cor="violeta"] {
   --fundo: #14121f;
   --cartao: #1f1c30;
@@ -109,15 +218,24 @@
   --primaria: #9d85ff;
   --primaria-clara: #b7a5ff;
   --sobre-primaria: #140c33;
+  --acao: #9d85ff;
+  --acao-clara: #b7a5ff;
+  --sobre-acao: #140c33;
   --destaque: #4fd8c4;
   --amarelo: #ffc857;
   --menta: #2fd3a0;
+  --perigo: #ff6b7a;
   --nota: #ffc857;
   --tinta: #1b1740;
   --sombra: rgba(0, 0, 0, 0.45);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
-/* Arcade calmo: claro (o escuro vem depois, para ganhar a prioridade) */
+/* Arcade calmo, claro */
 [data-cor="arcade"] {
   --fundo: #f0f6f7;
   --cartao: #ffffff;
@@ -128,14 +246,24 @@
   --primaria: #0a766a;
   --primaria-clara: #07615a;
   --sobre-primaria: #ffffff;
+  --acao: #0a766a;
+  --acao-clara: #07615a;
+  --sobre-acao: #ffffff;
   --destaque: #b82a62;
   --amarelo: #ffc857;
   --menta: #0f7a57;
+  --perigo: #b3261e;
   --nota: #12222a;
   --tinta: #12222a;
   --sombra: rgba(20, 70, 80, 0.14);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
+/* Arcade calmo, noite */
 [data-theme="dark"][data-cor="arcade"] {
   --fundo: #101418;
   --cartao: #1a2027;
@@ -146,12 +274,21 @@
   --primaria: #4fd8c4;
   --primaria-clara: #7ee5d6;
   --sobre-primaria: #06231f;
+  --acao: #4fd8c4;
+  --acao-clara: #7ee5d6;
+  --sobre-acao: #06231f;
   --destaque: #ff85ae;
   --amarelo: #ffc857;
   --menta: #2fd3a0;
+  --perigo: #ff6b7a;
   --nota: #ffc857;
   --tinta: #12222a;
   --sombra: rgba(0, 0, 0, 0.45);
+  --fundo-camadas: none;
+  --acao-degrade: linear-gradient(var(--acao), var(--acao));
+  --brilho-acao: 0 4px 12px var(--sombra);
+  --vidro: var(--cartao);
+  --linha-de-luz: var(--borda);
 }
 
 /* Expõe as variáveis como classes do Tailwind (bg-fundo, rounded-cartao, shadow-suave...) */
@@ -165,6 +302,11 @@
   --color-primaria: var(--primaria);
   --color-primaria-clara: var(--primaria-clara);
   --color-sobre-primaria: var(--sobre-primaria);
+  --color-acao: var(--acao);
+  --color-acao-clara: var(--acao-clara);
+  --color-sobre-acao: var(--sobre-acao);
+  --color-vidro: var(--vidro);
+  --color-luz: var(--linha-de-luz);
   --color-destaque: var(--destaque);
   --color-amarelo: var(--amarelo);
   --color-menta: var(--menta);
@@ -174,10 +316,13 @@
   --color-pixel: var(--pixel-cor);
 
   --radius-cartao: var(--raio-cartao);
+  --radius-controle: var(--raio-controle);
+  --radius-selo: var(--raio-selo);
   --shadow-suave: 0 4px 12px var(--sombra);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--fonte-titulo), system-ui, sans-serif;
+  --font-marca: var(--font-red-hat), system-ui, sans-serif;
 }
 
 /*
@@ -206,15 +351,78 @@
   }
 }
 
-/* Títulos: a Sora é larga, então aproximamos um pouco as letras */
+/*
+  Títulos, nomes de jogo e números de destaque: Red Hat Display Black Italic (900),
+  sempre em itálico (guia de marca). Vale para toda .font-display.
+*/
 .font-display {
-  letter-spacing: -0.02em;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+/* Rótulo (13 px, Inter 700, maiúsculas, espaçamento 0,14 em) */
+.rotulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 body {
-  background: var(--fundo);
+  background-color: var(--fundo);
+  background-image: var(--fundo-camadas);
+  background-attachment: fixed;
   color: var(--texto);
   font-family: var(--font-sans);
+}
+
+/*
+  ELEMENTOS DA MARCA (guia, seção 5). Só em peças grandes; medalhões e bolinhas de
+  raridade continuam redondos.
+  - canto-quebrado: canto superior direito cortado, com uma dobra clara. Corta tudo
+    que passa da borda (um menu suspenso dentro dele seria cortado): use em cartões
+    grandes sem popover. Mude --canto para mudar o corte.
+  - vidro: painel translúcido com desfoque e linha de luz de 10%.
+*/
+@utility canto-quebrado {
+  /* O recorte sobra 80 px para fora nos outros lados: o medalhão e a arte podem
+     passar da borda (esquerda, topo e fundo); só o canto superior direito é cortado. */
+  --canto: 28px;
+  position: relative;
+  clip-path: polygon(
+    -80px -80px,
+    calc(100% - var(--canto) - 80px) -80px,
+    100% var(--canto),
+    calc(100% + 80px) var(--canto),
+    calc(100% + 80px) calc(100% + 80px),
+    -80px calc(100% + 80px)
+  );
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--canto);
+    height: var(--canto);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+}
+
+@utility vidro {
+  background: var(--vidro);
+  border: 1px solid var(--linha-de-luz);
+  backdrop-filter: blur(14px);
+}
+
+/* Botão de ação: degradê rosa com linha de luz em cima e brilho embaixo */
+@utility botao-acao {
+  background-color: var(--acao);
+  background-image: var(--acao-degrade);
+  box-shadow: var(--brilho-acao);
 }
 
 /*

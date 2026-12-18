@@ -1,3 +1,4 @@
+import { classeCartao } from "./ui/estilos";
 import { getTranslations } from "next-intl/server";
 import { buscarIndicados } from "@/lib/biblioteca";
 import { obterSessao } from "@/lib/sessao";
@@ -12,7 +13,7 @@ export async function Indicados() {
   if (indicados.length === 0) return null;
 
   return (
-    <section aria-labelledby="indicados-titulo" className="rounded-cartao bg-cartao p-4 shadow-suave">
+    <section aria-labelledby="indicados-titulo" className={classeCartao}>
       <h2 id="indicados-titulo" className="font-display text-lg font-bold">
         {t("indicados")}
       </h2>

@@ -25,7 +25,7 @@
     "idioma": "Language"
   },
   "Metadata": {
-    "titulo": "Memory Card",
+    "titulo": "GAMEmora",
     "descricao": "A social network for people who love games"
   },
   "Navegacao": {
@@ -36,8 +36,11 @@
     "biblioteca": "Library",
     "perfil": "Profile",
     "registrar": "Log",
+    "publicar": "Post",
+    "fechar": "Close",
     "registrarJogo": "Log a game",
-    "comunidade": "Community"
+    "comunidade": "Community",
+    "conquistas": "Achievements"
   },
   "MenuUsuario": {
     "abrir": "Open user menu",
@@ -52,7 +55,8 @@
     "denuncias": "My reports",
     "pessoas": "Find people",
     "faleConosco": "Contact us",
-    "ajuda": "Help"
+    "ajuda": "Help",
+    "conquistas": "Achievements"
   },
   "Inicio": {
     "feedAmigos": "Activity",
@@ -69,6 +73,18 @@
     "novosJogos": "New games",
     "verMais": "See more",
     "continuarJogando": "Continue playing",
+    "jogandoTitulo": "What you’ve been playing",
+    "jogandoSubtitulo": "Open the game page and see what the community is saying",
+    "bannersNoAr": "Banners live now",
+    "verTodosBanners": "See all banners",
+    "terminaEmDias": "{dias, plural, =0 {ends today} one {ends in # day} other {ends in # days}}",
+    "jogosSemHoras": "{count, plural, one {# game with no hours yet} other {# games with no hours yet}}",
+    "postsQuemSegue": "Posts from people you follow",
+    "abrirComunidade": "Open Community",
+    "postsVazio": "When people you follow post in Community, their posts show up here.",
+    "curtidas": "{count, plural, one {# like} other {# likes}}",
+    "comentarios": "{count, plural, one {# reply} other {# replies}}",
+    "continuarCartao": "Playing · {horas} h",
     "continuarVazio": "You're not playing anything yet. Add a game to your library.",
     "continuarEntrar": "Sign in to see what you're playing.",
     "explorarJogos": "Explore games",
@@ -149,6 +165,12 @@
     "plataformas": "Platforms",
     "sobre": "About the game",
     "resumoIngles": "Summary in English, as provided by IGDB.",
+    "capturas": "Screenshots",
+    "fecharCaptura": "Close",
+    "capturaAnterior": "Previous screenshot",
+    "capturaProxima": "Next screenshot",
+    "capturaDe": "{n} of {total}",
+    "abrirCaptura": "Open screenshot {n} full size",
     "tempoParaZerar": "Time to beat",
     "horasAprox": "~{horas, number} h",
     "ritmoRapido": "Quick run",
@@ -225,7 +247,7 @@
     "perfil": "Profile",
     "nome": "Name",
     "usuario": "Username",
-    "dicaUsuario": "3 to 20 characters: letters, numbers, dots and underscores. It is your address on Memory Card and also works to sign in.",
+    "dicaUsuario": "3 to 20 characters: letters, numbers, dots and underscores. It is your address on GAMEmora and also works to sign in.",
     "salvar": "Save",
     "salvando": "Saving...",
     "salvo": "Changes saved.",
@@ -242,6 +264,7 @@
     "secaoPersonalizacao": "Personalization",
     "corDoSite": "Theme",
     "corDoSiteAjuda": "The site colors. Works in light and dark mode and follows your account.",
+    "corAurora": "Aurora",
     "corVioleta": "Violet night",
     "corSalva": "Theme saved: {cor}.",
     "corErro": "Could not save the theme. Please try again.",
@@ -252,7 +275,8 @@
     "dadosDoPerfil": "Profile details",
     "corFogueira": "Campfire",
     "corArcade": "Calm arcade",
-    "modo": "Light or dark"
+    "modo": "Light or dark",
+    "subtitulo": "Everything that is yours on GAMEmora"
   },
   "Conexoes": {
     "titulo": "Connections",
@@ -268,7 +292,7 @@
     "ultimaImportacao": "Last import: {data}",
     "nuncaImportou": "You haven't imported your library yet.",
     "importacaoOk": "Import finished: {importados} new games and {atualizados} with updated hours.",
-    "importacaoSemCatalogo": "{count, plural, one {# game from your Steam isn't in the Memory Card catalog yet.} other {# games from your Steam aren't in the Memory Card catalog yet.}}",
+    "importacaoSemCatalogo": "{count, plural, one {# game from your Steam isn't in the GAMEmora catalog yet.} other {# games from your Steam aren't in the GAMEmora catalog yet.}}",
     "importacaoPrivada": "We didn't find any games. Check that Game details are public in your Steam privacy settings.",
     "importacaoFalha": "Could not import right now. Please try again in a moment.",
     "importacaoSemSteam": "Link your Steam account before importing.",
@@ -510,6 +534,11 @@
       "lancamento": "Release date (newest)",
       "nota": "Best rated (IGDB)"
     },
+    "buscar": "Search this library",
+    "statsTotal": "in library",
+    "statsZerados": "completed",
+    "statsHoras": "played",
+    "vazioBusca": "No games found for \"{busca}\".",
     "mudarStatus": "Change the status of {jogo}"
   },
   "PerfilPublico": {
@@ -597,7 +626,8 @@
     "respondidasTitulo": "Replied",
     "semGuardados": "You haven't saved any post yet.",
     "semRespondidas": "You haven't replied to anyone yet.",
-    "soVoceVeAba": "Only you see this tab."
+    "soVoceVeAba": "Only you see this tab.",
+    "listaTotal": "{n, plural, one {# person} other {# people}}"
   },
   "Gacha": {
     "paimonTitulo": "Or bring it from Paimon.moe",
@@ -669,7 +699,7 @@
     "importarPasso2": "Click “Generate command” and copy the command.",
     "importarPasso3": "Open PowerShell (Windows key, type PowerShell and press Enter), paste the command and press Enter.",
     "importarPasso4": "Progress shows up here and in PowerShell. You can close PowerShell whenever you want: the import keeps running on the server.",
-    "importarAviso": "Windows only, for now. The command only reads the history link the game keeps on your computer and sends it to Memory Card. It does not use a password.",
+    "importarAviso": "Windows only, for now. The command only reads the history link the game keeps on your computer and sends it to GAMEmora. It does not use a password.",
     "importarGerar": "Generate command",
     "importarGerando": "Generating…",
     "importarComandoRotulo": "Command to paste into PowerShell",
@@ -693,7 +723,7 @@
     "importarErroRespostaInvalida": "HoYoverse replied with something unexpected. Try again with a new command.",
     "importarErroSemPulls": "I found no wishes in this account's history.",
     "importarErroLinkInvalido": "The link found in the game doesn't look like this game's wish history (global server).",
-    "importarErroUidDiferente": "The UID of the open game differs from this account's UID in Memory Card. Open the game on the right account.",
+    "importarErroUidDiferente": "The UID of the open game differs from this account's UID in GAMEmora. Open the game on the right account.",
     "importarErroInterno": "Something went wrong on our side. Generate a new command and try again.",
     "avisoSalvando": "Saving your account...",
     "avisoConsultando": "Looking up your in-game account. This may take a few seconds...",
@@ -718,7 +748,7 @@
     "importarModalTitulo": "Importing your history",
     "importarEtapaComando": "Run the command in PowerShell",
     "importarEtapaBaixar": "Download the game history",
-    "importarEtapaGravar": "Save to Memory Card",
+    "importarEtapaGravar": "Save to GAMEmora",
     "importarModalInstrucao": "Paste the command into PowerShell and press Enter.",
     "importarModalLidos": "wishes read so far",
     "importarModalGravando": "wishes being saved",
@@ -824,7 +854,8 @@
     "colecaoWuwa": "Resonance chains and weapon ranks",
     "ajudaColecaoWuwa": "Duplicate Resonators raise the resonance chain (S1 to S6) and duplicate weapons raise the rank (R2 to R5). Only 4★ and 5★ from the imported Convenes count.",
     "maisCadeias": "Highest chain: {nome} (S{n})",
-    "maisRanks": "Highest weapon rank: {nome} (R{n})"
+    "maisRanks": "Highest weapon rank: {nome} (R{n})",
+    "explicar": "Explain"
   },
   "PerfilGacha": {
     "verBanners": "See banners",
@@ -842,7 +873,9 @@
     "sorteTextoSimples": "On average you spend <b>{media} wishes</b> per 5★ on the character banner.",
     "detalhesTitulo": "Detailed history",
     "detalhesAjuda": "Overview, banners, latest 5★ and collection.",
-    "sorteTituloJogo": "Your luck in {jogo}"
+    "sorteTituloJogo": "Your luck in {jogo}",
+    "historicoVerCompleto": "See full history",
+    "historicoRecolher": "Collapse"
   },
   "Privacidade": {
     "publico": "Public",
@@ -984,7 +1017,7 @@
   },
   "NomeDeUsuarioObrigatorio": {
     "titulo": "Choose your username",
-    "descricao": "This is all that's left before you can use Memory Card. Your @username is your profile address and also works to sign in.",
+    "descricao": "This is all that's left before you can use GAMEmora. Your @username is your profile address and also works to sign in.",
     "usuario": "Username",
     "placeholderUsuario": "e.g. player_123",
     "dicaUsuario": "3 to 20 characters: letters, numbers, dots and underscores.",
@@ -1080,7 +1113,7 @@
   },
   "Email": {
     "recuperarSenha": {
-      "assunto": "Reset your Memory Card password",
+      "assunto": "Reset your GAMEmora password",
       "saudacao": "Hi, {nome}!",
       "corpo": "We received a request to reset your account password. Click the button below to choose a new password.",
       "botao": "Reset password",
@@ -1088,7 +1121,7 @@
       "ignorar": "If this wasn't you, ignore this e-mail: your password stays the same.",
       "linkAlternativo": "If the button doesn't work, copy and paste this address into your browser:"
     },
-    "rodape": "Memory Card"
+    "rodape": "GAMEmora"
   },
   "EsqueciSenha": {
     "titulo": "Forgot my password",
@@ -1117,7 +1150,7 @@
     "texto": "Loading…"
   },
   "NumerosDoSite": {
-    "titulo": "Memory Card in numbers",
+    "titulo": "GAMEmora in numbers",
     "usuarios": "Users",
     "ativos": "Active this week",
     "jogosNasBibliotecas": "Games in libraries",
@@ -1198,7 +1231,12 @@
     "verEnvios": "View messages",
     "moderacao": "Moderation",
     "moderacaoAjuda": "{total, plural, =0 {No reports waiting.} one {# report waiting.} other {# reports waiting.}}",
-    "verModeracao": "View reports"
+    "verModeracao": "View reports",
+    "banners": "Gacha banners",
+    "bannersAjuda": "Publish imported banners and add upcoming ones by hand.",
+    "gerenciarBanners": "Manage banners",
+    "atualizarTudo": "Update everything",
+    "naFila": "Waiting..."
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1212,7 +1250,7 @@
         "regra": "Only games imported from Steam count. Verified game = 1 hour or more recorded by Steam."
       },
       "site": {
-        "titulo": "From Memory Card",
+        "titulo": "From GAMEmora",
         "regra": "Checked by the site itself."
       },
       "gacha": {
@@ -1230,60 +1268,84 @@
     "itens": {
       "colecionador": {
         "nome": "Collector",
-        "regra": "Verified games."
+        "regra": "Verified games.",
+        "detalhe": "Counts each game in your library that came from Steam and has at least 1 hour recorded by it. Link Steam in Connections and import your library. Games with no hours, or only marked by hand, do not count."
       },
       "explorador": {
         "nome": "Explorer",
-        "regra": "Different genres among verified games."
+        "regra": "Different genres among verified games.",
+        "detalhe": "Counts the different genres among your verified games (imported from Steam, with 1 hour or more). The more varied your playing, the closer the next level."
       },
       "maratonista": {
         "nome": "Marathoner",
-        "regra": "Total hours recorded by Steam."
+        "regra": "Total hours recorded by Steam.",
+        "detalhe": "Adds up, in hours, all the time Steam recorded in your imported games. Hours typed by hand do not count."
       },
       "devoto": {
         "nome": "Devotee",
-        "regra": "Hours recorded by Steam in a single game."
+        "regra": "Hours recorded by Steam in a single game.",
+        "detalhe": "Looks only at the game where you have the most hours recorded by Steam. The level goes up when a single game reaches the hours goal."
       },
       "platinador": {
         "nome": "Completionist",
-        "regra": "Games with 100% of Steam achievements."
+        "regra": "Games with 100% of Steam achievements.",
+        "detalhe": "Counts the games where you unlocked 100% of the Steam achievements. You need to import your Steam library with achievement data."
       },
       "critico": {
         "nome": "Critic",
-        "regra": "Verified games that got a rating."
+        "regra": "Verified games that got a rating.",
+        "detalhe": "Counts the verified games you gave a rating to. Rate the games in your library to level up."
       },
       "popular": {
         "nome": "Popular",
-        "regra": "Followers."
+        "regra": "Followers.",
+        "detalhe": "Counts the people who follow you. Only accepted follow requests count."
       },
       "vitrine": {
         "nome": "Full showcase",
-        "regra": "Current game and all 5 favorites chosen."
+        "regra": "Current game and all 5 favorites chosen.",
+        "detalhe": "Complete your profile showcase: the game of the moment plus 5 favorites, 6 games in total. You choose them on your profile."
       },
       "conectado": {
         "nome": "Connected",
-        "regra": "2 or more accounts linked by sign-in."
+        "regra": "2 or more accounts linked by sign-in.",
+        "detalhe": "Link 2 or more accounts through login (Discord, Steam and others). Accounts added only by typing the UID do not count."
       },
       "viciado": {
         "nome": "Gacha Addict",
-        "regra": "Wishes in your history, across all games."
+        "regra": "Wishes in your history, across all games.",
+        "detalhe": "Adds up the wishes in your imported gacha history, across all games. What came from a file counts too. Your private history counts for you; for visitors, only the public one."
       },
       "arquivista": {
         "nome": "Archivist",
-        "regra": "A gacha history imported."
+        "regra": "A gacha history imported.",
+        "detalhe": "Import the wish history of any gacha game, straight from the game or from another platform such as Paimon.moe."
       },
       "sortudo": {
         "nome": "Lucky",
-        "regra": "A 5★ fewer than 10 wishes after the previous one."
+        "regra": "A 5★ fewer than 10 wishes after the previous one.",
+        "detalhe": "Get a 5★ with fewer than 10 wishes since the previous 5★ in the same banner. The first 5★ of each banner does not count, because the history may be cut off."
       },
       "persistente": {
         "nome": "Persistent",
-        "regra": "A 5★ only after 80 wishes or more."
+        "regra": "A 5★ only after 80 wishes or more.",
+        "detalhe": "Get a 5★ only after 80 wishes or more in the same banner. Here the first 5★ in the history counts too."
       }
     },
     "mostrarNoPerfil": "Show on profile",
     "mostrarBadge": "Show the {nome} badge on your profile",
-    "erroAoSalvar": "Couldn't save. Try again."
+    "erroAoSalvar": "Couldn't save. Try again.",
+    "comoConseguir": "How to earn it",
+    "vazio": "No achievements yet.",
+    "verTodas": "See all achievements →",
+    "pagina": {
+      "titulo": "Achievements",
+      "subtitulo": "Every GAMEmora achievement and how to earn each one.",
+      "niveis": "Levels",
+      "dicaVisitante": "Sign in to follow your progress on each one.",
+      "alcancada": "Earned",
+      "unica": "Single badge"
+    }
   },
   "Visitante": {
     "titulo": "Your gaming life in one place",
@@ -1311,6 +1373,10 @@
     "emAlta": "Trending now",
     "bemAvaliados": "Top rated",
     "verCatalogo": "See catalog",
+    "eyebrow": "A social network for people who love games",
+    "exemploHandle": "@example",
+    "finalTexto": "It’s free and takes a minute. Sign in with Discord or with email and password.",
+    "todos": "All",
     "finalTitulo": "Ready to build your profile?"
   },
   "Compartilhar": {
@@ -1341,9 +1407,44 @@
   },
   "Comunidade": {
     "titulo": "Community",
+    "subtitulo": "Conversations about the games you love",
     "textoRotulo": "Your post",
+    "tituloRotulo": "Title (optional)",
+    "editorBarra": "Text formatting",
+    "editorNegrito": "Bold",
+    "editorItalico": "Italic",
+    "editorSublinhado": "Underline",
+    "editorRiscado": "Strikethrough",
+    "editorPequeno": "Small text",
+    "editorMedio": "Medium text",
+    "editorGrande": "Large text",
+    "editorCorVioleta": "Violet color",
+    "editorCorCiano": "Cyan color",
+    "editorCorAgua": "Teal color",
+    "editorSemCor": "No color",
+    "editorCor": "Color {cor}",
+    "editorOutraCor": "Other color",
+    "editorCorSeletor": "Choose color",
+    "editorCorRotulo": "Color",
+    "editorHex": "Color code (hex)",
+    "editorTom": "Color hue",
+    "editorFechar": "Close",
+    "editorLista": "Bulleted list",
+    "editorListaNumerada": "Numbered list",
+    "editorCitacao": "Quote",
     "textoExemplo": "What's on your mind?",
     "maisJogo": "+ Game",
+    "icones": "Icons",
+    "iconesBuscar": "Search icons",
+    "iconesNenhum": "No icons with that name for this game.",
+    "iconesLista": "Game icons",
+    "iconesTodos": "All",
+    "iconesConquistas": "Achievements",
+    "iconesDoJogoTipo": "Game icons",
+    "iconesLogos": "Logos",
+    "iconesPersonagem": "Characters",
+    "iconesArma": "Weapons",
+    "iconesSugeridos": "Suggested icons",
     "tirarJogo": "Remove {jogo}",
     "buscarJogo": "Search a game by name…",
     "nenhumJogo": "No games found.",
@@ -1532,7 +1633,7 @@
   },
   "Pessoas": {
     "titulo": "People",
-    "entrarParaVer": "Sign in to see who is on Memory Card.",
+    "entrarParaVer": "Sign in to see who is on GAMEmora.",
     "entrar": "Sign in",
     "buscar": "Search",
     "buscarDica": "Name or @username",
@@ -1704,7 +1805,7 @@
   "Beta": {
     "selo": "Beta",
     "dica": "Test version. Found a problem? Tell us.",
-    "aviso": "Memory Card is in beta: some things may still change or break."
+    "aviso": "GAMEmora is in beta: some things may still change or break."
   },
   "Noticias": {
     "selo": "News",
@@ -1722,12 +1823,21 @@
       "ign": "News and reviews on games, movies and TV shows.",
       "adrenaline": "Technology, hardware and gaming portal.",
       "canaltech": "The gaming section of Canaltech, a technology portal."
-    }
+    },
+    "lerNoPortal": "Read on the site"
   },
   "InicioDestaques": {
     "jogando": "{count, plural, one {# person playing} other {# people playing}}",
     "nota": "Score {nota}",
     "aoVivo": "Live now",
+    "continuarJogando": "Keep playing",
+    "amigosJogando": "{count, plural, one {# friend playing} other {# friends playing}}",
+    "faltamConquistas": "{count, plural, one {# achievement left to complete it all.} other {# achievements left to complete it all.}}",
+    "conquistasCompletas": "Every achievement done. It's saved.",
+    "conquistasFeitas": "{feitas} of {total} achievements",
+    "vocePassouPor": "You are playing {jogo}.",
+    "horasJogadas": "{horas} h played",
+    "novoNosDesejos": "New on your wishlist",
     "seloEmAlta": "Trending · #{n}",
     "seloMelhor": "Top rated",
     "verJogo": "See the game",
@@ -1780,5 +1890,53 @@
     "vazio": "No banners found.",
     "semDados": "We do not have the banners yet.",
     "verMais": "See more"
+  },
+  "AdminBanners": {
+    "titulo": "Banners",
+    "subtitulo": "Publish the banners that came from the import, or add upcoming ones by hand.",
+    "rascunhos": "Drafts",
+    "rascunhosAjuda": "These came from the import and don't show on the site yet. Tick the ones you want to publish.",
+    "semRascunhos": "No drafts waiting.",
+    "marcarTodos": "Select all",
+    "desmarcarTodos": "Clear selection",
+    "publicarSelecionados": "Publish selected ({n})",
+    "publicados": "Live and recent",
+    "publicadosAjuda": "Published banners that are still running or ended in the last two weeks.",
+    "semPublicados": "No published banners.",
+    "novo": "New banner",
+    "editar": "Edit banner",
+    "editarBotao": "Edit",
+    "apagar": "Delete",
+    "apagarPergunta": "Delete this banner?",
+    "tirarDoAr": "Take down",
+    "publicar": "Publish",
+    "manual": "Edited by hand",
+    "marcar": "Select {nome}",
+    "tirar": "Remove {nome}",
+    "jogo": "Game",
+    "tipo": "Type",
+    "personagem": "Character",
+    "arma": "Weapon",
+    "cone": "Light Cone",
+    "destaque": "Featured 5★",
+    "extras": "Other featured items (4★ and the weapon banner's second 5★)",
+    "buscarItem": "Search the catalog…",
+    "nenhumItem": "No item found. Update the catalog in Administration.",
+    "nome": "Banner name",
+    "nomeDica": "If empty, uses the featured item's name",
+    "versao": "Version",
+    "inicio": "Start (UTC)",
+    "fim": "End (UTC)",
+    "publicarAgora": "Publish now",
+    "salvar": "Save",
+    "salvando": "Saving...",
+    "cancelar": "Cancel",
+    "salvo": "Banner saved!",
+    "erro": "Couldn't finish. Try again.",
+    "erroExiste": "A matching banner already exists (same game, type, start day and featured item).",
+    "erroInvalido": "Check the fields: the featured item and dates are required and the end must come after the start.",
+    "publicadoMsg": "Published!",
+    "despublicadoMsg": "Banner taken down.",
+    "apagadoMsg": "Banner deleted."
   }
 }

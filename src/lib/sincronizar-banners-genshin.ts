@@ -168,6 +168,7 @@ export async function sincronizarBannersGenshin(): Promise<ResultadoDosBannersGe
     where: { game: "GENSHIN" },
     select: {
       bannerId: true,
+      manual: true,
       featuredItemId: true,
       featuredFourIds: true,
       name: true,
@@ -193,17 +194,26 @@ export async function sincronizarBannersGenshin(): Promise<ResultadoDosBannersGe
       b.endsAt?.getTime(),
     ].join("|");
   const antes = new Map(existentes.map((b) => [b.bannerId, assinatura(b)]));
+  // Banner editado na mão (na /admin): a sincronização não mexe mais nele
+  const naMao = new Set(existentes.filter((b) => b.manual).map((b) => b.bannerId));
 
   const todos = [...banners.values()];
   const novos = todos.filter((b) => !antes.has(b.bannerId));
   const mudaram = todos.filter((b) => {
     const atual = antes.get(b.bannerId);
-    return atual !== undefined && atual !== assinatura(b);
+    return (
+      atual !== undefined && !naMao.has(b.bannerId) && atual !== assinatura(b)
+    );
   });
 
   if (novos.length > 0) {
+    // Os novos entram como rascunho: só aparecem no site quando publicados na /admin
     await prisma.gachaBanner.createMany({
-      data: novos.map((b) => ({ game: "GENSHIN" as const, ...b })),
+      data: novos.map((b) => ({
+        game: "GENSHIN" as const,
+        rascunho: true,
+        ...b,
+      })),
       skipDuplicates: true,
     });
   }

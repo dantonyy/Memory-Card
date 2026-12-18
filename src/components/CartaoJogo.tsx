@@ -31,7 +31,7 @@ export async function CartaoJogo({ jogo, lancamento }: Props) {
   return (
     <Link
       href={`/jogos/${jogo.slug}`}
-      className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-cartao shadow-suave"
+      className="relative block aspect-[3/4] overflow-hidden rounded-controle bg-cartao shadow-suave"
     >
       {jogo.coverImageId && (
         <Image

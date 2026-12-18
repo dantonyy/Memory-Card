@@ -68,10 +68,10 @@ export function ImportarDoPaimon({ accountId }: { accountId: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t border-borda pt-3">
+    <div className="flex flex-col gap-2 border-t border-luz pt-3">
       <h4 className="text-sm font-bold">{t("paimonTitulo")}</h4>
       <p className="text-xs text-texto-suave">{t("paimonAjuda")}</p>
-      <label className="flex h-10 cursor-pointer items-center self-start rounded-full bg-cartao px-4 text-sm font-semibold text-texto has-disabled:opacity-60 has-focus-visible:ring-2 has-focus-visible:ring-primaria">
+      <label className="flex h-10 cursor-pointer items-center self-start rounded-controle border border-luz bg-white/5 px-4 text-sm font-semibold text-texto has-disabled:opacity-60 has-focus-visible:ring-2 has-focus-visible:ring-primaria">
         {pendente ? t("paimonEnviando") : t("paimonEscolher")}
         <input
           type="file"

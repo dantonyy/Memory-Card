@@ -26,8 +26,15 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.igdb.com" },
       // Ícones de personagens e armas do gacha (dados públicos da Enka.Network)
       { protocol: "https", hostname: "enka.network" },
+      // Arte de busto dos personagens do Honkai: Star Rail (repositório público StarRailRes)
+      { protocol: "https", hostname: "cdn.jsdelivr.net", pathname: "/gh/Mar-7th/StarRailRes@*/**" },
       // Ícones do Wuthering Waves (dados públicos do encore.moe)
       { protocol: "https", hostname: "api-v2.encore.moe" },
+      // Ícones de conquistas da Steam e arte da SteamGridDB (fórum)
+      { protocol: "https", hostname: "**.steamstatic.com" },
+      { protocol: "https", hostname: "steamcdn-a.akamaihd.net" },
+      { protocol: "https", hostname: "media.steampowered.com" },
+      { protocol: "https", hostname: "**.steamgriddb.com" },
     ],
   },
   turbopack: {

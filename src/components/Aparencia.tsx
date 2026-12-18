@@ -10,7 +10,7 @@ export function Aparencia() {
 
   return (
     <section aria-labelledby="aparencia-titulo" className="flex flex-col gap-4">
-      <h2 id="aparencia-titulo" className="font-display text-lg font-bold">
+      <h2 id="aparencia-titulo" className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">
         {t("aparencia")}
       </h2>
 

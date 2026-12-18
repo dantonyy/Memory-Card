@@ -25,7 +25,7 @@
     "idioma": "Idioma"
   },
   "Metadata": {
-    "titulo": "Memory Card",
+    "titulo": "GAMEmora",
     "descricao": "Rede social para quem ama jogos"
   },
   "Navegacao": {
@@ -36,8 +36,11 @@
     "biblioteca": "Biblioteca",
     "perfil": "Perfil",
     "registrar": "Registrar",
+    "publicar": "Publicar",
+    "fechar": "Fechar",
     "registrarJogo": "Registrar jogo",
-    "comunidade": "Comunidade"
+    "comunidade": "Comunidade",
+    "conquistas": "Conquistas"
   },
   "MenuUsuario": {
     "abrir": "Abrir menu do usuário",
@@ -52,7 +55,8 @@
     "denuncias": "Minhas denúncias",
     "pessoas": "Encontrar pessoas",
     "faleConosco": "Fale com a gente",
-    "ajuda": "Ajuda"
+    "ajuda": "Ajuda",
+    "conquistas": "Conquistas"
   },
   "Inicio": {
     "feedAmigos": "Atividades",
@@ -69,6 +73,18 @@
     "novosJogos": "Novos jogos",
     "verMais": "Ver mais",
     "continuarJogando": "Continuar jogando",
+    "jogandoTitulo": "O que você tem jogado",
+    "jogandoSubtitulo": "Abra a página do jogo e veja o que a comunidade está falando",
+    "bannersNoAr": "Banners no ar",
+    "verTodosBanners": "Ver todos os banners",
+    "terminaEmDias": "{dias, plural, =0 {termina hoje} one {termina em # dia} other {termina em # dias}}",
+    "jogosSemHoras": "{count, plural, one {# jogo ainda sem horas} other {# jogos ainda sem horas}}",
+    "postsQuemSegue": "Posts de quem você segue",
+    "abrirComunidade": "Abrir a Comunidade",
+    "postsVazio": "Quando quem você segue publicar na Comunidade, os posts aparecem aqui.",
+    "curtidas": "{count, plural, one {# curtida} other {# curtidas}}",
+    "comentarios": "{count, plural, one {# resposta} other {# respostas}}",
+    "continuarCartao": "Jogando · {horas} h",
     "continuarVazio": "Você ainda não está jogando nada. Adicione um jogo à sua biblioteca.",
     "continuarEntrar": "Entre para ver o que você está jogando.",
     "explorarJogos": "Explorar jogos",
@@ -149,6 +165,12 @@
     "plataformas": "Plataformas",
     "sobre": "Sobre o jogo",
     "resumoIngles": "Resumo em inglês, como vem do IGDB.",
+    "capturas": "Capturas de tela",
+    "fecharCaptura": "Fechar",
+    "capturaAnterior": "Captura anterior",
+    "capturaProxima": "Próxima captura",
+    "capturaDe": "{n} de {total}",
+    "abrirCaptura": "Abrir captura {n} em tamanho grande",
     "tempoParaZerar": "Tempo para zerar",
     "horasAprox": "~{horas, number} h",
     "ritmoRapido": "Direto ao ponto",
@@ -225,7 +247,7 @@
     "perfil": "Perfil",
     "nome": "Nome",
     "usuario": "Nome de usuário",
-    "dicaUsuario": "3 a 20 caracteres: letras, números, ponto e sublinhado. É o seu endereço no Memory Card e também serve para entrar.",
+    "dicaUsuario": "3 a 20 caracteres: letras, números, ponto e sublinhado. É o seu endereço no GAMEmora e também serve para entrar.",
     "salvar": "Salvar",
     "salvando": "Salvando...",
     "salvo": "Alterações salvas.",
@@ -242,6 +264,7 @@
     "secaoPersonalizacao": "Personalização",
     "corDoSite": "Tema",
     "corDoSiteAjuda": "As cores do site. Vale no modo claro e no escuro e acompanha a sua conta.",
+    "corAurora": "Aurora",
     "corVioleta": "Noite violeta",
     "corSalva": "Tema salvo: {cor}.",
     "corErro": "Não foi possível salvar o tema. Tente de novo.",
@@ -252,7 +275,8 @@
     "dadosDoPerfil": "Dados do perfil",
     "corFogueira": "Fogueira",
     "corArcade": "Arcade calmo",
-    "modo": "Claro ou escuro"
+    "modo": "Claro ou escuro",
+    "subtitulo": "Tudo o que é seu no GAMEmora"
   },
   "Conexoes": {
     "titulo": "Conexões",
@@ -268,7 +292,7 @@
     "ultimaImportacao": "Última importação: {data}",
     "nuncaImportou": "Você ainda não importou a sua biblioteca.",
     "importacaoOk": "Importação concluída: {importados} jogos novos e {atualizados} com horas atualizadas.",
-    "importacaoSemCatalogo": "{count, plural, one {# jogo da sua Steam ainda não está no catálogo do Memory Card.} other {# jogos da sua Steam ainda não estão no catálogo do Memory Card.}}",
+    "importacaoSemCatalogo": "{count, plural, one {# jogo da sua Steam ainda não está no catálogo do GAMEmora.} other {# jogos da sua Steam ainda não estão no catálogo do GAMEmora.}}",
     "importacaoPrivada": "Não encontramos jogos. Confira se os Detalhes do jogo estão públicos na privacidade da sua Steam.",
     "importacaoFalha": "Não foi possível importar agora. Tente de novo em instantes.",
     "importacaoSemSteam": "Vincule a sua conta Steam antes de importar.",
@@ -510,6 +534,11 @@
       "lancamento": "Lançamento (mais novos)",
       "nota": "Melhor nota (IGDB)"
     },
+    "buscar": "Buscar nesta biblioteca",
+    "statsTotal": "na biblioteca",
+    "statsZerados": "zerados",
+    "statsHoras": "jogadas",
+    "vazioBusca": "Nenhum jogo encontrado para \"{busca}\".",
     "mudarStatus": "Mudar o status de {jogo}"
   },
   "PerfilPublico": {
@@ -597,7 +626,8 @@
     "respondidasTitulo": "Respondidas",
     "semGuardados": "Você ainda não guardou nenhuma publicação.",
     "semRespondidas": "Você ainda não respondeu ninguém.",
-    "soVoceVeAba": "Só você vê esta aba."
+    "soVoceVeAba": "Só você vê esta aba.",
+    "listaTotal": "{n, plural, one {# pessoa} other {# pessoas}}"
   },
   "Gacha": {
     "paimonTitulo": "Ou traga do Paimon.moe",
@@ -669,7 +699,7 @@
     "importarPasso2": "Clique em “Gerar comando” e copie o comando.",
     "importarPasso3": "Abra o PowerShell (tecla Windows, digite PowerShell e aperte Enter), cole o comando e aperte Enter.",
     "importarPasso4": "O andamento aparece aqui e no PowerShell. Você pode fechar o PowerShell quando quiser: a importação continua no servidor.",
-    "importarAviso": "Funciona só no Windows, por enquanto. O comando lê apenas o link do histórico que o jogo guarda no seu computador e o envia ao Memory Card. Ele não usa senha.",
+    "importarAviso": "Funciona só no Windows, por enquanto. O comando lê apenas o link do histórico que o jogo guarda no seu computador e o envia ao GAMEmora. Ele não usa senha.",
     "importarGerar": "Gerar comando",
     "importarGerando": "Gerando…",
     "importarComandoRotulo": "Comando para colar no PowerShell",
@@ -693,7 +723,7 @@
     "importarErroRespostaInvalida": "A HoYoverse respondeu algo inesperado. Tente de novo com um comando novo.",
     "importarErroSemPulls": "Não encontrei nenhum desejo no histórico dessa conta.",
     "importarErroLinkInvalido": "O link encontrado no jogo não parece ser do histórico de desejos deste jogo (servidor global).",
-    "importarErroUidDiferente": "O UID do jogo aberto é diferente do UID desta conta no Memory Card. Abra o jogo da conta certa.",
+    "importarErroUidDiferente": "O UID do jogo aberto é diferente do UID desta conta no GAMEmora. Abra o jogo da conta certa.",
     "importarErroInterno": "Algo deu errado do nosso lado. Gere um comando novo e tente de novo.",
     "avisoSalvando": "Salvando a sua conta...",
     "avisoConsultando": "Buscando a sua conta no jogo. Pode levar alguns segundos...",
@@ -718,7 +748,7 @@
     "importarModalTitulo": "Importando seu histórico",
     "importarEtapaComando": "Executar o comando no PowerShell",
     "importarEtapaBaixar": "Baixar o histórico do jogo",
-    "importarEtapaGravar": "Gravar no Memory Card",
+    "importarEtapaGravar": "Gravar no GAMEmora",
     "importarModalInstrucao": "Cole o comando no PowerShell e aperte Enter.",
     "importarModalLidos": "desejos lidos até agora",
     "importarModalGravando": "desejos sendo gravados",
@@ -824,7 +854,8 @@
     "colecaoWuwa": "Cadeias de ressonância e ranks de arma",
     "ajudaColecaoWuwa": "Ressonantes repetidos sobem a cadeia de ressonância (de S1 a S6) e armas repetidas sobem de rank (de R2 a R5). Só contam 4★ e 5★ vindos das convocações importadas.",
     "maisCadeias": "Maior cadeia: {nome} (S{n})",
-    "maisRanks": "Maior rank de arma: {nome} (R{n})"
+    "maisRanks": "Maior rank de arma: {nome} (R{n})",
+    "explicar": "Explicar"
   },
   "PerfilGacha": {
     "verBanners": "Ver banners",
@@ -842,7 +873,9 @@
     "sorteTextoSimples": "Em média você gasta <b>{media} desejos</b> por 5★ no banner de personagem.",
     "detalhesTitulo": "Histórico detalhado",
     "detalhesAjuda": "Visão geral, banners, últimos 5★ e coleção.",
-    "sorteTituloJogo": "Sua sorte em {jogo}"
+    "sorteTituloJogo": "Sua sorte em {jogo}",
+    "historicoVerCompleto": "Ver histórico completo",
+    "historicoRecolher": "Recolher"
   },
   "Privacidade": {
     "publico": "Público",
@@ -984,7 +1017,7 @@
   },
   "NomeDeUsuarioObrigatorio": {
     "titulo": "Escolha seu nome de usuário",
-    "descricao": "Falta só isso para você usar o Memory Card. O @usuario é o endereço do seu perfil e também serve para entrar.",
+    "descricao": "Falta só isso para você usar o GAMEmora. O @usuario é o endereço do seu perfil e também serve para entrar.",
     "usuario": "Nome de usuário",
     "placeholderUsuario": "ex.: jogador_123",
     "dicaUsuario": "3 a 20 caracteres: letras, números, ponto e sublinhado.",
@@ -1080,7 +1113,7 @@
   },
   "Email": {
     "recuperarSenha": {
-      "assunto": "Redefina sua senha do Memory Card",
+      "assunto": "Redefina sua senha do GAMEmora",
       "saudacao": "Olá, {nome}!",
       "corpo": "Recebemos um pedido para redefinir a senha da sua conta. Clique no botão abaixo para escolher uma nova senha.",
       "botao": "Redefinir senha",
@@ -1088,7 +1121,7 @@
       "ignorar": "Se não foi você, ignore este e-mail: sua senha continua a mesma.",
       "linkAlternativo": "Se o botão não funcionar, copie e cole este endereço no navegador:"
     },
-    "rodape": "Memory Card"
+    "rodape": "GAMEmora"
   },
   "EsqueciSenha": {
     "titulo": "Esqueci minha senha",
@@ -1117,7 +1150,7 @@
     "texto": "Carregando…"
   },
   "NumerosDoSite": {
-    "titulo": "O Memory Card em números",
+    "titulo": "O GAMEmora em números",
     "usuarios": "Usuários",
     "ativos": "Ativos na semana",
     "jogosNasBibliotecas": "Jogos nas bibliotecas",
@@ -1198,7 +1231,12 @@
     "verEnvios": "Ver envios",
     "moderacao": "Moderação",
     "moderacaoAjuda": "{total, plural, =0 {Nenhuma denúncia esperando.} one {# denúncia esperando.} other {# denúncias esperando.}}",
-    "verModeracao": "Ver denúncias"
+    "verModeracao": "Ver denúncias",
+    "banners": "Banners do gacha",
+    "bannersAjuda": "Publique os banners importados e cadastre os próximos na mão.",
+    "gerenciarBanners": "Gerenciar banners",
+    "atualizarTudo": "Atualizar tudo",
+    "naFila": "Na fila..."
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1212,7 +1250,7 @@
         "regra": "Só contam jogos importados da Steam. Jogo verificado = 1 hora ou mais registrada pela Steam."
       },
       "site": {
-        "titulo": "Do Memory Card",
+        "titulo": "Do GAMEmora",
         "regra": "Conferidas pelo próprio site."
       },
       "gacha": {
@@ -1230,60 +1268,84 @@
     "itens": {
       "colecionador": {
         "nome": "Colecionador",
-        "regra": "Jogos verificados."
+        "regra": "Jogos verificados.",
+        "detalhe": "Conta cada jogo da sua biblioteca que veio da Steam e tem pelo menos 1 hora registrada por ela. Vincule a Steam em Conexões e importe a biblioteca. Jogos sem horas ou marcados só à mão não contam."
       },
       "explorador": {
         "nome": "Explorador",
-        "regra": "Gêneros diferentes entre os jogos verificados."
+        "regra": "Gêneros diferentes entre os jogos verificados.",
+        "detalhe": "Conta os gêneros diferentes entre os seus jogos verificados (importados da Steam, com 1 hora ou mais). Quanto mais variado o que você joga, mais perto do próximo nível."
       },
       "maratonista": {
         "nome": "Maratonista",
-        "regra": "Horas registradas pela Steam, no total."
+        "regra": "Horas registradas pela Steam, no total.",
+        "detalhe": "Soma, em horas, todo o tempo que a Steam registrou nos jogos importados. Horas digitadas à mão não entram na conta."
       },
       "devoto": {
         "nome": "Devoto",
-        "regra": "Horas registradas pela Steam em um único jogo."
+        "regra": "Horas registradas pela Steam em um único jogo.",
+        "detalhe": "Olha só o jogo em que você tem mais horas registradas pela Steam. O nível sobe quando um único jogo chega à meta de horas."
       },
       "platinador": {
         "nome": "Platinador",
-        "regra": "Jogos com 100% das conquistas na Steam."
+        "regra": "Jogos com 100% das conquistas na Steam.",
+        "detalhe": "Conta os jogos em que você desbloqueou 100% das conquistas na Steam. Precisa importar a biblioteca da Steam com os dados de conquistas."
       },
       "critico": {
         "nome": "Crítico",
-        "regra": "Jogos verificados que receberam nota."
+        "regra": "Jogos verificados que receberam nota.",
+        "detalhe": "Conta os jogos verificados aos quais você deu uma nota. Dê nota aos jogos da sua biblioteca para subir de nível."
       },
       "popular": {
         "nome": "Popular",
-        "regra": "Seguidores."
+        "regra": "Seguidores.",
+        "detalhe": "Conta as pessoas que seguem você. Só valem pedidos de seguir já aceitos."
       },
       "vitrine": {
         "nome": "Vitrine completa",
-        "regra": "Jogo do momento e os 5 favoritos escolhidos."
+        "regra": "Jogo do momento e os 5 favoritos escolhidos.",
+        "detalhe": "Complete a vitrine do perfil: o jogo do momento mais os 5 favoritos, 6 jogos no total. Você escolhe no seu perfil."
       },
       "conectado": {
         "nome": "Conectado",
-        "regra": "2 ou mais contas vinculadas por login."
+        "regra": "2 ou mais contas vinculadas por login.",
+        "detalhe": "Vincule 2 ou mais contas por login (Discord, Steam e outras). Contas informadas só digitando o UID não contam."
       },
       "viciado": {
         "nome": "Viciado em Gacha",
-        "regra": "Desejos no histórico, somando todos os jogos."
+        "regra": "Desejos no histórico, somando todos os jogos.",
+        "detalhe": "Soma os desejos do histórico de gacha importado, de todos os jogos juntos. O que veio de arquivo também conta. Seu histórico privado conta para você; para quem visita, só o público."
       },
       "arquivista": {
         "nome": "Arquivista",
-        "regra": "Um histórico de gacha importado."
+        "regra": "Um histórico de gacha importado.",
+        "detalhe": "Importe o histórico de desejos de qualquer jogo gacha, direto do jogo ou de outra plataforma, como o Paimon.moe."
       },
       "sortudo": {
         "nome": "Sortudo",
-        "regra": "Um 5★ com menos de 10 desejos desde o anterior."
+        "regra": "Um 5★ com menos de 10 desejos desde o anterior.",
+        "detalhe": "Consiga um 5★ com menos de 10 desejos desde o 5★ anterior no mesmo banner. O primeiro 5★ de cada banner não vale, porque o histórico pode estar cortado."
       },
       "persistente": {
         "nome": "Persistente",
-        "regra": "Um 5★ só depois de 80 desejos ou mais."
+        "regra": "Um 5★ só depois de 80 desejos ou mais.",
+        "detalhe": "Consiga um 5★ só depois de 80 desejos ou mais no mesmo banner. Aqui o primeiro 5★ do histórico também vale."
       }
     },
     "mostrarNoPerfil": "Mostrar no perfil",
     "mostrarBadge": "Mostrar a badge {nome} no perfil",
-    "erroAoSalvar": "Não deu para salvar. Tente de novo."
+    "erroAoSalvar": "Não deu para salvar. Tente de novo.",
+    "comoConseguir": "Como conseguir",
+    "vazio": "Nenhuma conquista ainda.",
+    "verTodas": "Ver todas as conquistas →",
+    "pagina": {
+      "titulo": "Conquistas",
+      "subtitulo": "Todas as conquistas do GAMEmora e como conseguir cada uma.",
+      "niveis": "Níveis",
+      "dicaVisitante": "Entre na sua conta para acompanhar o seu progresso em cada uma.",
+      "alcancada": "Alcançada",
+      "unica": "Badge única"
+    }
   },
   "Visitante": {
     "titulo": "Sua vida gamer num só lugar",
@@ -1311,6 +1373,10 @@
     "emAlta": "Em alta agora",
     "bemAvaliados": "Mais bem avaliados",
     "verCatalogo": "Ver catálogo",
+    "eyebrow": "Rede social para quem ama jogos",
+    "exemploHandle": "@exemplo",
+    "finalTexto": "É grátis e leva um minuto. Entre com o Discord ou com e-mail e senha.",
+    "todos": "Todos",
     "finalTitulo": "Pronto para montar o seu perfil?"
   },
   "Compartilhar": {
@@ -1341,9 +1407,44 @@
   },
   "Comunidade": {
     "titulo": "Comunidade",
+    "subtitulo": "Conversas sobre os jogos que você curte",
     "textoRotulo": "Sua publicação",
+    "tituloRotulo": "Título (opcional)",
+    "editorBarra": "Formatação do texto",
+    "editorNegrito": "Negrito",
+    "editorItalico": "Itálico",
+    "editorSublinhado": "Sublinhado",
+    "editorRiscado": "Riscado",
+    "editorPequeno": "Texto pequeno",
+    "editorMedio": "Texto médio",
+    "editorGrande": "Texto grande",
+    "editorCorVioleta": "Cor violeta",
+    "editorCorCiano": "Cor ciano",
+    "editorCorAgua": "Cor verde-água",
+    "editorSemCor": "Sem cor",
+    "editorCor": "Cor {cor}",
+    "editorOutraCor": "Outra cor",
+    "editorCorSeletor": "Escolher cor",
+    "editorCorRotulo": "Cor",
+    "editorHex": "Código da cor (hex)",
+    "editorTom": "Tom da cor",
+    "editorFechar": "Fechar",
+    "editorLista": "Lista com marcadores",
+    "editorListaNumerada": "Lista numerada",
+    "editorCitacao": "Citação",
     "textoExemplo": "No que você está pensando?",
     "maisJogo": "+ Jogo",
+    "icones": "Ícones",
+    "iconesBuscar": "Buscar ícone",
+    "iconesNenhum": "Esse jogo não tem ícones com esse nome.",
+    "iconesLista": "Ícones do jogo",
+    "iconesTodos": "Todos",
+    "iconesConquistas": "Conquistas",
+    "iconesDoJogoTipo": "Ícones do jogo",
+    "iconesLogos": "Logos",
+    "iconesPersonagem": "Personagens",
+    "iconesArma": "Armas",
+    "iconesSugeridos": "Ícones sugeridos",
     "tirarJogo": "Tirar {jogo}",
     "buscarJogo": "Buscar jogo pelo nome…",
     "nenhumJogo": "Nenhum jogo encontrado.",
@@ -1532,7 +1633,7 @@
   },
   "Pessoas": {
     "titulo": "Pessoas",
-    "entrarParaVer": "Entre para ver quem está no Memory Card.",
+    "entrarParaVer": "Entre para ver quem está no GAMEmora.",
     "entrar": "Entrar",
     "buscar": "Buscar",
     "buscarDica": "Nome ou @usuário",
@@ -1704,7 +1805,7 @@
   "Beta": {
     "selo": "Beta",
     "dica": "Versão de testes. Achou um problema? Conte pra gente.",
-    "aviso": "O Memory Card está em beta: algumas coisas ainda podem mudar ou falhar."
+    "aviso": "O GAMEmora está em beta: algumas coisas ainda podem mudar ou falhar."
   },
   "Noticias": {
     "selo": "Notícia",
@@ -1722,12 +1823,21 @@
       "ign": "Notícias e análises de jogos, filmes e séries.",
       "adrenaline": "Portal de tecnologia, hardware e jogos.",
       "canaltech": "A seção de jogos do Canaltech, portal de tecnologia."
-    }
+    },
+    "lerNoPortal": "Ler no portal"
   },
   "InicioDestaques": {
     "jogando": "{count, plural, one {# pessoa jogando} other {# pessoas jogando}}",
     "nota": "Nota {nota}",
     "aoVivo": "Ao vivo",
+    "continuarJogando": "Continuar jogando",
+    "amigosJogando": "{count, plural, one {# amigo jogando} other {# amigos jogando}}",
+    "faltamConquistas": "{count, plural, one {Falta # conquista para completar tudo.} other {Faltam # conquistas para completar tudo.}}",
+    "conquistasCompletas": "Todas as conquistas feitas. Está guardado.",
+    "conquistasFeitas": "{feitas} de {total} conquistas",
+    "vocePassouPor": "Você está jogando {jogo}.",
+    "horasJogadas": "{horas} h jogadas",
+    "novoNosDesejos": "Novo na sua lista de desejos",
     "seloEmAlta": "Em alta · nº {n}",
     "seloMelhor": "Mais bem avaliado",
     "verJogo": "Ver o jogo",
@@ -1780,5 +1890,53 @@
     "vazio": "Nenhum banner encontrado.",
     "semDados": "Ainda não temos os banners cadastrados.",
     "verMais": "Ver mais"
+  },
+  "AdminBanners": {
+    "titulo": "Banners",
+    "subtitulo": "Publique os banners que vieram da importação ou cadastre os próximos na mão.",
+    "rascunhos": "Rascunhos",
+    "rascunhosAjuda": "Vieram da importação e ainda não aparecem no site. Marque os que quer publicar.",
+    "semRascunhos": "Nenhum rascunho esperando.",
+    "marcarTodos": "Marcar todos",
+    "desmarcarTodos": "Desmarcar todos",
+    "publicarSelecionados": "Publicar selecionados ({n})",
+    "publicados": "No ar e recentes",
+    "publicadosAjuda": "Banners publicados que ainda estão valendo ou terminaram nas últimas duas semanas.",
+    "semPublicados": "Nenhum banner publicado.",
+    "novo": "Novo banner",
+    "editar": "Editar banner",
+    "editarBotao": "Editar",
+    "apagar": "Apagar",
+    "apagarPergunta": "Apagar este banner?",
+    "tirarDoAr": "Tirar do ar",
+    "publicar": "Publicar",
+    "manual": "Editado na mão",
+    "marcar": "Marcar {nome}",
+    "tirar": "Tirar {nome}",
+    "jogo": "Jogo",
+    "tipo": "Tipo",
+    "personagem": "Personagem",
+    "arma": "Arma",
+    "cone": "Cone de luz",
+    "destaque": "Destaque 5★",
+    "extras": "Outros em destaque (4★ e o segundo 5★ da arma)",
+    "buscarItem": "Buscar no catálogo…",
+    "nenhumItem": "Nenhum item encontrado. Atualize o catálogo na Administração.",
+    "nome": "Nome do banner",
+    "nomeDica": "Se vazio, usa o nome do destaque",
+    "versao": "Versão",
+    "inicio": "Início (UTC)",
+    "fim": "Fim (UTC)",
+    "publicarAgora": "Publicar agora",
+    "salvar": "Salvar",
+    "salvando": "Salvando...",
+    "cancelar": "Cancelar",
+    "salvo": "Banner salvo!",
+    "erro": "Não foi possível concluir. Tente de novo.",
+    "erroExiste": "Já existe um banner igual (mesmo jogo, tipo, dia de início e destaque).",
+    "erroInvalido": "Confira os campos: o destaque e as datas são obrigatórios e o fim vem depois do início.",
+    "publicadoMsg": "Publicado!",
+    "despublicadoMsg": "Banner tirado do ar.",
+    "apagadoMsg": "Banner apagado."
   }
 }

@@ -1,8 +1,8 @@
 import { classeDaBordaDeAvatar } from "@/lib/bordas-de-avatar";
 
 const TAMANHOS = {
-  grande: "size-24 rounded-2xl text-4xl md:size-28",
-  medio: "size-12 rounded-xl text-xl",
+  grande: "size-24 rounded-[28px] text-4xl md:size-[116px] md:rounded-[34px] md:text-5xl",
+  medio: "size-12 rounded-[14px] text-xl",
   pequeno: "size-10 rounded-xl text-xl",
 } as const;
 
@@ -33,7 +33,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`${classes} flex items-center justify-center bg-primaria font-display font-bold text-sobre-primaria`}
+      className={`${classes} flex items-center justify-center bg-linear-to-br from-[#8E5BFF] to-[#FF4D9A] font-display text-white`}
     >
       {nome.trim().charAt(0).toUpperCase()}
     </span>

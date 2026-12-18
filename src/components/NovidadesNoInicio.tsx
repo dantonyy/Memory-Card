@@ -1,3 +1,4 @@
+import { classeCartao } from "./ui/estilos";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { linhasDaNovidade } from "@/lib/novidades";
 import { prisma } from "@/lib/prisma";
@@ -74,7 +75,7 @@ export async function NovidadesNoInicio() {
   return (
     <section
       aria-labelledby="novidades-titulo"
-      className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
+      className={`flex flex-col gap-3 ${classeCartao}`}
     >
       <div className="flex flex-col gap-1">
         <h2 id="novidades-titulo" className="font-display text-lg font-bold">

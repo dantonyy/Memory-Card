@@ -15,7 +15,13 @@ export default function PerfilPublicoPage({
 }) {
   return (
     <TransicaoPagina>
-      <main className="pagina flex flex-col gap-6">
+      <main className="pagina relative flex flex-col gap-6">
+        {/* Brilho avermelhado atrás do cabeçalho (some para baixo e para os lados) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-[380px] bg-[radial-gradient(70%_100%_at_60%_0%,rgba(190,30,70,.4),transparent_70%),linear-gradient(180deg,rgba(120,20,40,.25),transparent)]"
+        />
+
         {/* Fundo da janela inteira (a capa escolhida pela pessoa) */}
         <Suspense fallback={null}>
           <CapaDoPerfil params={params} />

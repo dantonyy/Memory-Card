@@ -41,7 +41,7 @@ export async function MeusSeguidores() {
       <div className="flex flex-col gap-1">
         <h2
           id="meus-seguidores-titulo"
-          className="font-display text-lg font-bold"
+          className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
         >
           {t("seguidoresTitulo")}
         </h2>
@@ -51,7 +51,7 @@ export async function MeusSeguidores() {
       {seguidores.length === 0 ? (
         <p className="text-sm text-texto-suave">{t("semSeguidores")}</p>
       ) : (
-        <ul className="divide-y divide-borda rounded-2xl bg-cartao-2">
+        <ul className="divide-y divide-luz overflow-hidden rounded-2xl border border-luz bg-white/5">
           {seguidores.map(({ follower }) => (
             <li key={follower.id} className="flex items-center gap-3 p-4">
               <Avatar

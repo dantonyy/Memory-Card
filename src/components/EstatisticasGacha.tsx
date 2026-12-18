@@ -59,8 +59,8 @@ export async function EstatisticasGacha({
   });
 
   const cabecalho = (
-    <header className="flex min-w-0 flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
-      <h1 className="font-display text-2xl font-bold">{t("titulo")}</h1>
+    <header className="flex min-w-0 flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-6">
+      <h1 className="font-display text-2xl">{t("titulo")}</h1>
       <p className="text-sm text-texto-suave">
         {t("subtitulo", {
           jogo: NOME_DO_JOGO[codigoDoJogo],
@@ -94,7 +94,7 @@ export async function EstatisticasGacha({
       {cabecalho}
       <div className="flex min-w-0 flex-col gap-6">
         {quantosDesejos === 0 ? (
-          <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+          <p className="vidro rounded-[20px] border border-luz p-5 text-sm text-texto-suave">
             {souEu
               ? `${t("semHistorico")} ${t("semHistoricoDono")}`
               : t("semHistorico")}

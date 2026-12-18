@@ -24,10 +24,10 @@ export function AbasDeAtividades({
             type="button"
             aria-pressed={ativa === aba.chave}
             onClick={() => setAtiva(aba.chave)}
-            className={`h-10 shrink-0 rounded-full px-3.5 font-display text-sm font-bold whitespace-nowrap ${
+            className={`flex min-h-11 shrink-0 items-center rounded-full px-[15px] text-[13px] font-semibold whitespace-nowrap md:min-h-[34px] ${
               ativa === aba.chave
-                ? "bg-primaria text-sobre-primaria"
-                : "border border-borda text-texto"
+                ? "bg-texto text-fundo"
+                : "vidro border border-luz text-texto"
             }`}
           >
             {aba.rotulo}

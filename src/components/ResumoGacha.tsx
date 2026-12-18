@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-import { Carregando } from "./Carregando";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
@@ -24,23 +22,17 @@ import {
 } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
+import { Suspense } from "react";
+import { Carregando } from "./Carregando";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
 import { DetalhesGachaGenshin } from "./DetalhesGachaGenshin";
+import { HistoricoExpansivel } from "./HistoricoExpansivel";
 import { IconeDoItem } from "./IconeDoItem";
 import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
 import { SemHistoricoDoGenshin } from "./SemHistoricoDoGenshin";
 
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
-
-// Verde só para quem ganhou o 50/50, vermelho para quem perdeu; o resto é neutro
-const COR_DO_RESULTADO: Record<ResultadoDoCinco, string> = {
-  ganhou: "text-menta",
-  perdeu: "text-perigo",
-  garantido: "text-texto",
-  indeterminado: "text-texto-suave",
-  "sem-disputa": "text-texto-suave",
-};
 
 export async function ResumoGacha({
   params,
@@ -157,29 +149,30 @@ export async function ResumoGacha({
     ];
   });
 
-  // Último 5★ de todos os banners
-  const ultimo =
-    e.porBanner
-      .flatMap((banner) =>
-        banner.cincoEstrelas.map((cinco) => ({ ...cinco, banner })),
-      )
-      .sort((a, b) => b.pulledAt.getTime() - a.pulledAt.getTime())[0] ?? null;
+  // Os três últimos 5★ de todos os banners, do mais novo para o mais antigo
+  const ultimos = e.porBanner
+    .flatMap((banner) =>
+      banner.cincoEstrelas.map((cinco) => ({ ...cinco, banner })),
+    )
+    .sort((a, b) => b.pulledAt.getTime() - a.pulledAt.getTime())
+    .slice(0, 3);
 
-  let blocoDoUltimo = null;
-  if (ultimo) {
+  const relativoEm = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
+  const linhasDosUltimos = ultimos.map((ultimo) => {
     const nomeDoItem = ultimo.nome ?? ultimo.itemId;
     const dados = icones.get(chaveDoNome(nomeDoItem));
     const dias = Math.max(
       0,
       Math.floor((Date.now() - ultimo.pulledAt.getTime()) / 86_400_000),
     );
-    const relativo = new Intl.RelativeTimeFormat(locale, {
-      numeric: "auto",
-    }).format(-dias, "day");
     const resultado = textoDoResultado(ultimo.resultado);
 
-    blocoDoUltimo = (
-      <div className="flex items-center gap-3">
+    return (
+      <li
+        key={`${ultimo.banner.bannerType}-${ultimo.pulledAt.getTime()}-${ultimo.itemId}`}
+        className="flex items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
+      >
         <IconeDoItem
           nome={nomeDoItem}
           iconPath={dados?.iconPath ?? null}
@@ -192,32 +185,29 @@ export async function ResumoGacha({
               ? "Weapon"
               : "Character")
           }
-          tamanho="medio"
         />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-semibold">{nomeDoItem}</span>
-          <span className="text-xs text-texto-suave">
-            {[relativo, nomeDoBanner(ultimo.banner)]
+          <span className="truncate text-[13px] font-semibold">
+            {nomeDoItem}
+          </span>
+          <span className="text-[11px] text-texto-suave">
+            {[
+              relativoEm.format(-dias, "day"),
+              nomeDoBanner(ultimo.banner),
+              tHistorico("noDesejo", { n: ultimo.pity }),
+            ]
               .filter(Boolean)
               .join(" · ")}
           </span>
-          <span className="text-xs text-texto-suave">
-            {resultado && (
-              <>
-                <span
-                  className={`font-semibold ${COR_DO_RESULTADO[ultimo.resultado]}`}
-                >
-                  {resultado}
-                </span>
-                {" · "}
-              </>
-            )}
-            {tHistorico("noDesejo", { n: ultimo.pity })}
-          </span>
         </div>
-      </div>
+        {resultado && (
+          <span className="ml-auto inline-flex h-[22px] shrink-0 items-center rounded-full border border-primaria-clara/30 bg-primaria/20 px-[9px] text-[11px] font-bold text-primaria-clara">
+            {resultado}
+          </span>
+        )}
+      </li>
     );
-  }
+  });
 
   const personagem = e.porBanner.find((b) => b.tipo === "personagem");
   const { ganhos, perdidos, taxa } = resumirCinquenta(personagem);
@@ -229,9 +219,9 @@ export async function ResumoGacha({
   return (
     <section className="flex flex-col gap-4">
       {sorte && (
-        <div className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+        <div className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-[18px]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-bold">
+            <h3 className="font-display text-xl">
               {t("sorteTituloJogo", { jogo: NOME_DO_JOGO[jogo] })}
             </h3>
             <span className="flex items-center gap-1.5 text-xs text-texto-suave">
@@ -272,16 +262,16 @@ export async function ResumoGacha({
         </div>
       )}
 
-      <div className="flex flex-col gap-5 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+      <div className="flex flex-col gap-5 vidro rounded-[20px] border border-luz p-4 md:p-[18px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-xl font-bold">
+          <h3 className="font-display text-xl">
             {NOME_DO_JOGO[jogo]}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
             {jogo !== "ZZZ" && jogo !== "WUWA" && (
               <Link
                 href={{ pathname: "/banners", query: { jogo } }}
-                className="text-sm font-semibold text-primaria"
+                className="text-sm font-semibold text-primaria-clara"
               >
                 {t("verBanners")}
               </Link>
@@ -293,12 +283,6 @@ export async function ResumoGacha({
                 rotulo={NOME_DO_JOGO[jogo]}
               />
             )}
-            <Link
-              href={`/u/${usuario}/gacha/${jogo.toLowerCase()}`}
-              className="text-sm font-semibold text-primaria"
-            >
-              {t("verHistorico")}
-            </Link>
           </div>
         </div>
 
@@ -315,7 +299,7 @@ export async function ResumoGacha({
                   <div key={barra.chave} className="flex flex-col gap-1">
                     <div className="flex items-baseline justify-between text-sm">
                       <span>{barra.nome}</span>
-                      <span className="font-display font-bold">
+                      <span className="font-display">
                         {barra.atual} / {barra.maximo}
                       </span>
                     </div>
@@ -325,10 +309,10 @@ export async function ResumoGacha({
                       aria-valuemin={0}
                       aria-valuemax={barra.maximo}
                       aria-valuenow={Math.min(barra.atual, barra.maximo)}
-                      className="h-3 overflow-hidden rounded-full bg-cartao-2"
+                      className="h-2 overflow-hidden rounded-full bg-white/[.18]"
                     >
                       <div
-                        className="h-full rounded-full bg-primaria"
+                        className="h-full rounded-full bg-linear-to-r from-primaria-clara to-white"
                         style={{ width: `${largura}%` }}
                       />
                     </div>
@@ -344,73 +328,49 @@ export async function ResumoGacha({
           </div>
         )}
 
-        <div className="grid gap-4 border-t border-borda pt-4 md:grid-cols-2 md:items-center">
-          <div className="flex flex-col gap-2">
-            <p className={classeDoRotulo}>{t("ultimoCinco")}</p>
-            {blocoDoUltimo ?? (
-              <p className="text-sm text-texto-suave">{t("semCinco")}</p>
-            )}
-          </div>
-
-          {personagem && (
-            <div className="flex flex-col gap-2">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-cartao-2 p-3">
-                  <p className="font-display text-2xl font-bold">{ganhos}</p>
-                  <p className="text-xs text-texto-suave">{t("ganhos")}</p>
-                </div>
-                <div className="rounded-xl bg-cartao-2 p-3">
-                  <p className="font-display text-2xl font-bold">{perdidos}</p>
-                  <p className="text-xs text-texto-suave">{t("perdidos")}</p>
-                </div>
-                <div className="rounded-xl bg-cartao-2 p-3">
-                  <p className="font-display text-2xl font-bold">
-                    {taxa === null ? "—" : `${taxa}%`}
-                  </p>
-                  <p className="text-xs text-texto-suave">{t("vitoria")}</p>
-                </div>
+        {personagem && (
+          <div className="flex flex-col gap-2 border-t border-luz pt-4">
+            <div className="grid grid-cols-3 gap-2 text-center md:max-w-md">
+              <div className="rounded-[14px] bg-white/5 p-3">
+                <p className="font-display text-2xl">{ganhos}</p>
+                <p className="text-xs text-texto-suave">{t("ganhos")}</p>
               </div>
-              <p className="text-xs text-texto-suave">{t("ajuda5050")}</p>
+              <div className="rounded-[14px] bg-white/5 p-3">
+                <p className="font-display text-2xl">{perdidos}</p>
+                <p className="text-xs text-texto-suave">{t("perdidos")}</p>
+              </div>
+              <div className="rounded-[14px] bg-white/5 p-3">
+                <p className="font-display text-2xl">
+                  {taxa === null ? "—" : `${taxa}%`}
+                </p>
+                <p className="text-xs text-texto-suave">{t("vitoria")}</p>
+              </div>
             </div>
-          )}
-        </div>
+            <p className="text-xs text-texto-suave">{t("ajuda5050")}</p>
+          </div>
+        )}
 
         {/* Quem já tem histórico também traz os saltos novos por aqui */}
         {souEu && <ImportadorDeHistorico accountId={conta.id} jogo={jogo} />}
       </div>
-      <details className="group flex flex-col gap-4">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-cartao bg-cartao p-4 shadow-suave md:px-6 [&::-webkit-details-marker]:hidden">
-          <span className="flex flex-col">
-            <span className="font-display text-lg font-bold">
-              {t("detalhesTitulo")}
-            </span>
-            <span className="text-xs text-texto-suave">
-              {t("detalhesAjuda")}
-            </span>
-          </span>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="shrink-0 transition-transform group-open:rotate-180"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </summary>
-        <Suspense
-          fallback={
-            <Carregando />
-          }
-        >
+      <HistoricoExpansivel
+        rotuloAbrir={t("historicoVerCompleto")}
+        rotuloFechar={t("historicoRecolher")}
+        resumo={
+          <>
+            <h3 className="font-display text-[17px]">{t("detalhesTitulo")}</h3>
+            {linhasDosUltimos.length > 0 ? (
+              <ul className="flex flex-col gap-2">{linhasDosUltimos}</ul>
+            ) : (
+              <p className="text-sm text-texto-suave">{t("semCinco")}</p>
+            )}
+          </>
+        }
+      >
+        <Suspense fallback={<Carregando />}>
           <DetalhesGachaGenshin contaId={conta.id} jogo={jogo} />
         </Suspense>
-      </details>
+      </HistoricoExpansivel>
     </section>
   );
 }

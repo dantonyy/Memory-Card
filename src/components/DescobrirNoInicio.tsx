@@ -1,16 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import {
-  buscarEmBreve,
-  buscarIndiesLancados,
-  buscarMaisAvaliadosLancados,
-  buscarMaisEsperadosLancados,
-  buscarNovosJogos,
-} from "@/lib/jogos";
+import { buscarEmBreve, buscarNovosJogos } from "@/lib/jogos";
 import { AbasDeDescobrir } from "./AbasDeDescobrir";
 import { CartaoJogo } from "./CartaoJogo";
 
-const POR_ABA = 10;
+const POR_ABA = 12;
 
 // Se uma lista falhar (o IGDB fora do ar, por exemplo), só ela some
 async function ou<T>(promessa: Promise<T[]>): Promise<T[]> {
@@ -21,24 +15,19 @@ async function ou<T>(promessa: Promise<T[]>): Promise<T[]> {
   }
 }
 
-// Fileira de capas com abas: lançamentos, em breve e os mais esperados, avaliados e indies
+// "Novos jogos" (canvas Aurora): fileira de capas com a data, com duas abas:
+// os lançamentos recentes e os que vêm aí. As outras listas ficam na página Jogos.
 export async function DescobrirNoInicio() {
   const t = await getTranslations("Inicio");
 
-  const [lancados, emBreve, esperados, avaliados, indies] = await Promise.all([
+  const [lancados, emBreve] = await Promise.all([
     ou(buscarNovosJogos(POR_ABA)),
     ou(buscarEmBreve(POR_ABA)),
-    ou(buscarMaisEsperadosLancados(POR_ABA)),
-    ou(buscarMaisAvaliadosLancados(POR_ABA)),
-    ou(buscarIndiesLancados(POR_ABA)),
   ]);
 
   const listas = [
     { chave: "lancamentos", rotulo: t("lancamentos"), jogos: lancados },
     { chave: "embreve", rotulo: t("emBreve"), jogos: emBreve },
-    { chave: "esperados", rotulo: t("abaEsperados"), jogos: esperados },
-    { chave: "avaliados", rotulo: t("abaAvaliados"), jogos: avaliados },
-    { chave: "indie", rotulo: t("abaIndie"), jogos: indies },
   ].filter((lista) => lista.jogos.length > 0);
 
   if (listas.length === 0) return null;
@@ -53,15 +42,15 @@ export async function DescobrirNoInicio() {
   }));
 
   return (
-    <section
-      aria-labelledby="descobrir-titulo"
-      className="rounded-cartao bg-cartao p-3.5 md:p-5"
-    >
-      <div className="flex items-baseline justify-between">
-        <h2 id="descobrir-titulo" className="font-display text-xl font-bold">
-          {t("descobrir")}
+    <section aria-labelledby="novos-jogos-titulo" className="flex min-w-0 flex-col">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="novos-jogos-titulo" className="font-display text-[22px]">
+          {t("novosJogos")}
         </h2>
-        <Link href="/jogos" className="text-sm font-bold text-primaria-clara">
+        <Link
+          href="/jogos"
+          className="shrink-0 text-[13px] font-semibold text-primaria-clara hover:underline"
+        >
           {t("verMais")}
         </Link>
       </div>

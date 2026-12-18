@@ -29,9 +29,9 @@ export async function LateralDaComunidade({
         .map((grupo) => (
           <section
             key={grupo.titulo}
-            className="min-w-0 rounded-cartao bg-cartao p-4 shadow-suave"
+            className="vidro min-w-0 rounded-[20px] border border-luz p-4"
           >
-            <h2 className="font-display text-base font-bold">{grupo.titulo}</h2>
+            <h2 className="font-display text-[17px]">{grupo.titulo}</h2>
             <ul className="mt-3 flex gap-3 overflow-x-auto p-1 lg:grid lg:grid-cols-3 lg:overflow-visible">
               {grupo.jogos.map((jogo) => {
                 const ativo = jogo.slug === escolhido;
@@ -48,8 +48,8 @@ export async function LateralDaComunidade({
                       className="flex flex-col gap-1"
                     >
                       <span
-                        className={`relative block aspect-[3/4] overflow-hidden rounded-xl bg-cartao-2 ${
-                          ativo ? "ring-2 ring-primaria" : ""
+                        className={`relative block aspect-[3/4] overflow-hidden rounded-[14px] border border-luz bg-cartao-2 ${
+                          ativo ? "ring-2 ring-primaria-clara" : ""
                         }`}
                       >
                         {jogo.coverImageId && (

@@ -82,29 +82,31 @@ export function PrivacidadeDaConta() {
       <div className="flex flex-col gap-1">
         <h2
           id="privacidade-titulo"
-          className="font-display text-lg font-bold"
+          className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
         >
           {t("secao")}
         </h2>
         <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {linhas.map((linha) => {
           const ligado = escolhas?.[linha.campo] ?? true;
           return (
             <li
               key={linha.campo}
-              className="flex items-center justify-between gap-4 rounded-xl border border-borda bg-cartao p-4"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-white/[.07] bg-white/[.04] px-4 py-3"
             >
-              <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <span
                   id={`privacidade-${linha.campo}`}
-                  className="text-sm font-semibold"
+                  className="text-sm font-bold"
                 >
                   {linha.titulo}
                 </span>
-                <span className="text-sm text-texto-suave">{linha.ajuda}</span>
+                <span className="text-xs leading-snug text-texto-suave">
+                  {linha.ajuda}
+                </span>
               </div>
 
               <button
@@ -118,13 +120,15 @@ export function PrivacidadeDaConta() {
               >
                 <span
                   aria-hidden="true"
-                  className={`relative h-6 w-11 rounded-full transition-colors ${
-                    ligado ? "bg-primaria" : "bg-borda"
+                  className={`relative h-[26px] w-[46px] rounded-full transition-colors ${
+                    ligado
+                      ? "bg-linear-to-r from-[#7B3CFF] to-[#B04BFF]"
+                      : "bg-white/[.14]"
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 size-5 rounded-full bg-white transition-all ${
-                      ligado ? "left-[22px]" : "left-0.5"
+                    className={`absolute top-[3px] size-5 rounded-full bg-white transition-all ${
+                      ligado ? "left-[23px]" : "left-[3px]"
                     }`}
                   />
                 </span>
@@ -135,7 +139,7 @@ export function PrivacidadeDaConta() {
       </ul>
 
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {t("erro")}
         </p>
       )}

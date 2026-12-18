@@ -1,4 +1,4 @@
-# Pendências do Memory Card
+# Pendências do GAMEmora
 
 Última revisão: 2026-12-12.
 
@@ -16,7 +16,7 @@ verificado. O que foi concluído sai daqui e fica registrado em `visao.md` (deci
    esquerda (`CabecalhoDoPerfil.tsx`)
 2. **Identidade visual (urgente).** Definir logo, nome, paleta e fontes. Depois: ajustar as
    5 cores do site (ponto 4 da lista pós-Vercel) para remeterem à identidade, e atualizar
-   `design.md` e as instruções do Claude Project (ainda falam em GAMEmora e direção A)
+   `design.md` e as instruções do Claude Project (ainda falam na direção A; o nome GAMEmora já está certo)
 3. **Estatísticas do site:** os números públicos da tela inicial e a foto diária já estão
    feitos (ver a seção "Estatísticas e crescimento do site" abaixo). Falta o painel interno
    com o gráfico de crescimento e as métricas de acessos e dispositivos (Vercel Web
@@ -335,7 +335,7 @@ Tela restrita (ex.: `/admin/estatisticas`), liberada só para a sua conta. Candi
       também no celular
 - [ ] Testar o `SETUP.md` do zero no notebook (clonar, instalar, banco, `.env`, importar,
       catálogo do gacha)
-- [ ] Atualizar as instruções do Claude Project: ainda falam em GAMEmora e direção A.
+- [ ] Atualizar as instruções do Claude Project: ainda falam na direção A (o nome GAMEmora já está certo) e a direção hoje é Fogueira.
       Incluir a regra "abrir os arquivos no VS Code" e a preferência de commits sem
       atribuição
 - [ ] Aviso de CRLF do Git no Windows: avaliar um `.gitattributes`

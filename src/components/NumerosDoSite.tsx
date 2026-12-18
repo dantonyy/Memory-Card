@@ -33,18 +33,18 @@ export async function NumerosDoSite() {
   ];
 
   return (
-    <section aria-labelledby="numeros-do-site-titulo" className="mt-6">
-      <h2 id="numeros-do-site-titulo" className="font-display text-2xl">
+    <section aria-labelledby="numeros-do-site-titulo">
+      <h2 id="numeros-do-site-titulo" className="font-display text-[22px]">
         {t("titulo")}
       </h2>
-      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <dl className="mt-3.5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {itens.map((item) => (
           <div
             key={item.rotulo}
-            className="flex flex-col-reverse rounded-cartao bg-cartao px-4 py-4 shadow-suave"
+            className="vidro flex flex-col-reverse rounded-[20px] border border-luz px-4 py-4"
           >
             <dt className="text-xs text-texto-suave">{item.rotulo}</dt>
-            <dd className={`font-display text-2xl font-bold ${item.cor}`}>
+            <dd className={`font-display text-2xl ${item.cor}`}>
               {item.valor}
             </dd>
           </div>

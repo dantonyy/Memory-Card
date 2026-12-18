@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { classesDoBotao } from "./ui/Botao";
 import { ImportarDoPaimon } from "./ImportarDoPaimon";
 import { ImportarDoStarRailStation } from "./ImportarDoStarRailStation";
 import { ImportarDoWuwaTracker } from "./ImportarDoWuwaTracker";
@@ -31,10 +32,8 @@ type Sessao = {
   expiraEm: number;
 };
 
-const classeDoBotao =
-  "h-10 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto disabled:opacity-60";
-const classeDoBotaoNoPainel =
-  "h-10 rounded-full bg-cartao px-4 text-sm font-semibold text-texto disabled:opacity-60";
+const classeDoBotao = `${classesDoBotao({ variante: "secundario" })} disabled:opacity-60`;
+const classeDoBotaoNoPainel = classeDoBotao;
 
 export function ImportadorDeHistorico({
   accountId,
@@ -280,8 +279,8 @@ export function ImportadorDeHistorico({
   const deuErro = estado?.status === "FAILED" || venceu;
 
   return (
-    <div className="flex flex-col gap-3 rounded-cartao bg-cartao-2 p-4">
-      <h3 className="font-display text-lg font-bold">{t("importarTitulo")}</h3>
+    <div className="flex flex-col gap-3 rounded-[20px] border border-white/10 bg-white/5 p-4">
+      <h3 className="font-display text-lg">{t("importarTitulo")}</h3>
 
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm">
         <li>
@@ -348,12 +347,12 @@ export function ImportadorDeHistorico({
             else fechar();
           }}
           aria-labelledby="titulo-importacao"
-          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-cartao border border-borda bg-cartao p-6 text-texto shadow-suave backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+          className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[24px] border border-luz bg-fundo/90 p-6 text-texto backdrop-blur-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
         >
           <div className="flex flex-col gap-5">
             <h2
               id="titulo-importacao"
-              className="font-display text-xl font-bold"
+              className="font-display text-xl"
             >
               {t("importarModalTitulo")}
             </h2>
@@ -392,14 +391,14 @@ export function ImportadorDeHistorico({
                 >
                   <span
                     aria-hidden="true"
-                    className="size-5 shrink-0 animate-spin rounded-full border-2 border-borda border-t-primaria motion-reduce:animate-none"
+                    className="size-5 shrink-0 animate-spin rounded-full border-2 border-white/20 border-t-primaria-clara motion-reduce:animate-none"
                   />
                   {t("importarModalInstrucao")}
                 </p>
                 <p className="text-xs font-bold tracking-wide text-texto-suave uppercase">
                   {t("importarComandoRotulo")}
                 </p>
-                <code className="block rounded-lg bg-cartao-2 p-3 text-xs break-all select-all">
+                <code className="block rounded-[14px] bg-white/5 p-3 text-xs break-all select-all">
                   {sessao.comando}
                 </code>
                 <p className="text-xs text-texto-suave">
@@ -416,9 +415,9 @@ export function ImportadorDeHistorico({
               >
                 <span
                   aria-hidden="true"
-                  className="size-12 animate-spin rounded-full border-4 border-borda border-t-primaria motion-reduce:animate-none"
+                  className="size-12 animate-spin rounded-full border-4 border-white/20 border-t-primaria-clara motion-reduce:animate-none"
                 />
-                <p className="font-display text-4xl font-bold tabular-nums">
+                <p className="font-display text-4xl tabular-nums">
                   {(estado?.pullsRead ?? 0).toLocaleString()}
                 </p>
                 <p className="text-sm font-semibold">

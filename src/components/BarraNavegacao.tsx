@@ -10,7 +10,6 @@ import { IconePixel, type NomeIcone } from "./IconePixel";
 const itens: { href: string; chave: string; icone: NomeIcone }[] = [
   { href: "/", chave: "inicio", icone: "inicio" },
   { href: "/jogos", chave: "jogos", icone: "jogos" },
-  { href: "/registrar", chave: "registrar", icone: "mais" },
   { href: "/comunidade", chave: "comunidade", icone: "comunidade" },
   { href: "/perfil", chave: "perfil", icone: "perfil" },
 ];
@@ -44,12 +43,19 @@ export function guardarSecao(href: string) {
   window.dispatchEvent(new Event(EVENTO_DA_SECAO));
 }
 
+// Seção lembrada na aba (a barra lateral do computador também usa)
+export function useSecaoLembrada() {
+  return useSyncExternalStore(assinar, lerSecao, () => null);
+}
+
 export function BarraNavegacao() {
   const t = useTranslations("Navegacao");
   const caminho = usePathname();
 
   // No servidor não há memória da aba: o primeiro desenho usa null
-  const lembrada = useSyncExternalStore(assinar, lerSecao, () => null);
+  const guardada = useSecaoLembrada();
+  // O celular não tem item "Biblioteca": a aba dela é do Perfil
+  const lembrada = guardada === "/biblioteca" ? "/perfil" : guardada;
 
   // Páginas que não são uma seção do menu: a de um jogo e a de um perfil
   const ehPaginaSecundaria =
@@ -61,9 +67,9 @@ export function BarraNavegacao() {
         item.href === "/" ? caminho === "/" : caminho.startsWith(item.href),
       )?.href;
 
-  // Em qualquer seção "de verdade", guarda qual é (Registrar é uma ação, não conta)
+  // Em qualquer seção "de verdade", guarda qual é
   useEffect(() => {
-    if (!ehPaginaSecundaria && hrefDaRota && hrefDaRota !== "/registrar") {
+    if (!ehPaginaSecundaria && hrefDaRota) {
       guardarSecao(hrefDaRota);
     }
   }, [ehPaginaSecundaria, hrefDaRota]);
@@ -74,12 +80,11 @@ export function BarraNavegacao() {
   return (
     <nav
       aria-label={t("principal")}
-      className="fixed inset-x-3 bottom-4 z-40 rounded-full bg-cartao-2 p-1.5 shadow-[0_8px_24px_var(--sombra)] md:hidden"
+      className="vidro fixed inset-x-3 bottom-4 z-40 rounded-full p-1.5 shadow-[0_8px_24px_var(--sombra)] md:hidden"
     >
-      <ul className="grid grid-cols-5 gap-0.5">
+      <ul className="grid grid-cols-4 gap-0.5">
         {itens.map((item) => {
           const ativo = item.href === hrefAtivo;
-          const acao = item.href === "/registrar";
 
           return (
             <li key={item.href}>
@@ -89,9 +94,7 @@ export function BarraNavegacao() {
                 className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-full text-[10px] ${
                   ativo
                     ? "bg-primaria font-bold text-sobre-primaria"
-                    : acao
-                      ? "border-[1.5px] border-primaria font-bold text-primaria-clara"
-                      : "font-semibold text-texto-suave"
+                    : "font-semibold text-texto-suave"
                 }`}
               >
                 <IconePixel nome={item.icone} tamanho={22} />

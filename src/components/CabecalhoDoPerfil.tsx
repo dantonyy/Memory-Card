@@ -11,6 +11,7 @@ import { NumerosDaBiblioteca } from "@/components/NumerosDaBiblioteca";
 import { SeloDeAmizade } from "@/components/SeloDeAmizade";
 import { SeloDeCargo } from "@/components/SeloDeCargo";
 import { Link } from "@/i18n/navigation";
+import { classesDoBotao } from "@/components/ui/Botao";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -111,7 +112,7 @@ export async function CabecalhoDoPerfil({
     );
 
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-cartao bg-cartao/80 p-4 backdrop-blur-md md:p-6 lg:p-5">
+    <section className="vidro flex min-w-0 flex-col gap-4 rounded-[20px] border border-luz p-5">
       {souEu && <MarcarSecaoPerfil />}
 
       {/* Só este bloco é centralizado: a janela dos destaques continua à esquerda */}
@@ -124,10 +125,10 @@ export async function CabecalhoDoPerfil({
         />
 
         <div className="flex w-full min-w-0 flex-col items-center gap-1">
-          <h1 className="max-w-full font-display text-2xl font-bold break-words">
+          <h1 className="mt-2 max-w-full font-display text-[30px] leading-tight break-words">
             {pessoa.name}
           </h1>
-          <p className="max-w-full text-sm break-words text-texto-suave">
+          <p className="max-w-full text-[13px] break-words text-texto-suave">
             @{arroba}
           </p>
           <SeloDeCargo papel={pessoa.papel} comTexto />
@@ -176,7 +177,7 @@ export async function CabecalhoDoPerfil({
           {souEu && (
             <Link
               href="/configuracoes"
-              className="flex min-h-11 items-center rounded-full border border-borda px-5 text-sm font-bold"
+              className={classesDoBotao({ variante: "secundario" })}
             >
               {t("editarPerfil")}
             </Link>
@@ -201,7 +202,7 @@ export async function CabecalhoDoPerfil({
             ) : (
               <Link
                 href="/entrar"
-                className="rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto"
+                className={classesDoBotao({ variante: "secundario" })}
               >
                 {t("entrarParaSeguir")}
               </Link>
@@ -211,7 +212,7 @@ export async function CabecalhoDoPerfil({
 
       {/* Biblioteca privada: só a própria pessoa vê os números */}
       {podeVer && (pessoa.libraryPublic || souEu) && (
-        <div className="border-t border-borda pt-4">
+        <div>
           <Suspense fallback={null}>
             <NumerosDaBiblioteca pessoaId={pessoa.id} />
           </Suspense>

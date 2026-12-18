@@ -198,11 +198,13 @@ export function Emblema({
   nivel,
   niveis,
   pequeno = false,
+  grande = false,
 }: {
   chave: ChaveDaConquista;
   nivel: number;
   niveis: number;
   pequeno?: boolean;
+  grande?: boolean;
 }) {
   const { fundo, desenho } = ARTES[chave];
   // Badge única não tem número; alcançada, ganha a borda dourada
@@ -213,7 +215,7 @@ export function Emblema({
     <svg
       viewBox="0 0 100 108"
       aria-hidden="true"
-      className={`shrink-0 ${pequeno ? "size-12" : "size-16"} ${
+      className={`shrink-0 ${pequeno ? "size-12" : grande ? "size-20" : "size-16"} ${
         nivel === 0 ? "opacity-40 grayscale" : ""
       }`}
     >

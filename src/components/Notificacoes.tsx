@@ -14,7 +14,12 @@ import { IconePixel } from "./IconePixel";
 
 // Sino do topo: pedidos para seguir que esperam resposta, respostas às suas
 // publicações e marcações com @.
-export function Notificacoes() {
+// "topo": o painel abre para baixo (celular). "barra": abre para a direita, na barra lateral.
+export function Notificacoes({
+  variante = "topo",
+}: {
+  variante?: "topo" | "barra";
+}) {
   const t = useTranslations("Notificacoes");
   const { data: sessao } = authClient.useSession();
   const pathname = usePathname();
@@ -99,13 +104,13 @@ export function Notificacoes() {
         aria-haspopup="dialog"
         aria-expanded={aberto}
         onClick={alternar}
-        className="relative flex size-10 items-center justify-center rounded-full bg-cartao text-texto shadow-suave"
+        className="relative flex size-11 items-center justify-center rounded-controle border border-luz bg-vidro text-texto backdrop-blur-xl"
       >
         <IconePixel nome="sino" tamanho={20} />
         {total > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primaria px-1 text-[11px] font-bold text-sobre-primaria"
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#be185d] px-1 text-[11px] font-bold text-white"
           >
             {total > 9 ? "9+" : total}
           </span>
@@ -116,7 +121,11 @@ export function Notificacoes() {
         <div
           role="dialog"
           aria-label={t("titulo")}
-          className="absolute top-full right-0 z-50 mt-3 w-72 rounded-cartao bg-cartao p-3 shadow-[0_12px_32px_var(--sombra)]"
+          className={`absolute z-50 w-72 rounded-cartao border border-luz bg-cartao p-3 shadow-[0_12px_32px_var(--sombra)] ${
+            variante === "barra"
+              ? "bottom-0 left-full ml-4"
+              : "top-full right-0 mt-3"
+          }`}
         >
           <p className="px-1 pb-2 text-sm font-semibold">{t("titulo")}</p>
 

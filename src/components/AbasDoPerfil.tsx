@@ -106,10 +106,10 @@ export async function AbasDoPerfil({
             href={item.href}
             scroll={false}
             aria-current={item.valor === ativa ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-semibold ${
+            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-bold ${
               item.valor === ativa
-                ? "bg-primaria text-sobre-primaria"
-                : "bg-cartao text-texto shadow-suave"
+                ? "bg-linear-to-b from-[#9B6BFF] to-[#7B3CFF] text-white shadow-[0_0_20px_rgba(139,92,246,.45)]"
+                : "vidro border border-luz text-[#E2DDF5] hover:border-primaria-clara"
             }`}
           >
             {item.texto}

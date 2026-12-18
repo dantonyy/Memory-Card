@@ -21,10 +21,10 @@ export function LinhaDeJogo({
           alt=""
           width={34}
           height={46}
-          className="h-[46px] w-[34px] shrink-0 rounded-md object-cover"
+          className="h-[46px] w-[34px] shrink-0 rounded-selo object-cover"
         />
       ) : (
-        <span className="h-[46px] w-[34px] shrink-0 rounded-md bg-cartao-2" />
+        <span className="h-[46px] w-[34px] shrink-0 rounded-selo bg-cartao-2" />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{jogo.title}</span>

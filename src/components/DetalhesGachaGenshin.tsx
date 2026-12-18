@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { ComAjuda } from "@/components/ComAjuda";
 import { IconeDoItem } from "@/components/IconeDoItem";
 import { ListaComModal } from "@/components/ListaComModal";
 import {
@@ -27,24 +28,27 @@ import { prisma } from "@/lib/prisma";
 const PITY_DO_QUATRO = 10;
 
 const classeDoCartao =
-  "flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave";
+  "vidro flex flex-col gap-3 rounded-[20px] border border-luz p-4 md:p-[18px]";
 const classeDoRotulo =
-  "text-xs font-bold tracking-wide text-texto-suave uppercase";
+  "text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase";
 
 function CartaoDeNumero({
   rotulo,
   valor,
   ajuda,
+  explicar,
 }: {
   rotulo: string;
   valor: string;
   ajuda: string;
+  explicar: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-cartao bg-cartao p-4 shadow-suave">
-      <p className={classeDoRotulo}>{rotulo}</p>
-      <p className="font-display text-2xl leading-tight font-bold">{valor}</p>
-      <p className="text-xs text-texto-suave">{ajuda}</p>
+    <div className="flex flex-col gap-1 vidro rounded-[20px] border border-luz p-4">
+      <ComAjuda ajuda={<p>{ajuda}</p>} rotuloDoBotao={explicar}>
+        <p className={classeDoRotulo}>{rotulo}</p>
+      </ComAjuda>
+      <p className="font-display text-2xl leading-tight">{valor}</p>
     </div>
   );
 }
@@ -54,30 +58,33 @@ function BarraDePity({
   atual,
   maximo,
   ajuda,
+  explicar,
 }: {
   rotulo: string;
   atual: number;
   maximo: number;
   ajuda: string;
+  explicar: string;
 }) {
   const largura = maximo > 0 ? Math.min(100, (atual / maximo) * 100) : 0;
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm font-semibold">{rotulo}</p>
+      <ComAjuda ajuda={<p>{ajuda}</p>} rotuloDoBotao={explicar}>
+        <p className="text-sm font-semibold">{rotulo}</p>
+      </ComAjuda>
       <div
         role="progressbar"
         aria-label={rotulo}
         aria-valuemin={0}
         aria-valuemax={maximo}
         aria-valuenow={Math.min(atual, maximo)}
-        className="h-3 overflow-hidden rounded-full bg-cartao-2"
+        className="h-2 overflow-hidden rounded-full bg-white/[.18]"
       >
         <div
-          className="h-full rounded-full bg-primaria"
+          className="h-full rounded-full bg-linear-to-r from-primaria-clara to-white"
           style={{ width: `${largura}%` }}
         />
       </div>
-      <p className="text-xs text-texto-suave">{ajuda}</p>
     </div>
   );
 }
@@ -250,12 +257,13 @@ export async function DetalhesGachaGenshin({
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-bold">{t("visaoGeral")}</h2>
+        <h2 className="font-display text-2xl">{t("visaoGeral")}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <CartaoDeNumero
             rotulo={t("totalRotulo")}
             valor={numero.format(total)}
             ajuda={t("totalAjuda")}
+            explicar={t("explicar")}
           />
           <CartaoDeNumero
             rotulo={t("quatroRotulo")}
@@ -270,6 +278,7 @@ export async function DetalhesGachaGenshin({
                   ? t("ajudaQuatroWuwa")
                   : t("ajudaQuatro")
             }
+            explicar={t("explicar")}
           />
           <CartaoDeNumero
             rotulo={t("cincoRotulo")}
@@ -286,6 +295,7 @@ export async function DetalhesGachaGenshin({
                     ? t("ajudaCincoWuwa")
                     : t("ajudaCinco")
             }
+            explicar={t("explicar")}
           />
         </div>
       </section>
@@ -306,7 +316,7 @@ export async function DetalhesGachaGenshin({
           return (
             <section key={banner.bannerType} className={classeDoCartao}>
               <div className="flex flex-col gap-1">
-                <h2 className="font-display text-xl font-bold">
+                <h2 className="font-display text-xl">
                   {nomeDoBanner(banner)}
                 </h2>
                 <p className="text-xs text-texto-suave">
@@ -327,6 +337,7 @@ export async function DetalhesGachaGenshin({
                       ajuda={t("ajudaPityCinco", {
                         max: banner.pityMaximoCinco,
                       })}
+                      explicar={t("explicar")}
                     />
                   ) : (
                     <p className="text-sm font-semibold">
@@ -343,6 +354,7 @@ export async function DetalhesGachaGenshin({
                     atual={banner.pityAtualQuatro}
                     maximo={PITY_DO_QUATRO}
                     ajuda={t("ajudaPityQuatro", { max: PITY_DO_QUATRO })}
+                    explicar={t("explicar")}
                   />
                 </>
               )}
@@ -353,35 +365,44 @@ export async function DetalhesGachaGenshin({
                     <p className="text-sm font-semibold">{t("garantidoSim")}</p>
                   )}
                   {banner.garantidoAgora === false && chance !== null && (
-                    <p className="text-sm font-semibold">
-                      {t("garantidoNao", { chance })}
-                    </p>
+                    <>
+                      {!ehHsr && !ehZzz && !ehWuwa && banner.tipo === "personagem" ? (
+                        <ComAjuda
+                          ajuda={<p>{t("ajudaRadiance")}</p>}
+                          rotuloDoBotao={t("explicar")}
+                        >
+                          <p className="text-sm font-semibold">
+                            {t("garantidoNao", { chance })}
+                          </p>
+                        </ComAjuda>
+                      ) : (
+                        <p className="text-sm font-semibold">
+                          {t("garantidoNao", { chance })}
+                        </p>
+                      )}
+                    </>
                   )}
                   {banner.garantidoAgora === null && (
                     <p className="text-sm font-semibold">
                       {t("garantidoDesconhecido")}
                     </p>
                   )}
-                  {!ehHsr &&
-                    !ehZzz &&
-                    !ehWuwa &&
-                    banner.tipo === "personagem" &&
-                    banner.garantidoAgora === false && (
-                      <p className="text-xs text-texto-suave">
-                        {t("ajudaRadiance")}
-                      </p>
-                    )}
                 </div>
               )}
 
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-semibold">
-                  {banner.mediaPorCinco === null
-                    ? t("semMediaCinco")
-                    : t("mediaCinco", {
-                        n: decimal.format(banner.mediaPorCinco),
-                      })}
-                </p>
+                <ComAjuda
+                  ajuda={<p>{t("ajudaMedia")}</p>}
+                  rotuloDoBotao={t("explicar")}
+                >
+                  <p className="text-sm font-semibold">
+                    {banner.mediaPorCinco === null
+                      ? t("semMediaCinco")
+                      : t("mediaCinco", {
+                          n: decimal.format(banner.mediaPorCinco),
+                        })}
+                  </p>
+                </ComAjuda>
                 <p className="text-sm font-semibold">
                   {banner.mediaPorQuatro === null
                     ? t("semMediaQuatro")
@@ -389,27 +410,30 @@ export async function DetalhesGachaGenshin({
                         n: decimal.format(banner.mediaPorQuatro),
                       })}
                 </p>
-                <p className="text-xs text-texto-suave">{t("ajudaMedia")}</p>
               </div>
 
               {disputa && (
-                <div className="flex flex-col gap-1">
+                <ComAjuda
+                  ajuda={
+                    <>
+                      <p>{t("ajudaBalanco")}</p>
+                      <p>
+                        {t("detalheBalanco", {
+                          garantidos: banner.garantidos,
+                          indeterminados: banner.indeterminados,
+                        })}
+                      </p>
+                    </>
+                  }
+                  rotuloDoBotao={t("explicar")}
+                >
                   <p className="text-sm font-semibold">
                     {t("balanco", {
                       ganhos: banner.ganhos5050,
                       perdidos: banner.perdidos5050,
                     })}
                   </p>
-                  <p className="text-xs text-texto-suave">
-                    {t("ajudaBalanco")}
-                  </p>
-                  <p className="text-xs text-texto-suave">
-                    {t("detalheBalanco", {
-                      garantidos: banner.garantidos,
-                      indeterminados: banner.indeterminados,
-                    })}
-                  </p>
-                </div>
+                </ComAjuda>
               )}
 
               {banner.cincoEstrelas.length > 0 && (
@@ -423,7 +447,7 @@ export async function DetalhesGachaGenshin({
                       return (
                         <li
                           key={`${c.itemId}-${c.pulledAt.toISOString()}`}
-                          className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
+                          className="flex items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
                         >
                           {iconeDe(
                             nomeDoItem,
@@ -457,7 +481,7 @@ export async function DetalhesGachaGenshin({
       </div>
 
       <section className={classeDoCartao}>
-        <h2 className="font-display text-xl font-bold">{t("ultimosCinco")}</h2>
+        <h2 className="font-display text-xl">{t("ultimosCinco")}</h2>
         {e.ultimosCinco.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("semMediaCinco")}</p>
         ) : (
@@ -467,7 +491,7 @@ export async function DetalhesGachaGenshin({
               return (
                 <li
                   key={`${c.bannerType}-${c.itemId}-${c.pulledAt.toISOString()}`}
-                  className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
+                  className="flex items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
                 >
                   {iconeDe(
                     nomeDoItem,
@@ -494,16 +518,22 @@ export async function DetalhesGachaGenshin({
       </section>
 
       <section className={classeDoCartao}>
-        <h2 className="font-display text-xl font-bold">{tituloDaColecao}</h2>
-        <p className="text-xs text-texto-suave">
-          {ehZzz
-            ? t("ajudaColecaoZzz")
-            : ehHsr
-              ? t("ajudaColecaoHsr")
-              : ehWuwa
-                ? t("ajudaColecaoWuwa")
-                : t("ajudaColecao")}
-        </p>
+        <ComAjuda
+          ajuda={
+            <p>
+              {ehZzz
+                ? t("ajudaColecaoZzz")
+                : ehHsr
+                  ? t("ajudaColecaoHsr")
+                  : ehWuwa
+                    ? t("ajudaColecaoWuwa")
+                    : t("ajudaColecao")}
+            </p>
+          }
+          rotuloDoBotao={t("explicar")}
+        >
+          <h2 className="font-display text-xl">{tituloDaColecao}</h2>
+        </ComAjuda>
 
         {maisConstelacoes && (
           <p className="text-sm font-semibold">
@@ -569,7 +599,7 @@ export async function DetalhesGachaGenshin({
               return (
                 <li
                   key={item.itemId}
-                  className="flex items-center gap-3 rounded-lg bg-cartao-2 px-3 py-2"
+                  className="flex items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
                 >
                   {iconeDe(nomeDoItem, item.rarity, item.tipoDoItem)}
                   <div className="flex min-w-0 flex-1 items-baseline justify-between gap-3">

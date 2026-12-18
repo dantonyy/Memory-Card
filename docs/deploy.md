@@ -1,6 +1,6 @@
 # Publicação online (deploy)
 
-Como o Memory Card roda online e como publicar uma versão nova. **Nenhum segredo fica
+Como o GAMEmora roda online e como publicar uma versão nova. **Nenhum segredo fica
 neste arquivo** (nem no Git): senhas, chaves e strings de conexão ficam só na Vercel, na
 Neon e no `.env` de cada PC.
 

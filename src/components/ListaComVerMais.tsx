@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { classesDoBotao } from "./ui/Botao";
 
 const POR_VEZ = 10;
 
@@ -10,12 +11,15 @@ export function ListaComVerMais({
   rotuloVerMais,
   classe = "flex flex-col gap-3",
   porVez = POR_VEZ,
+  classeDoItem = "rounded-2xl bg-cartao p-3",
 }: {
   itens: { id: number; conteudo: ReactNode }[];
   rotuloVerMais: string;
   // Como os itens se organizam (padrão: um embaixo do outro)
   classe?: string;
   porVez?: number;
+  // Aparência de cada item (padrão: cartão simples)
+  classeDoItem?: string;
 }) {
   const [visiveis, setVisiveis] = useState(porVez);
 
@@ -23,7 +27,7 @@ export function ListaComVerMais({
     <>
       <ul className={classe}>
         {itens.slice(0, visiveis).map((item) => (
-          <li key={item.id} className="rounded-2xl bg-cartao p-3">
+          <li key={item.id} className={classeDoItem}>
             {item.conteudo}
           </li>
         ))}
@@ -33,7 +37,7 @@ export function ListaComVerMais({
         <button
           type="button"
           onClick={() => setVisiveis((atual) => atual + porVez)}
-          className="min-h-11 self-center rounded-full border border-borda px-5 text-sm font-bold"
+          className={classesDoBotao({ variante: "secundario" }) + " self-center"}
         >
           {rotuloVerMais}
         </button>

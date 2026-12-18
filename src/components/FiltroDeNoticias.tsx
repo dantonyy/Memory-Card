@@ -10,19 +10,21 @@ export function FiltroDeNoticias({
   rotuloTodas,
   vazio,
   rotuloVerMais,
+  classeDoItem,
 }: {
   itens: { id: number; fonte: string; conteudo: ReactNode }[];
-  fontes: { id: string; nome: string }[];
+  fontes: { id: string; nome: string; icone?: string }[];
   rotuloTodas: string;
   vazio: string;
   rotuloVerMais: string;
+  classeDoItem: string;
 }) {
   const [filtro, setFiltro] = useState("todas");
   const visiveis =
     filtro === "todas" ? itens : itens.filter((item) => item.fonte === filtro);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap gap-2">
         {[{ id: "todas", nome: rotuloTodas }, ...fontes].map((fonte) => (
           <button
@@ -30,12 +32,22 @@ export function FiltroDeNoticias({
             type="button"
             aria-pressed={filtro === fonte.id}
             onClick={() => setFiltro(fonte.id)}
-            className={`h-11 rounded-full px-4 text-sm font-semibold ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-full px-[15px] text-[13px] font-semibold md:min-h-[34px] ${
               filtro === fonte.id
-                ? "bg-primaria text-sobre-primaria"
-                : "border border-borda text-texto"
+                ? "bg-texto text-fundo"
+                : "vidro border border-luz text-texto"
             }`}
           >
+            {fonte.icone && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={fonte.icone}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="size-5 shrink-0 rounded-md object-cover"
+              />
+            )}
             {fonte.nome}
           </button>
         ))}
@@ -47,12 +59,13 @@ export function FiltroDeNoticias({
           key={filtro}
           itens={visiveis}
           rotuloVerMais={rotuloVerMais}
-          // 1 coluna no celular, 2 e 3 em telas maiores; 12 fecha as fileiras
-          classe="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+          // 1 coluna no celular e 2 em telas maiores; 12 fecha as fileiras
+          classe="grid gap-3.5 md:grid-cols-2"
+          classeDoItem={classeDoItem}
           porVez={12}
         />
       ) : (
-        <p className="rounded-2xl bg-cartao p-4 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-4 text-sm text-texto-suave">
           {vazio}
         </p>
       )}

@@ -81,15 +81,15 @@ Get-ChildItem logs
 $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\SEU_USUARIO\dev\memorycard\scripts\atualizar-diario.ps1"'
 $gatilho = New-ScheduledTaskTrigger -Daily -At 4:00
 $config = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2)
-Register-ScheduledTask -TaskName "Memory Card - Atualizar IGDB" -Action $acao -Trigger $gatilho -Settings $config -Description "Atualiza os jogos do banco a partir do IGDB"
+Register-ScheduledTask -TaskName "GAMEmora - Atualizar IGDB" -Action $acao -Trigger $gatilho -Settings $config -Description "Atualiza os jogos do banco a partir do IGDB"
 ```
 
 ### 5. Testar a tarefa agendada
 
 ```powershell
-Start-ScheduledTask -TaskName "Memory Card - Atualizar IGDB"
+Start-ScheduledTask -TaskName "GAMEmora - Atualizar IGDB"
 Start-Sleep -Seconds 90
-Get-ScheduledTaskInfo -TaskName "Memory Card - Atualizar IGDB"
+Get-ScheduledTaskInfo -TaskName "GAMEmora - Atualizar IGDB"
 ```
 
 `LastTaskResult` igual a 0 indica sucesso. Conferir também o fim do log
@@ -98,7 +98,7 @@ mais recente em `logs\`.
 ### Remover a tarefa
 
 ```powershell
-Unregister-ScheduledTask -TaskName "Memory Card - Atualizar IGDB" -Confirm:$false
+Unregister-ScheduledTask -TaskName "GAMEmora - Atualizar IGDB" -Confirm:$false
 ```
 
 ## Opção B: depois de hospedar o projeto

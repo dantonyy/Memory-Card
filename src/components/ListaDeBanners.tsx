@@ -4,6 +4,7 @@ import { chaveDoNome } from "@/lib/gacha-regras";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { IconeDoItem } from "./IconeDoItem";
+import { classesDoBotao } from "./ui/Botao";
 import { LinhaDoTempoDeBanners } from "./LinhaDoTempoDeBanners";
 import { ListaComVerMais } from "./ListaComVerMais";
 
@@ -58,6 +59,7 @@ export async function ListaDeBanners({
     prisma.gachaBanner.findMany({
       where: {
         game: { in: ["HSR", "GENSHIN"] },
+        rascunho: false,
         startsAt: { not: null },
         endsAt: { not: null },
       },
@@ -184,7 +186,7 @@ export async function ListaDeBanners({
         <p className="text-xs font-bold tracking-wide text-texto-suave uppercase">
           {titulo}
         </p>
-        <ul className="flex flex-col divide-y divide-borda">
+        <ul className="flex flex-col divide-y divide-white/10">
           {lista.map((banner) => {
             // Crônica: a pessoa escolhe entre os 5★ em destaque, então mostramos todos
             if (TIPOS_CRONICA.includes(banner.bannerType)) {
@@ -266,7 +268,7 @@ export async function ListaDeBanners({
     return (
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-lg font-bold">
+          <h3 className="font-display text-lg">
             {NOME_DO_JOGO[fase.jogo] ?? fase.jogo}
             {fase.jogo === "GENSHIN" && fase.versao
               ? ` · ${t("versao", { v: fase.versao })}`
@@ -288,9 +290,12 @@ export async function ListaDeBanners({
     if (lista.length === 0) return null;
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-bold">{titulo}</h2>
+        <h2 className="font-display text-xl">{titulo}</h2>
         {lista.map((fase) => (
-          <div key={fase.id} className="rounded-2xl bg-cartao p-3 md:p-4">
+          <div
+            key={fase.id}
+            className="vidro rounded-[20px] border border-luz p-4 md:p-5"
+          >
             {conteudoDaFase(fase, mostrarPrazo)}
           </div>
         ))}
@@ -373,18 +378,18 @@ export async function ListaDeBanners({
           defaultValue={busca}
           aria-label={t("buscar")}
           placeholder={t("buscar")}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-borda bg-cartao px-4"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-luz bg-white/[.06] px-4 text-sm text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria-clara"
         />
         <button
           type="submit"
-          className="min-h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
+          className={classesDoBotao({ variante: "primario" })}
         >
           {t("botaoBuscar")}
         </button>
         {busca && (
           <Link
             href="/banners"
-            className="flex min-h-11 items-center px-2 text-sm font-semibold text-primaria"
+            className="flex min-h-11 items-center px-2 text-sm font-semibold text-primaria-clara hover:underline"
           >
             {t("limpar")}
           </Link>
@@ -398,10 +403,11 @@ export async function ListaDeBanners({
       {secao(t("emBreve"), emBreve)}
       {anteriores.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-2xl font-bold">{t("anteriores")}</h2>
+          <h2 className="font-display text-xl">{t("anteriores")}</h2>
           <ListaComVerMais
             key={busca}
             porVez={6}
+            classeDoItem="vidro rounded-[20px] border border-luz p-4 md:p-5"
             rotuloVerMais={t("verMais")}
             itens={anteriores.map((fase) => ({
               id: fase.id,

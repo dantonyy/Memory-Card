@@ -57,6 +57,9 @@ export async function buscarPostagens(
     take: quantidade,
     select: {
       id: true,
+      gameId: true,
+      title: true,
+      body: true,
       text: true,
       tag: true,
       genreId: true,

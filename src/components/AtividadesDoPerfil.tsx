@@ -15,6 +15,9 @@ import { EstadoVazio } from "./EstadoVazio";
 import { HistoricoDaAtividade } from "./HistoricoDaAtividade";
 import { itensDasPostagens } from "./itensDasPostagens";
 import { ListaComVerMais } from "./ListaComVerMais";
+
+// Cartão de cada item da lista (o mesmo da Comunidade)
+const CARTAO = "vidro rounded-[22px] border border-luz p-4 md:p-5";
 import { arroba } from "@/lib/arroba";
 import { NomeDaPessoa } from "./NomeDaPessoa";
 
@@ -233,6 +236,7 @@ export async function AtividadesDoPerfil({
         <ListaComVerMais
           itens={itensPublicados}
           rotuloVerMais={t("atividadesVerMais")}
+          classeDoItem={CARTAO}
         />
       ) : (
         <EstadoVazio
@@ -251,7 +255,11 @@ export async function AtividadesDoPerfil({
     rotulo: t("atividadesTitulo"),
     conteudo:
       itens.length > 0 ? (
-        <ListaComVerMais itens={itens} rotuloVerMais={t("atividadesVerMais")} />
+        <ListaComVerMais
+          itens={itens}
+          rotuloVerMais={t("atividadesVerMais")}
+          classeDoItem={CARTAO}
+        />
       ) : (
         <EstadoVazio icone="jogos" titulo={t("semAtividades")} />
       ),
@@ -273,6 +281,7 @@ export async function AtividadesDoPerfil({
           <ListaComVerMais
             itens={lista}
             rotuloVerMais={t("atividadesVerMais")}
+            classeDoItem={CARTAO}
           />
         ) : (
           <EstadoVazio icone="comunidade" titulo={vazio} />

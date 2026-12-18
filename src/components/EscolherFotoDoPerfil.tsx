@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "@/i18n/navigation";
 import { Avatar } from "./Avatar";
+import { Botao } from "./ui/Botao";
 
 const TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB (o servidor confere de novo)
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
@@ -106,7 +107,7 @@ export function EscolherFotoDoPerfil() {
       <div className="flex flex-col gap-1">
         <h2
           id="foto-titulo"
-          className="font-display text-lg font-bold"
+          className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
         >
           {t("titulo")}
         </h2>
@@ -134,23 +135,19 @@ export function EscolherFotoDoPerfil() {
               if (arquivo) void enviar(arquivo);
             }}
           />
-          <button
-            type="button"
+          <Botao
             disabled={ocupado}
             onClick={() => campoDeArquivo.current?.click()}
-            className="min-h-11 rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria disabled:opacity-60"
           >
             {ocupado ? t("enviando") : imagemAtual ? t("trocar") : t("escolher")}
-          </button>
+          </Botao>
           {imagemAtual && (
-            <button
-              type="button"
+            <Botao
               disabled={ocupado}
               onClick={() => janela.current?.showModal()}
-              className="min-h-11 rounded-full bg-cartao-2 px-5 text-sm font-semibold text-texto disabled:opacity-60"
             >
               {t("remover")}
-            </button>
+            </Botao>
           )}
         </div>
       </div>
@@ -158,30 +155,20 @@ export function EscolherFotoDoPerfil() {
       <dialog
         ref={janela}
         aria-labelledby="remover-foto-titulo"
-        className="m-auto w-[min(92vw,26rem)] rounded-cartao bg-cartao p-6 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,26rem)] rounded-[24px] border border-luz bg-fundo/90 p-6 text-texto shadow-suave backdrop-blur-2xl backdrop:bg-black/60"
       >
         <h3
           id="remover-foto-titulo"
-          className="font-display text-xl font-semibold"
+          className="font-display text-xl"
         >
           {t("removerTitulo")}
         </h3>
         <p className="mt-2 text-sm text-texto-suave">{t("removerTexto")}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={() => janela.current?.close()}
-            className="min-h-11 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto"
-          >
-            {t("cancelar")}
-          </button>
-          <button
-            type="button"
-            onClick={remover}
-            className="min-h-11 rounded-full bg-primaria px-4 text-sm font-semibold text-sobre-primaria"
-          >
+          <Botao onClick={() => janela.current?.close()}>{t("cancelar")}</Botao>
+          <Botao variante="primario" onClick={remover}>
             {t("confirmarRemover")}
-          </button>
+          </Botao>
         </div>
       </dialog>
     </section>

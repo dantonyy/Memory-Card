@@ -206,7 +206,7 @@ export async function DestaquesDoPerfil({
           return (
             <div
               key={jogo.tipo}
-              className="relative flex min-w-0 basis-full flex-col gap-2 rounded-2xl bg-cartao-2 px-3 py-3 text-center"
+              className="relative flex min-w-0 basis-full flex-col gap-2 rounded-2xl border border-luz bg-white/5 px-3 py-3 text-center"
             >
               <span className="px-5 text-sm font-semibold">{jogo.titulo}</span>
               <dl className="flex items-start justify-around gap-2">
@@ -219,7 +219,7 @@ export async function DestaquesDoPerfil({
                       {numero.rotulo}
                     </dt>
                     <dd
-                      className={`font-display text-xl font-bold ${numero.cor}`}
+                      className={`font-display text-xl ${numero.cor}`}
                     >
                       {numero.valor}
                     </dd>
@@ -236,10 +236,10 @@ export async function DestaquesDoPerfil({
           <div
             key={card.tipo}
             title={card.titulo}
-            className="relative flex min-w-[90px] flex-1 flex-col-reverse items-center justify-center rounded-2xl bg-cartao-2 px-2 py-3 text-center"
+            className="relative flex min-w-[90px] flex-1 flex-col-reverse items-center justify-center rounded-2xl border border-luz bg-white/5 px-2 py-3 text-center"
           >
             <span className="text-xs text-texto-suave">{card.rotulo}</span>
-            <span className={`font-display text-xl font-bold ${card.cor}`}>
+            <span className={`font-display text-xl ${card.cor}`}>
               {card.valor}
             </span>
             {card.aviso && <Cadeado aviso={card.aviso} />}

@@ -1,3 +1,4 @@
+import { classesDoBotao } from "./ui/Botao";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { IconePixel, type NomeIcone } from "./IconePixel";
@@ -24,7 +25,7 @@ export function EstadoVazio({
       {acao && (
         <Link
           href={acao.href}
-          className="mt-2 flex min-h-11 items-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
+          className={classesDoBotao({ variante: "primario", className: "mt-2" })}
         >
           {acao.rotulo}
         </Link>

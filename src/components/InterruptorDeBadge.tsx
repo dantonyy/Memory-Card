@@ -46,12 +46,12 @@ export function InterruptorDeBadge({
       aria-label={t("mostrarBadge", { nome })}
       onClick={alternar}
       disabled={pendente}
-      className="flex min-h-11 items-center gap-2 self-start text-xs text-texto-suave disabled:opacity-60"
+      className="flex min-h-11 items-center gap-2 self-center text-xs text-texto-suave disabled:opacity-60"
     >
       <span
         aria-hidden="true"
         className={`flex h-6 w-10 items-center rounded-full p-1 transition-colors ${
-          ligado ? "justify-end bg-primaria" : "justify-start bg-borda"
+          ligado ? "justify-end bg-primaria" : "justify-start bg-white/20"
         }`}
       >
         <span className="size-4 rounded-full bg-white shadow" />

@@ -10,9 +10,8 @@ import {
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
-import { ChipNota } from "./ChipNota";
 import { SeletorDeFavorito } from "./SeletorDeFavorito";
-import { PontoDeStatus } from "./SeloDeStatus";
+import { SeloDeStatus } from "./SeloDeStatus";
 
 type JogoDaVitrine = {
   id: number;
@@ -27,10 +26,11 @@ const SLOTS_DA_LISTA = Array.from(
 );
 
 const classeDoRotulo =
-  "text-xs font-bold tracking-wide text-texto-suave uppercase";
+  "text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase";
 
+// Pílulas de informação do jogo do momento (canvas Aurora)
 const classeEtiqueta =
-  "flex items-center gap-2 rounded-full bg-cartao-2 px-3 py-1 text-sm font-semibold text-texto";
+  "inline-flex h-[22px] items-center gap-1.5 rounded-full border border-[rgba(183,156,255,.3)] bg-[rgba(139,92,246,.18)] px-2.5 text-[11px] font-bold whitespace-nowrap text-texto";
 
 // Informações extras do jogo do momento. O que vem da biblioteca da pessoa
 // (status, horas e nota dela) só aparece para quem pode ver a biblioteca.
@@ -86,9 +86,11 @@ async function DetalhesDoMomento({
 
       <ul className="flex flex-wrap items-center gap-2">
         {entrada && (
-          <li className={classeEtiqueta}>
-            <PontoDeStatus status={entrada.status} />
-            {tJogo(`status.${entrada.status}`)}
+          <li>
+            <SeloDeStatus
+              status={entrada.status}
+              rotulo={tJogo(`status.${entrada.status}`)}
+            />
           </li>
         )}
         {horas > 0 && (
@@ -106,20 +108,26 @@ async function DetalhesDoMomento({
         ) : null}
         {entrada && entrada.rating !== null && (
           <li className={classeEtiqueta}>
-            {t("vitrineNota")}
-            <ChipNota nota={entrada.rating} estrelas />
+            <span>{t("vitrineNota")}</span>
+            <span className="text-amarelo">
+              ★{" "}
+              {format.number(entrada.rating / 20, { maximumFractionDigits: 1 })}
+            </span>
           </li>
         )}
         {jogo.totalRating !== null && (
           <li className={classeEtiqueta}>
-            IGDB
-            <ChipNota nota={jogo.totalRating} />
+            <span>IGDB</span>
+            <span className="text-texto-suave">
+              ★{" "}
+              {format.number(jogo.totalRating / 10, { maximumFractionDigits: 1 })}
+            </span>
           </li>
         )}
       </ul>
 
       {jogo.summary && (
-        <p className="line-clamp-3 max-w-2xl text-sm text-texto-suave max-md:hidden">
+        <p className="line-clamp-3 max-w-2xl text-[13px] leading-[1.55] text-texto-suave max-md:hidden">
           {jogo.summary}
         </p>
       )}
@@ -140,7 +148,7 @@ function CartaoDaVitrine({
 }) {
   if (!jogo) {
     return (
-      <div className="flex aspect-[3/4] items-center justify-center rounded-xl border-2 border-dashed border-borda p-2 text-center text-xs text-texto-suave">
+      <div className="flex aspect-[3/4] items-center justify-center rounded-[14px] border border-dashed border-white/30 p-2 text-center text-xs text-texto-suave">
         {textoVazio}
       </div>
     );
@@ -149,7 +157,7 @@ function CartaoDaVitrine({
   return (
     <Link
       href={`/jogos/${jogo.slug}`}
-      className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-cartao"
+      className="relative block aspect-[3/4] overflow-hidden rounded-[14px] border border-white/30 bg-cartao-2"
     >
       {jogo.coverImageId && (
         <Image
@@ -161,7 +169,7 @@ function CartaoDaVitrine({
         />
       )}
       {!semTitulo && (
-        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 font-display text-lg leading-none text-white">
+        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-fundo/90 to-transparent p-3 pt-10 font-display text-lg leading-none text-texto">
           {jogo.title}
         </span>
       )}
@@ -210,7 +218,7 @@ export async function VitrineDoPerfil({
 
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-bold">{t("ultimosJogos")}</h2>
+        <h2 className="font-display text-xl">{t("ultimosJogos")}</h2>
         <ul className="grid grid-cols-3 gap-3 md:grid-cols-6">
           {recentes.map(({ game }) => (
             <li key={game.id}>
@@ -234,12 +242,12 @@ export async function VitrineDoPerfil({
 
   return (
     <section className="flex flex-col gap-5">
-      <h2 className="font-display text-lg font-bold">{t("vitrineTitulo")}</h2>
+      <h2 className="font-display text-xl">{t("vitrineTitulo")}</h2>
 
       {mostrarMomento && (
-        <div className="rounded-cartao bg-cartao p-3.5">
+        <div className="vidro rounded-[20px] border border-luz p-3.5 md:p-[18px]">
           <div className="flex items-center gap-4 md:gap-8">
-            <div className="w-24 shrink-0 self-start md:w-40">
+            <div className="w-24 shrink-0 self-start md:w-[150px]">
               <CartaoDaVitrine
                 jogo={momento}
                 textoVazio={t("favoritoEscolher")}
@@ -248,13 +256,13 @@ export async function VitrineDoPerfil({
             </div>
 
             <div className="flex min-w-0 flex-col gap-2 md:gap-3">
-              <p className="text-xs font-bold tracking-widest text-primaria-clara uppercase">
+              <p className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">
                 {t("jogoDoMomento")}
               </p>
               {momento && (
                 <Link
                   href={`/jogos/${momento.slug}`}
-                  className="font-display text-xl leading-tight font-bold"
+                  className="font-display text-2xl leading-tight md:text-[30px]"
                 >
                   {momento.title}
                 </Link>

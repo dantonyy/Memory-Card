@@ -1,3 +1,4 @@
+import { classeCartao } from "./ui/estilos";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ehModerador } from "@/lib/admin";
@@ -38,7 +39,7 @@ export async function ComunidadeNoInicio() {
       {itens.length > 0 ? (
         <ListaComVerMais itens={itens} rotuloVerMais={t("verMais")} />
       ) : (
-        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+        <p className={`text-sm text-texto-suave ${classeCartao}`}>
           {t("vazio")}
         </p>
       )}

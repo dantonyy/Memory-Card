@@ -1,57 +1,132 @@
-# Design do Memory Card
+# Design do GAMEmora
 
 Protótipos: https://claude.ai/artifact/PsJKNWpeGBsRjLGh5rZLVe (as telas da direção D
 ficam no fim do canvas).
 
-## Decisões
+## Nome: GAMEmora (decidido em 2026-12-18)
 
-- Direção visual: **D (clara, social e com pixel art como acento)**, com modo claro e escuro.
-  A direção A (escura e vibrante) foi substituída.
-- Referências: menu com o item ativo "saltando" da barra (Pinterest) e painel de jogos com
-  barra lateral, destaque grande, lista de amigos e estatísticas (Pinterest).
-- Pixel art é **acento**, não o estilo todo: ícones, avatares, selos de nota, barras de
-  progresso, bordas de caixas pequenas e títulos. O resto é arredondado e limpo.
-- Fontes: **Jersey 10** (títulos, pixel) e **Inter** (texto). A Pixelify Sans foi testada e
-  descartada porque "f" e "i" ficavam confusos.
-- Celular primeiro (PWA), com layout próprio para telas largas (`md:`).
-- Em telas muito largas o conteúdo fica centralizado, com no máximo 1400 px.
-- Só cores do tema nos componentes (`bg-cartao`, `text-texto-suave`, `bg-primaria`...), nada
-  de cor fixa, para acompanhar tema claro/escuro e temas futuros.
+O nome "Memory Card" foi abandonado. Só o que o usuário vê mudou: textos do site, e-mails e
+documentação. Nomes técnicos continuam como estavam (repositório `Memory-Card`, pasta e banco
+`memorycard`, projeto da Vercel e da Neon, endereço `memorycard-wheat.vercel.app`): trocá-los
+mexe em callback do Discord, `BETTER_AUTH_URL` e no banco, e fica para depois, se valer a pena.
+O logo novo (cartão-balão com "G") está em `src/components/Logo.tsx` (2026-12-18).
 
-## Paleta (tema padrão)
+## Direção visual: Aurora (decidido em 2026-12-18)
 
-| Token                  | Claro     | Escuro    |
-| ---------------------- | --------- | --------- |
-| fundo                  | `#F2EEFF` | `#110F29` |
-| cartão                 | `#FFFFFF` | `#1D1A44` |
-| texto                  | `#1B1740` | `#F2EFFF` |
-| texto suave            | `#6B6892` | `#A9A5D2` |
-| primária               | `#5B3DF5` | `#8466FF` |
-| destaque (rosa)        | `#FF5C8A` | `#FF6F9B` |
-| amarelo (selo de nota) | `#FFD84D` | `#FFD84D` |
-| borda pixel            | `#1B1740` | `#CFC6FF` |
+Substitui a Fogueira. Fonte da verdade: o guia de marca "GAMEmora: guia de marca"
+(versão 1.0, dezembro de 2026, no projeto do Claude). Resumo:
+
+- Interface **escura, violeta e branca** (60% escuro, 25% violeta, 10% branco, 5% rosa).
+  **Um botão rosa por área.** Âmbar só para nota e raridade lendária; vermelho só para erro.
+- Fontes (provisórias, ainda não confirmadas): **Red Hat Display** Black Italic 900 nos
+  títulos, nomes de jogo e números (classe `font-display`, sempre itálico), **Inter** no
+  texto. Rótulo: classe `rotulo` (13 px, 700, maiúsculas, 0,14 em).
+- Logo: `Logo` (símbolo, abaixo de 30 px perde a ponta do balão) e `NomeDaMarca`
+  (GAME negrito + mora leve). Favicon: `src/app/icon.svg` (versão pequena). Ícone do app:
+  `public/app-icon.svg`, `icon-192.png`, `icon-512.png` e `src/app/apple-icon.png`.
+- Elementos: `canto-quebrado` (cartões grandes, `classeCartaoGrande`), `vidro` (painéis
+  translúcidos; a navegação do celular usa), anel de nota (o `ChipNota` já segue as cores:
+  dourado 9+, violeta 7 a 9, cinza abaixo), fundo com aurora, grade de pontos e estrelas.
+- Temas: **Aurora** é o padrão e a identidade da marca; Fogueira, Noite violeta e Arcade
+  calmo ficam como **opcionais** em Configurações > Personalização (decidido em
+  2026-12-18). Aurora abre escura; o modo claro dela foi derivado por nós (o guia só
+  define o escuro) e **está aprovado**.
+- Celular primeiro (PWA), com layout próprio para telas largas (`md:`). Em telas muito
+  largas o conteúdo fica centralizado, com no máximo 1400 px.
+- Navegação: **em aberto** no guia (sem menu lateral nem abas Início/Explorar). Por ora
+  continua a pílula no celular e o menu no topo no computador.
+- As cores de cartão, cartão 2 e borda (`#15122B`, `#1E1A3F`, `#2E2A55`) não estão no guia:
+  foram derivadas do fundo `#0A0916` e aprovadas em 2026-12-18.
+- Texto sobre o violeta no escuro é `#0A0916` (4,7:1); branco daria 4,2:1. Aprovado.
+
+## Sistema visual (regras para todo componente novo)
+
+### Papel de cada cor
+
+| Token         | Para que serve                                                        |
+| ------------- | --------------------------------------------------------------------- |
+| `acao`        | Rosa: ação principal. **No máximo um botão rosa por área.**           |
+| `primaria`    | Violeta: identidade, seleção, item ativo e foco. Nunca em botão de ação. |
+| `destaque`    | Violeta claro: links e detalhes.                                      |
+| `amarelo`     | Só nota (9 ou mais) e raridade lendária.                              |
+| `menta`       | Só sucesso e "Público".                                               |
+| `perigo`      | Só erro e exclusão.                                                   |
+| `cartao-2`    | Fundo de campos, etiquetas e botões secundários.                      |
+| `borda`       | Contorno de cartões e campos.                                         |
+
+Regra: além da primária, no máximo **uma** cor de destaque por tela.
+
+### Formas (quatro raios, nada além)
+
+- **Cartão** 18 px (`rounded-cartao`): cartões, painéis, janelas.
+- **Controle** 12 px (`rounded-controle`): botões, campos, selects e botões de barras de
+  ferramentas.
+- **Etiqueta** pílula (`rounded-full`): só chips, tags, filtros e contadores.
+- **Selo** 10 px (`rounded-selo`): avatares, miniaturas e o selo de nota.
+
+Botão de ação é **controle**, não pílula.
+
+### Espaçamento (escala 4 · 8 · 12 · 16 · 24 · 32)
+
+- Dentro de um grupo: `gap-2` (8).
+- Entre grupos de um formulário: `gap-4` (16).
+- Entre seções da página: `gap-6` (24).
+- Padding de cartão: `p-4` no celular e `md:p-5` (`classeCartao`, em `ui/estilos.ts`). Todo
+  cartão tem `shadow-suave`.
+- Altura de controle: `h-11` (44, alvo de toque). `h-9` (36) só em barras de ferramentas
+  e só a partir de `md:`.
+
+### Estados
+
+- Desabilitado: fundo `cartao-2` e texto `texto-suave`. **Sem `opacity`**, que deixa o botão
+  lavado.
+- Foco visível em tudo que clica; contagem de caracteres perto do campo, não solta.
+
+### Peças base (a criar)
+
+`Botao` (primário, secundário, fantasma; `classesDoBotao` para links), `Chip` (filtros e abas;
+escolhido = pílula clara, nunca rosa), `Selecao` e as classes de `ui/estilos.ts`
+(campo, cartão, etiqueta). Componente novo usa essas peças, sem `rounded-*` nem `h-*` soltos. Ordem de
+migração: Compositor de publicações, Início, Jogos, Perfil, Biblioteca, Configurações.
+
+## Paleta (Aurora)
+
+| Token       | Claro (proposta) | Escuro    |
+| ----------- | ---------------- | --------- |
+| fundo       | `#F4F1FF`        | `#0A0916` |
+| cartão      | `#FFFFFF`        | `#15122B` |
+| cartão 2    | `#ECE7FF`        | `#1E1A3F` |
+| borda       | `#D9D1F5`        | `#2E2A55` |
+| texto       | `#1A1535`        | `#F4F1FF` |
+| texto suave | `#5B5680`        | `#A9A4C8` |
+| primária    | `#6D3FE0`        | `#8B5CF6` |
+| ação (rosa) | `#E0187B`        | `#E0187B` |
+| destaque    | `#6D3FE0`        | `#B79CFF` |
+| amarelo     | `#FFC857`        | `#FFC857` |
+| menta       | `#0F7A57`        | `#2FD3A0` |
+| perigo      | `#C4263A`        | `#FF5A6E` |
 
 Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é só referência.
 
+> Mais abaixo, algumas seções ainda falam em Jersey 10, pixel art ou "direção D". É
+> histórico: vira Aurora conforme cada página for migrada para o sistema acima.
+
 ## Navegação e topo
 
-- **Menu:** barra flutuante com o item ativo num círculo que sai da barra, com um entalhe.
-  Celular: embaixo. Desktop: vertical, à esquerda, com o logo pixel no topo.
-  O centro do círculo fica um pouco para dentro da barra e o entalhe é maior que o círculo,
-  para sobrar espaço até o conteúdo. As medidas são as variáveis `--recuo` e
-  `--raio-entalhe` em `BarraNavegacao.css`.
-  - Itens: Início, Jogos, Biblioteca, Perfil.
-  - **O menu lembra de onde você veio:** na página de um jogo ele marca a seção de onde a
-    pessoa chegou (Início, Jogos, Biblioteca ou Perfil), guardada no `sessionStorage` da aba.
-    Aba nova, sem histórico, marca Jogos.
-  - Ideia futura: uma variante com o item ativo num quadrado pixel (como opção de tema).
-  - **Menu escondível (desktop):** botão `‹` no pé da barra esconde o menu e devolve a
-    largura ao conteúdo; uma aba `›` na borda esquerda traz o menu de volta. A escolha fica
-    no `localStorage` (`menu-lateral`) e um script no `<head>` aplica `data-menu="oculto"` no
-    `<html>` antes da página aparecer, para não piscar. No celular nada muda.
-- **Topo:** saudação ("Bom dia, Nome"), **busca global**, sino e avatar (menu do usuário:
-  Meu perfil, Configurações, Conexões, Sair). No celular, o logo e os controles ficam numa
-  linha, e a saudação e a busca vêm abaixo. Idioma e tema ficam em Configurações > Aparência.
+- **Menu (desktop, canvas Aurora):** barra de vidro **flutuante, vertical, fixa no meio da
+  tela** (96 px de largura), no estilo do protótipo. Itens com ícone e rótulo de 11 px:
+  Início, Jogos, Comunidade, Notícias, Biblioteca, Perfil; o ativo é uma pílula violeta com
+  brilho. No pé: o botão rosa **Publicar** (abre o modal de nova publicação) e o avatar
+  (menu do usuário). Sem logo, busca nem sino dentro dela.
+  - **Fica fora da largura do site** (1400 px): em tela larga flutua na margem esquerda e o
+    conteúdo não perde largura; só quando a margem é pequena o conteúdo ganha recuo.
+  - O menu antigo (círculo com entalhe, escondível) foi aposentado.
+  - **Celular:** pílula flutuante embaixo com 4 itens (Início, Jogos, Biblioteca, Perfil). O
+    botão "Registrar jogo" saiu do topo e do menu: não faz sentido como ação global.
+- **Topo:** logo (G + nome) no canto esquerdo; **busca e sino no canto direito**, em vidro. No
+  celular o avatar entra ao lado do sino. A saudação ("Boa noite, Nome") fica na página
+  Início. Idioma e tema ficam em Configurações > Aparência. O selo BETA foi para o item
+  "Ajuda" do menu do usuário (Meu perfil, Configurações, Conexões, Ajuda, Sair).
 - **Busca global:** resultados aparecem enquanto a pessoa digita (a partir de 2 letras, com
   espera de 250 ms). Dois grupos: **Jogos** (os 6 mais populares que combinam, com capa e
   ano) e **Páginas e configurações** (Início, Jogos, Biblioteca, Configurações, Tema e
@@ -65,23 +140,29 @@ Os valores reais ficam em `src/app/globals.css` (variáveis CSS). Este quadro é
 
 ## Páginas
 
-- **Início**, no desktop em duas colunas (no celular tudo empilha):
-  - Coluna da esquerda: destaque "Em alta" (feito, dados reais do IGDB; **vai virar um
-    carrossel de banners**, ver `pendencias.md`); **faixa de posts de quem você segue**
-    (em destaque, logo abaixo do destaque, no formato da faixa de "Novos jogos"); Novos
-    jogos (feito: os 20 lançamentos mais recentes, do mais novo para o mais antigo, com a
-    data de lançamento no cartão, numa fileira que rola para o lado).
-  - Coluna da direita: Continuar jogando, Suas horas e **Atividade de amigos** (feito).
-  - A faixa de posts nunca fica vazia: quem ainda não segue ninguém vê os posts em alta da
-    comunidade e um convite para seguir pessoas.
-  - Continuar jogando, Suas horas e Atividade de amigos leem do banco (sem dados de
-    exemplo), com estado vazio quando não há nada. "Continuar jogando" mostra só os jogos
-    com status Jogando (os importados da Steam entram como Na estante, de propósito).
-  - **Atividade de amigos:** lista vertical, da mais nova para a mais velha, com avatar,
-    frase ("Marina zerou God of War"), tempo relativo e o selo da nota nas avaliações. Lê o
-    histórico (`Activity`) de quem a pessoa segue, só o que for público.
-  - **Suas horas:** soma só os jogos que têm horas e avisa quantos jogos estão sem (horas
-    são opcionais). Números estimados aparecem com "~".
+- **Início** (estrutura do canvas "Inicio", decidida em 2026-12-18; no celular tudo empilha):
+  - **Faixa do topo:** carrossel de destaques (400 px) com o cartão lateral separado ao lado
+    (o jogo da lista de desejos, "Novo na sua lista de desejos"). Os slides são o jogo que a
+    pessoa está jogando (com o que falta nas conquistas), "Em alta · nº 1", mais jogados aqui
+    e mais bem avaliados. O selo de cada destaque fica **em cima do nome do jogo**. Setas e
+    bolinhas no centro; a pausa fica no canto (o carrossel anda sozinho).
+  - **O que você tem jogado** (até 4 cartões largos, link "Ver tudo" para a Biblioteca).
+    Clicar abre a página do jogo, com as discussões. Só jogos com status Jogando.
+  - **Coluna da esquerda, seguindo o protótipo à risca:** Posts de quem você segue (fileira
+    de cartões de vidro que rola para o lado, link "Abrir a Comunidade"), Novos jogos (fileira
+    de capas com a data, abas **Lançamentos** e **Em breve**; as demais listas ficam em
+    Jogos) e Banners no ar (um cartão por gacha, com a arte dos personagens esmaecida ao fundo,
+    versão, dias restantes e zoom ao passar o mouse).
+  - **Coluna da direita:** Suas horas (total, aviso de jogos sem horas, barras por gênero) e
+    Atividade de amigos (lista compacta).
+  - **Saíram do Início:** o feed com abas (Atividades, Comunidade, Avaliações, Notícias) e os
+    cartões Novidades e Indicados. Os componentes antigos continuam no projeto, sem uso.
+  - Tudo lê do banco (sem dados de exemplo), com estado vazio quando não há nada.
+  - **Atividade de amigos:** lê o histórico (`Activity`) de quem a pessoa segue, só o que for
+    público. **Suas horas:** soma só os jogos que têm horas; um jogo com 2 gêneros conta nos
+    dois, então a % é a fatia entre os gêneros mais jogados.
+  - **Pendente do protótipo:** botão "+" ao lado de "Ver o jogo" no destaque e as miniaturas
+    no cabeçalho.
 - **Jogos** (`/jogos`, feito): catálogo com grade de capas (24 por página, com paginação),
   só jogos com capa. Tudo fica na URL (link compartilhável, botão voltar funciona):
   - **Busca** pelo nome (`?q=`), feita **pela barra do topo** (sem barra própria na
@@ -286,7 +367,7 @@ cores do tema).
 
 ## Estatísticas do site
 
-- A tela inicial termina com "O Memory Card em números": usuários, ativos na semana, jogos
+- A tela inicial termina com "O GAMEmora em números": usuários, ativos na semana, jogos
   nas bibliotecas, jogos zerados, horas jogadas e notas dadas (6 cartões; 2 colunas no
   celular, 3 no tablet, 6 no desktop). Só totais do site inteiro, nunca dados de uma pessoa.
   Os números ficam em cache por alguns minutos (`'use cache'`).

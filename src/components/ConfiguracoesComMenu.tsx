@@ -55,13 +55,14 @@ export async function ConfiguracoesComMenu({
   };
 
   // Cada bloco vira um cartão. Se o componente não mostrar nada, o cartão some.
-  const cartao = "rounded-cartao bg-cartao p-4 empty:hidden md:p-6";
+  const cartao =
+    "vidro rounded-[20px] border border-luz p-4 empty:hidden md:p-5";
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-6">
       <nav
         aria-label={t("menuDasSecoes")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:flex-col lg:overflow-visible lg:rounded-cartao lg:bg-cartao lg:p-3"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-[20px] lg:border lg:border-luz lg:bg-white/5 lg:p-2.5 lg:backdrop-blur-xl"
       >
         {SECOES.map((item) => (
           <Link
@@ -69,10 +70,10 @@ export async function ConfiguracoesComMenu({
             href={`/configuracoes?secao=${item}`}
             scroll={false}
             aria-current={item === ativa ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-semibold ${
+            className={`flex min-h-11 shrink-0 items-center rounded-full px-[15px] text-[13px] font-semibold md:min-h-[34px] lg:min-h-11 lg:rounded-xl lg:border lg:px-3.5 lg:text-sm ${
               item === ativa
-                ? "bg-primaria text-sobre-primaria"
-                : "bg-cartao text-texto lg:hover:bg-cartao-2"
+                ? "bg-texto text-fundo lg:border-primaria-clara/50 lg:bg-primaria/30 lg:text-white"
+                : "vidro border border-luz text-texto lg:border-transparent lg:bg-transparent lg:text-texto-suave lg:hover:bg-white/5"
             }`}
           >
             {titulos[item]}
@@ -84,7 +85,7 @@ export async function ConfiguracoesComMenu({
           então aqui ele fica só para leitores de tela. */}
       <section
         aria-labelledby="secao-titulo"
-        className="flex min-w-0 max-w-4xl flex-col gap-4"
+        className="flex min-w-0 max-w-4xl flex-col gap-[18px]"
       >
         <h2 id="secao-titulo" className="sr-only">
           {titulos[ativa]}
@@ -96,7 +97,10 @@ export async function ConfiguracoesComMenu({
               aria-labelledby="dados-titulo"
               className={`${cartao} flex flex-col gap-4`}
             >
-              <h2 id="dados-titulo" className="font-display text-lg font-bold">
+              <h2
+                id="dados-titulo"
+                className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
+              >
                 {t("dadosDoPerfil")}
               </h2>
               <FormularioPerfil />

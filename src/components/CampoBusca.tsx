@@ -221,7 +221,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-texto-suave"
+        className="pointer-events-none absolute top-1/2 left-4 z-10 -translate-y-1/2 text-texto-suave"
       >
         <IconePixel nome="busca" tamanho={22} />
       </span>
@@ -248,7 +248,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
         }}
         onFocus={() => setAberto(true)}
         onKeyDown={aoTeclar}
-        className="h-12 w-full rounded-full bg-cartao pr-4 pl-12 text-[15px] font-medium text-texto shadow-suave outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria md:h-[46px]"
+        className="h-12 w-full rounded-controle border border-luz bg-vidro pr-4 pl-12 text-[15px] font-medium text-texto backdrop-blur-xl outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria-clara md:h-[46px]"
       />
 
       {mostrarLista && (
@@ -256,7 +256,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
           id={idLista}
           role="listbox"
           aria-label={t("busca")}
-          className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-cartao bg-cartao p-2 shadow-suave md:w-[28rem]"
+          className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-cartao border border-luz bg-cartao p-2 shadow-suave md:w-[28rem]"
         >
           <div role="group" aria-label={tBusca("jogos")}>
             <p aria-hidden="true" className={titulo}>

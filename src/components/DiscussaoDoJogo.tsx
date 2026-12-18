@@ -28,7 +28,7 @@ export async function DiscussaoDoJogo({ gameId }: { gameId: number }) {
 
   return (
     <section aria-labelledby="discussao-titulo" className="flex flex-col gap-3">
-      <h2 id="discussao-titulo" className="font-display text-xl font-bold">
+      <h2 id="discussao-titulo" className="font-display text-xl">
         {t("discussao")}
       </h2>
 

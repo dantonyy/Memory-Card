@@ -49,7 +49,7 @@ export async function QuemEstaJogando({ gameId }: { gameId: number }) {
   return (
     <section
       aria-labelledby="jogando-titulo"
-      className="rounded-cartao bg-cartao/85 p-4 backdrop-blur-md md:p-6"
+      className="rounded-cartao bg-cartao/85 p-4 shadow-suave backdrop-blur-md md:p-5"
     >
       <h2 id="jogando-titulo" className="font-display text-lg font-bold">
         {t("titulo")}

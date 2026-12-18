@@ -97,3 +97,12 @@ export async function buscarBiblioteca(
     },
   });
 }
+
+// Total de minutos jogados na biblioteca inteira (para o número "jogadas")
+export async function somarMinutos(userId: string): Promise<number> {
+  const soma = await prisma.libraryEntry.aggregate({
+    where: { userId },
+    _sum: { minutesPlayed: true },
+  });
+  return soma._sum.minutesPlayed ?? 0;
+}

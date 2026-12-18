@@ -135,7 +135,7 @@ export async function AtividadeDeAmigos() {
                   alt={item.game.title}
                   width={72}
                   height={96}
-                  className="h-24 w-[72px] rounded-xl object-cover"
+                  className="h-24 w-[72px] rounded-controle object-cover"
                 />
               </Link>
               {item.rating != null && (

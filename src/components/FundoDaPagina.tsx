@@ -41,7 +41,7 @@ export function FundoDaPagina({
           alt=""
           className={
             nitida
-              ? "absolute inset-0 size-full object-cover object-top opacity-70"
+              ? "absolute inset-0 size-full scale-105 object-cover object-top opacity-45 blur-[3px]"
               : "absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl"
           }
         />
@@ -51,8 +51,10 @@ export function FundoDaPagina({
           style={{ background: gradiente }}
         />
       )}
-      {/* Esmaecimento: quase nada no alto, quase a cor do fundo embaixo */}
-      <div className="absolute inset-0 bg-linear-to-b from-fundo/0 via-fundo/55 to-fundo/90" />
+      {/* Esmaecimento: a arte fica mais forte no alto e some até a cor do fundo */}
+      <div className="absolute inset-0 bg-linear-to-b from-fundo/35 via-fundo/70 to-fundo/92" />
+      {/* Escurece o miolo, onde ficam os textos, e deixa as bordas mais soltas */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_45%,rgba(10,9,22,.55),transparent)]" />
     </div>,
     document.body,
   );

@@ -43,56 +43,40 @@ export async function ListaDePessoas({
     { chave: "seguindo", rotulo: t("listaSeguindo") },
   ] as const;
 
-  // Computador: quem é a pessoa e as duas listas na lateral, pessoas à direita.
-  // Celular: a lateral vira o topo da página.
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-      <section className="flex min-w-0 flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
-        <div className="flex items-center gap-3">
-          <Avatar
-            image={dono.image}
-            nome={dono.name}
-            borda={dono.bordaDoAvatar}
-          />
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 font-semibold">
-              <span className="truncate">{dono.name}</span>
-              <SeloDeCargo papel={dono.papel} />
-            </p>
-            <p className="truncate text-sm text-texto-suave">@{arrobaDoDono}</p>
-          </div>
-        </div>
+    <div className="flex flex-col gap-6">
+      <Link
+        href={`/u/${dono.username}`}
+        className="flex min-h-11 w-fit items-center text-sm font-semibold text-primaria-clara hover:underline"
+      >
+        {`← ${t("voltarAoPerfil", { nome: arroba(dono) })}`}
+      </Link>
 
-        <nav className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-          {abas.map((aba) => (
-            <Link
-              key={aba.chave}
-              href={`/u/${dono.username}/${aba.chave}`}
-              aria-current={aba.chave === tipo ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-between gap-2 rounded-full px-5 text-sm font-semibold ${
-                aba.chave === tipo
-                  ? "bg-primaria text-sobre-primaria"
-                  : "bg-cartao-2 text-texto"
-              }`}
-            >
-              <span>{aba.rotulo}</span>
-              <span>{totais[aba.chave]}</span>
-            </Link>
-          ))}
-        </nav>
-
-        <Link
-          href={`/u/${dono.username}`}
-          className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara hover:underline"
-        >
-          {t("voltarAoPerfil", { nome: arroba(dono) })}
-        </Link>
-      </section>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <h1 className="font-display text-2xl font-bold">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="font-display text-4xl leading-[1.05] tracking-tight md:text-[40px]">
           {tipo === "seguidores" ? t("listaSeguidores") : t("listaSeguindo")}
         </h1>
+        <p className="text-sm text-texto-suave">
+          {t("listaTotal", { n: totais[tipo] })}
+        </p>
+      </div>
+
+      <nav className="flex flex-wrap gap-2">
+        {abas.map((aba) => (
+          <Link
+            key={aba.chave}
+            href={`/u/${dono.username}/${aba.chave}`}
+            aria-current={aba.chave === tipo ? "page" : undefined}
+            className={`flex min-h-11 items-center rounded-full px-[15px] text-[13px] font-semibold md:min-h-[34px] ${
+              aba.chave === tipo
+                ? "bg-texto text-fundo"
+                : "vidro border border-luz text-texto"
+            }`}
+          >
+            {aba.rotulo}
+          </Link>
+        ))}
+      </nav>
 
       {!acesso.pode ? (
         <PerfilPrivado
@@ -100,11 +84,11 @@ export async function ListaDePessoas({
           pedidoEnviado={acesso.pedidoEnviado}
         />
       ) : pessoas.length === 0 ? (
-        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-5 text-sm text-texto-suave">
           {tipo === "seguidores" ? t("semSeguidores") : t("semSeguindo")}
         </p>
       ) : (
-        <ul className="grid gap-3 xl:grid-cols-2">
+        <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {pessoas.map((pessoa) => {
             const usuario = pessoa.displayUsername ?? pessoa.username;
 
@@ -141,7 +125,7 @@ export async function ListaDePessoas({
             return (
               <li
                 key={pessoa.id}
-                className="flex min-w-0 items-center gap-3 rounded-cartao bg-cartao p-4"
+                className="vidro flex min-w-0 items-center gap-3.5 rounded-[20px] border border-luz p-3.5"
               >
                 {/* Sem username não existe página de perfil: fica só o texto */}
                 {pessoa.username ? (
@@ -177,7 +161,6 @@ export async function ListaDePessoas({
           })}
         </ul>
       )}
-      </div>
     </div>
   );
 }

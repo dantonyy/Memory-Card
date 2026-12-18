@@ -111,7 +111,7 @@ export function SeletorDeFavorito({
           onClick={abrir}
           disabled={pendente}
           aria-label={`${rotulo}: ${textoDoBotao}`}
-          className="h-10 flex-1 rounded-full bg-cartao-2 px-3 text-sm font-semibold text-texto disabled:opacity-60"
+          className="vidro h-11 flex-1 rounded-[14px] border border-luz px-3 text-sm font-bold text-texto disabled:opacity-60"
         >
           {textoDoBotao}
         </button>
@@ -123,7 +123,7 @@ export function SeletorDeFavorito({
             disabled={pendente}
             aria-label={`${rotulo}: ${t("favoritoRemover")}`}
             title={t("favoritoRemover")}
-            className="h-10 w-10 shrink-0 rounded-full bg-cartao-2 text-lg font-bold text-texto disabled:opacity-60"
+            className="vidro h-11 w-11 shrink-0 rounded-[14px] border border-luz text-lg font-bold text-texto disabled:opacity-60"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -145,7 +145,7 @@ export function SeletorDeFavorito({
           // Clique no fundo escurecido fecha a janela
           if (evento.target === evento.currentTarget) fechar();
         }}
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-cartao bg-cartao p-4 text-texto shadow-suave backdrop:bg-black/50"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl border border-luz bg-cartao p-4 text-texto shadow-suave backdrop:bg-black/60"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">{rotulo}</h2>

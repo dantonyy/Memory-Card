@@ -7,6 +7,7 @@ import { contarDenunciasPendentes } from "@/lib/acoes-moderacao";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
+import { IconePixel } from "@/components/IconePixel";
 import { SeloDeCargo, type Papel } from "@/components/SeloDeCargo";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
 import { ToggleTema } from "@/components/ToggleTema";
@@ -23,12 +24,32 @@ const itens = [
     ),
   },
   {
+    href: "/conquistas",
+    chave: "conquistas",
+    icone: (
+      <>
+        <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3" />
+        <path d="M12 13v4M8.500 20h7M10 17h4" />
+      </>
+    ),
+  },
+  {
     href: "/configuracoes",
     chave: "configuracoes",
     icone: (
       <>
         <circle cx="12" cy="12" r="3" />
         <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+      </>
+    ),
+  },
+  {
+    href: "/configuracoes?secao=conexoes",
+    chave: "conexoes",
+    icone: (
+      <>
+        <path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1" />
       </>
     ),
   },
@@ -52,8 +73,16 @@ function Icone({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function MenuUsuario() {
+// variante "topo": avatar + nome, menu abre para baixo (celular).
+// variante "barra": só o avatar, dentro da barra lateral; o menu abre para a direita.
+export function MenuUsuario({
+  variante = "topo",
+}: {
+  variante?: "topo" | "barra";
+}) {
+  const naBarra = variante === "barra";
   const t = useTranslations("MenuUsuario");
+  const tBeta = useTranslations("Beta");
   const tConfig = useTranslations("Configuracoes");
   const router = useRouter();
   const { data: sessao, isPending } = authClient.useSession();
@@ -116,9 +145,15 @@ export function MenuUsuario() {
     return (
       <Link
         href="/entrar"
-        className="flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave"
+        aria-label={naBarra ? t("entrar") : undefined}
+        title={naBarra ? t("entrar") : undefined}
+        className={
+          naBarra
+            ? "flex size-12 items-center justify-center rounded-2xl text-texto-suave hover:bg-cartao-2 hover:text-texto"
+            : "flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave"
+        }
       >
-        {t("entrar")}
+        {naBarra ? <IconePixel nome="perfil" tamanho={22} /> : t("entrar")}
       </Link>
     );
   }
@@ -145,17 +180,21 @@ export function MenuUsuario() {
           borda={sessao.user.bordaDoAvatar}
           tamanho="pequeno"
         />
-        <span className="hidden items-center gap-1 text-sm font-semibold lg:flex">
-          <span className="max-w-32 truncate">{nome.split(" ")[0]}</span>
-          <SeloDeCargo papel={papel} />
-        </span>
+        {!naBarra && (
+          <span className="hidden items-center gap-1 text-sm font-semibold lg:flex">
+            <span className="max-w-32 truncate">{nome.split(" ")[0]}</span>
+            <SeloDeCargo papel={papel} />
+          </span>
+        )}
       </button>
 
       {aberto && (
         <div
           role="menu"
           aria-label={t("titulo")}
-          className="absolute top-full right-0 z-50 mt-3 w-64 rounded-cartao bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)]"
+          className={`absolute z-50 w-64 rounded-cartao border border-luz bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)] ${
+            naBarra ? "bottom-0 left-full ml-4" : "top-full right-0 mt-3"
+          }`}
         >
           <div role="presentation" className="px-2.5 py-2">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -191,6 +230,10 @@ export function MenuUsuario() {
               <path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" />
             </Icone>
             {t("ajuda")}
+            {/* O selo de versão de testes saiu do topo: mora aqui, onde se relata problemas */}
+            <span className="ml-auto rounded-full border border-primaria px-2 py-0.5 text-[10px] font-bold tracking-wide text-primaria-clara uppercase">
+              {tBeta("selo")}
+            </span>
           </Link>
 
           {papel === "MODERADOR" && (

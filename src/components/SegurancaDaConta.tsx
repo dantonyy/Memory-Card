@@ -5,9 +5,12 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { buscarTemSenha, criarSenha } from "@/lib/acoes-senha";
 import { authClient } from "@/lib/auth-client";
+import { Botao } from "./ui/Botao";
+import { classeCampo as campoBase } from "./ui/estilos";
 
-const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
+const classeCampo = `${campoBase} w-full disabled:opacity-60`;
+
+const classeRotulo = "flex flex-col gap-1.5 text-xs font-semibold text-texto-suave";
 
 const MINIMO = 8;
 
@@ -105,13 +108,16 @@ export function SegurancaDaConta() {
       aria-labelledby="seguranca-titulo"
       className="flex flex-col gap-4"
     >
-      <h2 id="seguranca-titulo" className="font-display text-lg font-bold">
+      <h2
+        id="seguranca-titulo"
+        className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
+      >
         {t("titulo")}
       </h2>
 
-      <div className="flex flex-col gap-1.5 text-sm font-semibold">
+      <div className={classeRotulo}>
         {t("email")}
-        <p className="flex h-12 items-center rounded-xl border border-borda bg-cartao-2 px-4 font-normal text-texto-suave">
+        <p className="flex h-11 items-center rounded-controle border border-luz bg-white/5 px-3 text-sm font-normal text-texto-suave">
           {sessao.user.email}
         </p>
         <span className="text-xs font-normal text-texto-suave">
@@ -122,7 +128,7 @@ export function SegurancaDaConta() {
       {temSenha === null ? (
         <div
           aria-hidden="true"
-          className="h-24 animate-pulse rounded-xl bg-cartao"
+          className="h-24 animate-pulse rounded-controle bg-white/5"
         />
       ) : (
         <form
@@ -131,7 +137,7 @@ export function SegurancaDaConta() {
           className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-1">
-            <h4 className="text-sm font-semibold">
+            <h4 className="text-sm font-semibold text-texto">
               {temSenha ? t("trocarSenha") : t("criarSenha")}
             </h4>
             {!temSenha && (
@@ -140,7 +146,7 @@ export function SegurancaDaConta() {
           </div>
 
           {temSenha && (
-            <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            <label className={classeRotulo}>
               {t("senhaAtual")}
               <input
                 name="atual"
@@ -153,7 +159,7 @@ export function SegurancaDaConta() {
             </label>
           )}
 
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <label className={classeRotulo}>
             {t("novaSenha")}
             <input
               name="nova"
@@ -170,7 +176,7 @@ export function SegurancaDaConta() {
             </span>
           </label>
 
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <label className={classeRotulo}>
             {t("confirmarSenha")}
             <input
               name="confirmar"
@@ -185,22 +191,20 @@ export function SegurancaDaConta() {
           </label>
 
           {erro && (
-            <p role="alert" className="text-sm text-primaria">
+            <p role="alert" className="text-sm text-perigo">
               {erro}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={salvando}
-            className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
-          >
-            {salvando
-              ? t("salvando")
-              : temSenha
-                ? t("trocarSenha")
-                : t("criarSenha")}
-          </button>
+          <div>
+            <Botao type="submit" variante="primario" disabled={salvando}>
+              {salvando
+                ? t("salvando")
+                : temSenha
+                  ? t("trocarSenha")
+                  : t("criarSenha")}
+            </Botao>
+          </div>
         </form>
       )}
     </section>

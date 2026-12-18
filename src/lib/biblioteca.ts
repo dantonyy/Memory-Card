@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 // Tudo aqui é dado pessoal: sem 'use cache'.
 
 // "Continuar jogando": os jogos que a pessoa está jogando, os mexidos mais recentemente primeiro.
-export async function buscarContinuarJogando(userId: string, quantidade = 3) {
+export async function buscarContinuarJogando(userId: string, quantidade = 4) {
   const registros = await prisma.libraryEntry.findMany({
     where: { userId, status: "PLAYING" },
     orderBy: { updatedAt: "desc" },
@@ -12,6 +12,8 @@ export async function buscarContinuarJogando(userId: string, quantidade = 3) {
     select: {
       id: true,
       minutesPlayed: true,
+      achievementsUnlocked: true,
+      achievementsTotal: true,
       game: {
         select: {
           title: true,
@@ -31,9 +33,15 @@ export async function buscarContinuarJogando(userId: string, quantidade = 3) {
     const minutosParaZerar = game.timeToBeatNormally
       ? game.timeToBeatNormally / 60
       : null;
-    const progresso = minutosParaZerar
-      ? Math.min(100, Math.round((minutesPlayed / minutosParaZerar) * 100))
-      : null;
+    // Com conquistas da Steam, o progresso é o das conquistas (é o dado real);
+    // sem elas, a estimativa pelo tempo para zerar.
+    const total = registro.achievementsTotal ?? 0;
+    const progresso =
+      total > 0
+        ? Math.round(((registro.achievementsUnlocked ?? 0) / total) * 100)
+        : minutosParaZerar
+          ? Math.min(100, Math.round((minutesPlayed / minutosParaZerar) * 100))
+          : null;
 
     return {
       id: registro.id,
@@ -49,13 +57,19 @@ export async function buscarContinuarJogando(userId: string, quantidade = 3) {
 // "Suas horas": total de horas e os gêneros em que a pessoa mais jogou.
 // Um jogo com 2 gêneros conta nos dois, então a soma dos gêneros pode passar do total.
 export async function buscarHorasPorGenero(userId: string, maxGeneros = 3) {
-  const registros = await prisma.libraryEntry.findMany({
-    where: { userId, minutesPlayed: { gt: 0 } },
-    select: {
-      minutesPlayed: true,
-      game: { select: { genres: { select: { id: true, name: true } } } },
-    },
-  });
+  const [registros, semHoras] = await Promise.all([
+    prisma.libraryEntry.findMany({
+      where: { userId, minutesPlayed: { gt: 0 } },
+      select: {
+        minutesPlayed: true,
+        game: { select: { genres: { select: { id: true, name: true } } } },
+      },
+    }),
+    // Jogos da biblioteca (fora da lista de desejos) que ainda não têm horas anotadas
+    prisma.libraryEntry.count({
+      where: { userId, minutesPlayed: 0, status: { not: "WANT_TO_PLAY" } },
+    }),
+  ]);
 
   const totalMinutos = registros.reduce((soma, r) => soma + r.minutesPlayed, 0);
 
@@ -80,7 +94,7 @@ export async function buscarHorasPorGenero(userId: string, maxGeneros = 3) {
       horas: Math.round(g.minutos / 60),
     }));
 
-  return { totalHoras: Math.round(totalMinutos / 60), generos };
+  return { totalHoras: Math.round(totalMinutos / 60), generos, semHoras };
 }
 
 // "Atividade de amigos": o que as pessoas que você segue fizeram, da mais nova para a mais velha.

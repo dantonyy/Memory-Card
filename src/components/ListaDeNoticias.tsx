@@ -1,6 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { buscarNoticias, FONTES } from "@/lib/noticias";
-import { cartoesDeNoticias } from "./cartoesDeNoticias";
+import {
+  cartoesDeNoticias,
+  CLASSE_DO_CARTAO_DE_NOTICIA,
+} from "./cartoesDeNoticias";
 import { FiltroDeNoticias } from "./FiltroDeNoticias";
 
 export async function ListaDeNoticias() {
@@ -15,12 +18,13 @@ export async function ListaDeNoticias() {
       itens={cartoesDeNoticias(noticias, {
         locale,
         rotuloNovaAba: t("abreEmNovaAba"),
-        linkDaFonte: true,
+        rotuloLer: t("lerNoPortal"),
       })}
-      fontes={FONTES.map(({ id, nome }) => ({ id, nome }))}
+      fontes={FONTES.map(({ id, nome, icone }) => ({ id, nome, icone }))}
       rotuloTodas={t("todas")}
       vazio={t("vazio")}
       rotuloVerMais={t("verMais")}
+      classeDoItem={CLASSE_DO_CARTAO_DE_NOTICIA}
     />
   );
 }

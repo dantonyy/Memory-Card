@@ -28,6 +28,28 @@ export const CHAVES_DAS_CONQUISTAS = [
 
 export type ChaveDaConquista = (typeof CHAVES_DAS_CONQUISTAS)[number];
 
+// Grupo e níveis de cada conquista num só lugar: a página "Conquistas" mostra o
+// catálogo sem precisar de banco, e o cálculo abaixo usa os mesmos números.
+// Três números = bronze, prata e ouro; um número = badge única.
+export const CATALOGO_DE_CONQUISTAS: Record<
+  ChaveDaConquista,
+  { grupo: GrupoDeConquista; niveis: number[] }
+> = {
+  colecionador: { grupo: "steam", niveis: [10, 50, 200] },
+  explorador: { grupo: "steam", niveis: [5, 10, 15] },
+  maratonista: { grupo: "steam", niveis: [100, 1000, 5000] },
+  devoto: { grupo: "steam", niveis: [100, 500, 1000] },
+  platinador: { grupo: "steam", niveis: [1, 5, 20] },
+  critico: { grupo: "steam", niveis: [5, 25, 100] },
+  viciado: { grupo: "gacha", niveis: [1000, 5000, 10000] },
+  arquivista: { grupo: "gacha", niveis: [1] },
+  sortudo: { grupo: "gacha", niveis: [1] },
+  persistente: { grupo: "gacha", niveis: [1] },
+  popular: { grupo: "site", niveis: [1, 10, 50] },
+  vitrine: { grupo: "site", niveis: [6] },
+  conectado: { grupo: "site", niveis: [2] },
+};
+
 export type Conquista = {
   chave: ChaveDaConquista;
   grupo: GrupoDeConquista;
@@ -44,7 +66,7 @@ function montar(
   chave: ChaveDaConquista,
   grupo: GrupoDeConquista,
   valor: number,
-  niveis: number[],
+  niveis: number[] = CATALOGO_DE_CONQUISTAS[chave].niveis,
 ): Conquista {
   const nivel = niveis.filter((minimo) => valor >= minimo).length;
   return {
@@ -85,16 +107,15 @@ async function daSteam(userId: string): Promise<Conquista[]> {
   ).length;
 
   return [
-    montar("colecionador", "steam", verificados.length, [10, 50, 200]),
-    montar("explorador", "steam", generos.size, [5, 10, 15]),
-    montar("maratonista", "steam", Math.floor(minutos / 60), [100, 1000, 5000]),
-    montar("devoto", "steam", Math.floor(maior / 60), [100, 500, 1000]),
-    montar("platinador", "steam", platinados, [1, 5, 20]),
+    montar("colecionador", "steam", verificados.length),
+    montar("explorador", "steam", generos.size),
+    montar("maratonista", "steam", Math.floor(minutos / 60)),
+    montar("devoto", "steam", Math.floor(maior / 60)),
+    montar("platinador", "steam", platinados),
     montar(
       "critico",
       "steam",
       verificados.filter((e) => e.rating !== null).length,
-      [5, 25, 100],
     ),
   ];
 }
@@ -117,9 +138,9 @@ async function doSite(userId: string): Promise<Conquista[]> {
   ]);
 
   return [
-    montar("popular", "site", seguidores, [1, 10, 50]),
-    montar("vitrine", "site", vitrine, [6]),
-    montar("conectado", "site", externas + sociais.length, [2]),
+    montar("popular", "site", seguidores),
+    montar("vitrine", "site", vitrine),
+    montar("conectado", "site", externas + sociais.length),
   ];
 }
 
@@ -180,10 +201,10 @@ async function doGacha(userId: string, souEu: boolean): Promise<Conquista[]> {
   ]);
 
   return [
-    montar("viciado", "gacha", total, [1000, 5000, 10000]),
-    montar("arquivista", "gacha", total > 0 ? 1 : 0, [1]),
-    montar("sortudo", "gacha", sorte.sortudo ? 1 : 0, [1]),
-    montar("persistente", "gacha", sorte.persistente ? 1 : 0, [1]),
+    montar("viciado", "gacha", total),
+    montar("arquivista", "gacha", total > 0 ? 1 : 0),
+    montar("sortudo", "gacha", sorte.sortudo ? 1 : 0),
+    montar("persistente", "gacha", sorte.persistente ? 1 : 0),
   ];
 }
 

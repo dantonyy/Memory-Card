@@ -4,6 +4,7 @@ import { useOptimistic, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { definirSeguirFonte } from "@/lib/acoes-fontes";
+import { classesDoBotao } from "./ui/Botao";
 
 export function BotaoSeguirFonte({
   fonteId,
@@ -46,11 +47,9 @@ export function BotaoSeguirFonte({
       disabled={pendente}
       aria-pressed={otimista}
       title={otimista ? t("deixarDeSeguir") : undefined}
-      className={`min-h-11 rounded-full px-5 text-sm font-bold transition disabled:opacity-60 ${
-        otimista
-          ? "bg-cartao-2 text-texto"
-          : "bg-primaria text-sobre-primaria"
-      }`}
+      className={`${classesDoBotao({
+        variante: otimista ? "secundario" : "primario",
+      })} disabled:opacity-60`}
     >
       {otimista ? t("jaSeguindo") : t("seguir")}
     </button>

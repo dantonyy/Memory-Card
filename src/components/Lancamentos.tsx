@@ -1,3 +1,4 @@
+import { classeCartao } from "./ui/estilos";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -58,7 +59,7 @@ export async function Lancamentos() {
   return (
     <section
       aria-labelledby="lancamentos-titulo"
-      className="rounded-cartao bg-cartao p-3.5"
+      className={classeCartao}
     >
       <div className="flex items-baseline justify-between">
         <h2 id="lancamentos-titulo" className="font-display text-lg font-bold">

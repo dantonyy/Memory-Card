@@ -4,6 +4,11 @@ import { useState, type ReactNode } from "react";
 import { TAGS_DE_POSTAGEM } from "@/lib/postagens";
 import { ListaComVerMais } from "./ListaComVerMais";
 
+const classeChip =
+  "flex min-h-11 items-center rounded-full px-[15px] text-[13px] font-semibold whitespace-nowrap md:min-h-[34px]";
+const classeChipAtivo = "bg-texto text-fundo";
+const classeChipComum = "vidro border border-luz text-texto";
+
 // Os cartões já chegam desenhados; aqui só escondemos os de outra tag
 export function FiltroPorTag({
   itens,
@@ -32,41 +37,35 @@ export function FiltroPorTag({
     : filtrados;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
-        {["TUDO", ...TAGS_DE_POSTAGEM].map((valor) => (
-          <button
-            key={valor}
-            type="button"
-            aria-pressed={filtro === valor}
-            onClick={() => setFiltro(valor)}
-            className={`h-11 rounded-full px-4 text-sm font-semibold ${
-              filtro === valor
-                ? "bg-primaria text-sobre-primaria"
-                : "border border-borda text-texto"
-            }`}
-          >
-            {rotulos[valor]}
-          </button>
-        ))}
-      </div>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap gap-2">
+          {["TUDO", ...TAGS_DE_POSTAGEM].map((valor) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={filtro === valor}
+              onClick={() => setFiltro(valor)}
+              className={`${classeChip} ${filtro === valor ? classeChipAtivo : classeChipComum}`}
+            >
+              {rotulos[valor]}
+            </button>
+          ))}
+        </div>
 
-      <div className="flex gap-4 text-sm font-bold">
-        {[false, true].map((valor) => (
-          <button
-            key={String(valor)}
-            type="button"
-            aria-pressed={populares === valor}
-            onClick={() => setPopulares(valor)}
-            className={`min-h-11 border-b-2 ${
-              populares === valor
-                ? "border-primaria text-texto"
-                : "border-transparent text-texto-suave"
-            }`}
-          >
-            {rotulos[valor ? "POPULARES" : "RECENTES"]}
-          </button>
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {[false, true].map((valor) => (
+            <button
+              key={String(valor)}
+              type="button"
+              aria-pressed={populares === valor}
+              onClick={() => setPopulares(valor)}
+              className={`${classeChip} ${populares === valor ? classeChipAtivo : classeChipComum}`}
+            >
+              {rotulos[valor ? "POPULARES" : "RECENTES"]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {visiveis.length > 0 ? (
@@ -75,9 +74,10 @@ export function FiltroPorTag({
           key={`${filtro}-${populares}`}
           itens={visiveis}
           rotuloVerMais={rotuloVerMais}
+          classeDoItem="vidro rounded-[22px] border border-luz p-4 md:p-5"
         />
       ) : (
-        <p className="rounded-2xl bg-cartao p-4 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-4 text-sm text-texto-suave">
           {vazio}
         </p>
       )}

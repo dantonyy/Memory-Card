@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sincronizarIconesEmSegundoPlano } from "./icones-de-jogos";
 import { prisma } from "./prisma";
 import {
   COMECOS_DE_FRASE,
@@ -101,6 +102,9 @@ export async function definirStatus(
     });
     return atividade.id;
   });
+
+  // Jogo novo na biblioteca de alguém: busca os ícones dele em segundo plano (se ainda não tiver)
+  sincronizarIconesEmSegundoPlano([gameId]);
 
   // Descarta as cópias guardadas no navegador (Biblioteca, Início...) para mostrarem o novo status
   revalidatePath("/", "layout");

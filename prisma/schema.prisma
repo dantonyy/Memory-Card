@@ -25,6 +25,8 @@ model Game {
   coverImageId  String?
   igdbUrl       String?
   igdbUpdatedAt DateTime?
+  // Quando os ícones do fórum deste jogo foram buscados pela última vez (vazio = ainda não)
+  iconsSyncedAt DateTime?
 
   criticRating      Float?
   criticRatingCount Int?
@@ -46,6 +48,7 @@ model Game {
   libraryEntries LibraryEntry[]
   activities     Activity[]
   posts          Post[]
+  icons          GameIcon[]
 
   @@map("games")
 }
@@ -428,6 +431,11 @@ model GachaBanner {
   version        String
   startsAt       DateTime?
   endsAt         DateTime?
+  // Rascunho: veio da importação ou foi cadastrado e ainda não foi publicado na /admin.
+  // Só os que não são rascunho aparecem no site. Os que já existiam continuam publicados.
+  rascunho       Boolean   @default(false)
+  // Editado ou criado na mão: a sincronização automática não mexe mais neste banner
+  manual         Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -645,6 +653,10 @@ enum PostTag {
 model Post {
   id        Int      @id @default(autoincrement())
   authorId  String
+  // Título opcional (publicações antigas e sem título ficam vazias)
+  title     String?
+  // Texto formatado (JSON do editor, já validado pelo servidor). Vazio = só vale o "text".
+  body      Json?
   text      String
   gameId    Int?
   tag       PostTag?
@@ -926,4 +938,28 @@ model SourceFollow {
 
   @@id([userId, sourceId])
   @@map("source_follows")
+}
+
+// Ícones de um jogo (personagens, armas...) para usar nas publicações do fórum.
+// Nasce sozinho quando o jogo entra na biblioteca de alguém (src/lib/icones-de-jogos.ts).
+model GameIcon {
+  id        Int      @id @default(autoincrement())
+  gameId    Int
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  // "Character", "Weapon"... (texto livre: cada jogo tem os seus tipos)
+  kind      String
+  // Chave estável dentro do jogo (nas gachas, o nameKey do catálogo)
+  key       String
+  name      String
+  // Endereço completo da imagem
+  imageUrl  String
+  rarity    Int?
+  // De onde veio (ex.: "gacha-catalogo")
+  source    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([gameId, key])
+  @@index([gameId])
+  @@map("game_icons")
 }

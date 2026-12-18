@@ -49,7 +49,19 @@ const DESENHOS = {
   comunidade: (
     <path d="M21 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.6A8 8 0 1 1 21 11.5z" />
   ),
+  noticias: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="2.500" />
+      <path d="M8 9h8M8 13h8M8 16.500h4" />
+    </>
+  ),
   mais: <path d="M12 5v14M5 12h14" />,
+  trofeu: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3" />
+      <path d="M12 13v4M8.500 20h7M10 17h4" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NomeIcone = keyof typeof DESENHOS;

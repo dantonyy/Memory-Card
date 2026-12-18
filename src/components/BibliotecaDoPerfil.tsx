@@ -6,13 +6,16 @@ import {
   contarPorStatus,
   lerStatus,
   ORDENS,
+  STATUS_DA_BIBLIOTECA,
   type Ordem,
   type StatusDaBiblioteca,
 } from "@/lib/biblioteca-lista";
 import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
 import { BuscaNaBiblioteca } from "./BuscaNaBiblioteca";
-import { PontoDeStatus } from "./SeloDeStatus";
+import { SeloDeStatus } from "./SeloDeStatus";
+import { SeletorStatusDoCartao } from "./SeletorStatusDoCartao";
 import { SeletorOrdem } from "./SeletorOrdem";
 
 // Ordem das abas no perfil (a Biblioteca privada usa outra ordem)
@@ -40,7 +43,7 @@ const CHAVES_DA_ORDEM = {
 } as const;
 
 const classeFiltro =
-  "flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold";
+  "flex min-h-11 items-center gap-1.5 rounded-full px-[15px] text-[13px] font-semibold whitespace-nowrap md:min-h-[34px]";
 
 export async function BibliotecaDoPerfil({
   params,
@@ -55,11 +58,12 @@ export async function BibliotecaDoPerfil({
     ordem: ordemDaUrl,
     q,
   } = await searchParams;
-  const [t, tJogo, tBiblioteca, format] = await Promise.all([
+  const [t, tJogo, tBiblioteca, format, sessao] = await Promise.all([
     getTranslations("PerfilPublico"),
     getTranslations("Jogo"),
     getTranslations("Biblioteca"),
     getFormatter(),
+    obterSessao(),
   ]);
 
   const dono = await prisma.user.findUnique({
@@ -69,15 +73,20 @@ export async function BibliotecaDoPerfil({
   // Se a pessoa não existe, o cabeçalho já mostrou o 404.
   if (!dono) return null;
 
+  // Na própria biblioteca, o selo de cada cartão troca o status
+  const souEu = sessao?.user.id === dono.id;
+  const opcoesDeStatus = STATUS_DA_BIBLIOTECA.map((valor) => ({
+    valor,
+    rotulo: tJogo(`status.${valor}`),
+  }));
+
   const contagem = await contarPorStatus(dono.id);
   const abas = ABAS.filter((valor) => (contagem.get(valor) ?? 0) > 0);
 
   if (abas.length === 0) {
     return (
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-2xl font-bold">
-          {t("bibliotecaTitulo")}
-        </h2>
+        <h2 className="font-display text-xl">{t("bibliotecaTitulo")}</h2>
         <p className="text-sm text-texto-suave">{t("bibliotecaVazia")}</p>
       </section>
     );
@@ -113,32 +122,35 @@ export async function BibliotecaDoPerfil({
   }
 
   const classeDoEstado = (marcado: boolean) =>
-    marcado
-      ? "bg-primaria text-sobre-primaria"
-      : "bg-cartao text-texto shadow-suave";
+    marcado ? "bg-texto text-fundo" : "vidro border border-luz text-texto";
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="font-display text-2xl font-bold">
-        {t("bibliotecaTitulo")}
-      </h2>
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <BuscaNaBiblioteca rota={rota} inicial={busca} ordem={ordemNaUrl} />
-        <SeletorOrdem
-          atual={ordem}
-          padrao={ORDEM_DO_PERFIL}
-          rota={rota}
-          mantidos={{
-            aba: "biblioteca",
-            status: statusDaUrl,
-            q: busca || undefined,
-          }}
-          opcoes={ORDENS.map((valor) => ({
-            valor,
-            rotulo: tBiblioteca(`ordem.${CHAVES_DA_ORDEM[valor]}`),
-          }))}
-        />
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between">
+        <h2 className="font-display text-xl">{t("bibliotecaTitulo")}</h2>
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <BuscaNaBiblioteca
+            visual
+            rota={rota}
+            inicial={busca}
+            ordem={ordemNaUrl}
+          />
+          <SeletorOrdem
+            compacto
+            atual={ordem}
+            padrao={ORDEM_DO_PERFIL}
+            rota={rota}
+            mantidos={{
+              aba: "biblioteca",
+              status: statusDaUrl,
+              q: busca || undefined,
+            }}
+            opcoes={ORDENS.map((valor) => ({
+              valor,
+              rotulo: tBiblioteca(`ordem.${CHAVES_DA_ORDEM[valor]}`),
+            }))}
+          />
+        </div>
       </div>
 
       <nav aria-label={t("abasDaBiblioteca")} className="flex flex-wrap gap-2">
@@ -149,7 +161,7 @@ export async function BibliotecaDoPerfil({
           className={`${classeFiltro} ${classeDoEstado(todos)}`}
         >
           {tBiblioteca("todos")}
-          <span className="opacity-70">{total}</span>
+          <span className="font-bold opacity-70">{total}</span>
         </Link>
         {abas.map((valor) => (
           <Link
@@ -159,9 +171,8 @@ export async function BibliotecaDoPerfil({
             aria-current={valor === ativa ? "true" : undefined}
             className={`${classeFiltro} ${classeDoEstado(valor === ativa)}`}
           >
-            <PontoDeStatus status={valor} />
             {tJogo(`status.${valor}`)}
-            <span className="opacity-70">{contagem.get(valor) ?? 0}</span>
+            <span className="font-bold opacity-70">{contagem.get(valor) ?? 0}</span>
           </Link>
         ))}
       </nav>
@@ -170,7 +181,7 @@ export async function BibliotecaDoPerfil({
         <p className="text-sm text-texto-suave">{t("buscaSemResultado")}</p>
       )}
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {entradas.map((entrada) => {
           const horas = Math.round((entrada.minutesPlayed / 60) * 10) / 10;
           // A nota é guardada de 0 a 100: cada estrela vale 20
@@ -182,45 +193,58 @@ export async function BibliotecaDoPerfil({
                 });
 
           return (
-            <li
-              key={entrada.id}
-              className="relative aspect-[3/4] overflow-hidden rounded-cartao bg-cartao shadow-suave"
-            >
-              <Link
-                href={`/jogos/${entrada.game.slug}`}
-                className="absolute inset-0 block"
-              >
-                {entrada.game.coverImageId && (
-                  <Image
-                    src={urlCapa(entrada.game.coverImageId)}
-                    alt=""
-                    fill
-                    sizes="(min-width: 768px) 196px, 144px"
-                    className="object-cover"
-                  />
-                )}
-
-                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-tinta/85 to-transparent p-3 pt-10 text-white">
-                  <span className="block font-display text-xl leading-none">
+            <li key={entrada.id} className="flex flex-col gap-2">
+              <div className="relative h-[230px] overflow-hidden rounded-[18px] border border-luz bg-cartao-2">
+                <Link
+                  href={`/jogos/${entrada.game.slug}`}
+                  className="group absolute inset-0 block"
+                >
+                  {entrada.game.coverImageId && (
+                    <Image
+                      src={urlCapa(entrada.game.coverImageId)}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 196px, 144px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-linear-to-t from-fundo/90 to-fundo/5 to-60%" />
+                  <span className="absolute inset-x-3 bottom-[11px] font-display text-[15px] leading-[1.1] text-texto">
                     {entrada.game.title}
                   </span>
-                  {(horas > 0 || nota !== null) && (
-                    <span className="mt-1.5 flex items-center gap-3 text-xs font-semibold text-white/80">
-                      {horas > 0 && (
-                        <span>{tBiblioteca("horas", { horas })}</span>
-                      )}
-                      {nota !== null && (
-                        <span aria-label={tJogo("notaDe", { nota })}>
-                          <span aria-hidden="true" className="text-amarelo">
-                            ★
-                          </span>{" "}
-                          {nota}
-                        </span>
-                      )}
-                    </span>
+                </Link>
+                <div
+                  className={`absolute top-2 right-2 ${souEu ? "z-10" : "pointer-events-none"}`}
+                >
+                  {souEu ? (
+                    <SeletorStatusDoCartao
+                      gameId={entrada.game.id}
+                      status={entrada.status}
+                      opcoes={opcoesDeStatus}
+                      rotuloDoCampo={tBiblioteca("mudarStatus", {
+                        jogo: entrada.game.title,
+                      })}
+                    />
+                  ) : (
+                    <SeloDeStatus
+                      status={entrada.status}
+                      rotulo={tJogo(`status.${entrada.status}`)}
+                    />
                   )}
                 </div>
-              </Link>
+              </div>
+
+              <div className="flex justify-between px-0.5 text-xs text-texto-suave">
+                <span>{horas > 0 ? tBiblioteca("horas", { horas }) : ""}</span>
+                {nota !== null && (
+                  <span
+                    aria-label={tJogo("notaDe", { nota })}
+                    className="font-bold text-amarelo"
+                  >
+                    <span aria-hidden="true">★</span> {nota}
+                  </span>
+                )}
+              </div>
             </li>
           );
         })}

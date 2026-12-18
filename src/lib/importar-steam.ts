@@ -2,6 +2,7 @@ import {
   sincronizarConquistas,
   type ResultadoConquistas,
 } from "./conquistas-steam";
+import { sincronizarIconesEmSegundoPlano } from "./icones-de-jogos";
 import { prisma } from "./prisma";
 
 interface JogoDaSteam {
@@ -157,6 +158,8 @@ export async function importarBibliotecaSteam(
   }
 
   await prisma.libraryEntry.createMany({ data: novos, skipDuplicates: true });
+  // Jogos novos na biblioteca: busca os ícones dos que têm (se ainda não tiverem)
+  sincronizarIconesEmSegundoPlano(novos.map((n) => n.gameId));
 
   for (let i = 0; i < atualizacoes.length; i += 500) {
     await prisma.$transaction(

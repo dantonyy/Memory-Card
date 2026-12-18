@@ -332,3 +332,20 @@ export async function buscarArteDoJogo(igdbId: number): Promise<string | null> {
     return null;
   }
 }
+
+// Capturas de tela do jogo (ids de imagem do IGDB, até 8). Também vêm do IGDB e
+// ficam em cache; se falhar, a seção simplesmente não aparece.
+export async function buscarCapturasDoJogo(igdbId: number): Promise<string[]> {
+  "use cache";
+  cacheLife("hours");
+
+  try {
+    const [jogo] = await consultarIgdb<{ screenshots?: { image_id: string }[] }[]>(
+      "games",
+      `fields screenshots.image_id; where id = ${igdbId};`,
+    );
+    return (jogo?.screenshots ?? []).slice(0, 8).map((c) => c.image_id);
+  } catch {
+    return [];
+  }
+}

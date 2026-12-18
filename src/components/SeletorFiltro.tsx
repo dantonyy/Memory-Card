@@ -51,17 +51,27 @@ export function SeletorFiltro({
   return (
     <label
       className={
-        empilhado ? "flex min-w-0 flex-col gap-1" : "flex items-center gap-2"
+        empilhado
+          ? "flex min-w-0 flex-1 basis-[150px] flex-col gap-1.5"
+          : "flex items-center gap-2"
       }
     >
-      <span className="text-sm font-semibold text-texto-suave">{rotulo}</span>
+      <span
+        className={
+          empilhado
+            ? "text-xs font-semibold text-texto-suave"
+            : "text-sm font-semibold text-texto-suave"
+        }
+      >
+        {rotulo}
+      </span>
       <select
         value={atual ?? ""}
         onChange={(evento) => trocar(evento.target.value)}
         className={
           empilhado
-            ? `h-11 w-full min-w-0 rounded-full border bg-cartao-2 px-3 text-sm font-semibold text-texto ${
-                atual ? "border-primaria" : "border-transparent"
+            ? `h-11 w-full min-w-0 rounded-controle border bg-vidro px-3 text-sm text-texto backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-primaria-clara [&_optgroup]:bg-cartao [&_option]:bg-cartao [&_option]:text-texto ${
+                atual ? "border-primaria-clara" : "border-luz"
               }`
             : "h-10 max-w-52 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
         }

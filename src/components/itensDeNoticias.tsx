@@ -78,7 +78,7 @@ export async function itensDeNoticias(meuId: string | null, agora: Date) {
                 </time>
               </p>
             </div>
-            <span className="shrink-0 rounded-full border border-borda px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
+            <span className="shrink-0 rounded-full border border-luz px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
               {t("selo")}
             </span>
           </div>

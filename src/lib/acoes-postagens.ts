@@ -1,15 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type { Prisma } from "@/generated/prisma/client";
 import { ehModerador } from "./admin";
+import { validarCorpo, type CorpoDaPostagem } from "./corpo-da-postagem";
 import { GENEROS, PLATAFORMAS } from "./catalogo";
 import { filtroDeVisibilidade } from "./buscar-postagens";
 import { fecharDenunciasDoApagado } from "./fechar-denuncias";
 import {
+  extrairIcones,
   extrairMencoes,
+  MAX_ICONES_POR_TEXTO,
   TAGS_DE_POSTAGEM,
   TAMANHO_DA_POSTAGEM,
   TAMANHO_DA_RESPOSTA,
+  TAMANHO_DO_TITULO,
 } from "./postagens";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
@@ -44,6 +49,9 @@ export async function opcoesDeEtiqueta(
 }
 
 export async function criarPostagem(dados: {
+  titulo?: string | null;
+  // Texto formatado do editor; quando vem, o "texto" é refeito a partir dele
+  corpo?: unknown;
   texto: string;
   gameId: number | null;
   tag: string | null;
@@ -53,10 +61,24 @@ export async function criarPostagem(dados: {
   const sessao = await obterSessao();
   if (!sessao) return { ok: false, erro: "login" };
 
-  const texto = typeof dados?.texto === "string" ? dados.texto.trim() : "";
+  let texto = typeof dados?.texto === "string" ? dados.texto.trim() : "";
+  let corpo: CorpoDaPostagem | null = null;
+  if (dados?.corpo != null) {
+    const conferido = validarCorpo(dados.corpo);
+    if (!conferido.ok) return { ok: false, erro: "invalido" };
+    corpo = conferido.corpo;
+    texto = conferido.texto;
+  }
   if (!texto || texto.length > TAMANHO_DA_POSTAGEM) {
     return { ok: false, erro: "invalido" };
   }
+
+  const tituloBruto = typeof dados?.titulo === "string" ? dados.titulo.trim() : "";
+  if (tituloBruto.length > TAMANHO_DO_TITULO) {
+    return { ok: false, erro: "invalido" };
+  }
+  // Vazio vale como "sem título"
+  const titulo = tituloBruto || null;
 
   let gameId: number | null = null;
   if (dados.gameId !== null) {
@@ -67,6 +89,17 @@ export async function criarPostagem(dados: {
     });
     if (!jogo) return { ok: false, erro: "invalido" };
     gameId = jogo.id;
+  }
+  // Ícones no texto: têm de existir e ser do jogo da publicação
+  const idsDeIcones = extrairIcones(texto);
+  if (idsDeIcones.length > 0) {
+    if (idsDeIcones.length > MAX_ICONES_POR_TEXTO || gameId === null) {
+      return { ok: false, erro: "invalido" };
+    }
+    const validos = await prisma.gameIcon.count({
+      where: { id: { in: idsDeIcones }, gameId },
+    });
+    if (validos !== idsDeIcones.length) return { ok: false, erro: "invalido" };
   }
   const tag = TAGS_DE_POSTAGEM.find((valor) => valor === dados.tag) ?? null;
   const genreId = idDoTema("genero", dados.genero);
@@ -87,7 +120,16 @@ export async function criarPostagem(dados: {
   if (recentes >= LIMITE) return { ok: false, erro: "devagar" };
 
   const post = await prisma.post.create({
-    data: { authorId, text: texto, gameId, tag, genreId, platformId },
+    data: {
+      authorId,
+      title: titulo,
+      text: texto,
+      body: corpo ? (corpo as unknown as Prisma.InputJsonValue) : undefined,
+      gameId,
+      tag,
+      genreId,
+      platformId,
+    },
     select: { id: true },
   });
   await notificar({ actorId: authorId, postId: post.id, texto });
@@ -204,6 +246,24 @@ export async function criarResposta(
     !(await podeVer(postId, authorId))
   ) {
     return { ok: false, erro: "invalido" };
+  }
+
+  // Ícones na resposta: têm de existir e ser do jogo da publicação
+  const idsDeIcones = extrairIcones(texto);
+  if (idsDeIcones.length > 0) {
+    const publicacao = await prisma.post.findUnique({
+      where: { id: postId },
+      select: { gameId: true },
+    });
+    if (
+      idsDeIcones.length > MAX_ICONES_POR_TEXTO ||
+      publicacao?.gameId == null ||
+      (await prisma.gameIcon.count({
+        where: { id: { in: idsDeIcones }, gameId: publicacao.gameId },
+      })) !== idsDeIcones.length
+    ) {
+      return { ok: false, erro: "invalido" };
+    }
   }
 
   const recentes = await prisma.postReply.count({

@@ -1,5 +1,6 @@
 "use client";
 
+import { Chip } from "./ui/Chip";
 import { useState, type ReactNode } from "react";
 import { RolagemHorizontal } from "./RolagemHorizontal";
 
@@ -25,26 +26,20 @@ export function AbasDeDescobrir({
     <>
       <div className="mt-3 flex flex-wrap gap-2">
         {abas.map((aba) => (
-          <button
+          <Chip
             key={aba.chave}
-            type="button"
-            aria-pressed={atual.chave === aba.chave}
+            selecionado={atual.chave === aba.chave}
             onClick={() => setChave(aba.chave)}
-            className={`h-11 rounded-full px-4 text-sm font-semibold ${
-              atual.chave === aba.chave
-                ? "bg-primaria text-sobre-primaria"
-                : "border border-borda text-texto"
-            }`}
           >
             {aba.rotulo}
-          </button>
+          </Chip>
         ))}
       </div>
 
       {atual.cartoes.length > 0 ? (
-        <RolagemHorizontal className="mt-3 flex snap-x gap-3 overflow-x-auto pb-2">
+        <RolagemHorizontal className="mt-3 -mr-4 flex snap-x gap-3.5 overflow-x-auto pr-4 pb-2 [scrollbar-width:none]">
           {atual.cartoes.map((cartao) => (
-            <li key={cartao.id} className="w-36 shrink-0 snap-start md:w-44">
+            <li key={cartao.id} className="w-[148px] shrink-0 snap-start md:w-[176px]">
               {cartao.conteudo}
             </li>
           ))}

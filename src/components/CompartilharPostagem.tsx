@@ -7,7 +7,7 @@ import { registrarAlcance } from "@/lib/acoes-alcance";
 import { codigoDoNavegador, type Canal } from "@/lib/alcance";
 
 const classeOpcao =
-  "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-semibold hover:bg-cartao-2";
+  "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-semibold hover:bg-white/10";
 
 // Leva a publicação para fora do site: copiar o link, WhatsApp, X ou o
 // menu de compartilhar do próprio aparelho (onde aparecem os outros apps)
@@ -87,7 +87,7 @@ export function CompartilharPostagem({ postId }: { postId: number }) {
         aria-haspopup="true"
         aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}
-        className="flex h-9 items-center gap-1.5 rounded-full bg-cartao-2 px-3 text-xs font-semibold text-texto"
+        className="flex h-9 items-center gap-1.5 vidro rounded-full border border-luz px-3 text-xs font-semibold text-texto"
       >
         <svg
           width="15"
@@ -106,7 +106,7 @@ export function CompartilharPostagem({ postId }: { postId: number }) {
       </button>
 
       {aberto && (
-        <div className="absolute top-full left-0 z-30 mt-2 w-52 rounded-2xl border border-borda bg-cartao p-1.5 shadow-[0_12px_32px_var(--sombra)]">
+        <div className="absolute top-full left-0 z-30 mt-2 w-52 rounded-2xl border border-luz bg-fundo/90 p-1.5 backdrop-blur-xl shadow-[0_12px_32px_var(--sombra)]">
           <button type="button" onClick={copiar} className={classeOpcao}>
             {t("copiarLink")}
           </button>

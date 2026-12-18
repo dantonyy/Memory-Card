@@ -51,13 +51,19 @@ export function CarrosselDoInicio({
 
   // Controles por cima do slide (vidro fosco que segue o tema), sem rodapé separado
   const botao =
-    "flex size-11 items-center justify-center rounded-full bg-cartao/70 text-lg font-bold text-texto backdrop-blur-sm hover:bg-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria-clara";
+    "vidro flex size-11 items-center justify-center rounded-full text-lg font-bold text-texto hover:bg-cartao-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria-clara";
+
+  // Setas soltas, sem moldura, ao lado das bolinhas
+  const seta =
+    "flex size-11 items-center justify-center rounded-full text-2xl leading-none text-texto-suave hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria-clara";
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={rotulos.titulo}
-      className="relative overflow-hidden rounded-cartao bg-cartao shadow-suave"
+      // Sem overflow-hidden: o medalhão de nota passa da borda do destaque (canvas Aurora).
+      // O respiro em cima e à esquerda é para ele não ser cortado.
+      className="relative pt-10 pb-12 pl-4"
       onMouseEnter={() => setSobre(true)}
       onMouseLeave={() => setSobre(false)}
       onFocusCapture={() => setSobre(true)}
@@ -89,47 +95,47 @@ export function CarrosselDoInicio({
 
       {total > 1 && (
         <>
-          {/* Bolinhas embaixo, no centro */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
-            <div className="pointer-events-auto flex items-center">
+          {/* Setas e bolinhas embaixo, no centro (canvas Aurora) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pl-4">
+            <div className="pointer-events-auto flex items-center gap-1">
+              <button
+                type="button"
+                className={seta}
+                aria-label={rotulos.anterior}
+                onClick={() => setAtual((i) => (i - 1 + total) % total)}
+              >
+                ‹
+              </button>
               {slides.map((slide, i) => (
                 <button
                   key={slide.id}
                   type="button"
-                  className="flex min-h-11 min-w-8 items-center justify-center focus-visible:outline-2 focus-visible:outline-primaria-clara"
+                  className="flex min-h-11 min-w-5 items-center justify-center focus-visible:outline-2 focus-visible:outline-primaria-clara"
                   aria-label={rotulos.irPara.replace("{n}", String(i + 1))}
                   aria-current={i === atual}
                   onClick={() => setAtual(i)}
                 >
                   <span
                     aria-hidden="true"
-                    className={`h-2 rounded-full transition-all ${
-                      i === atual ? "w-6 bg-primaria" : "w-2 bg-texto/35"
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === atual ? "w-[26px] bg-texto" : "w-1.5 bg-texto/30"
                     }`}
                   />
                 </button>
               ))}
+              <button
+                type="button"
+                className={seta}
+                aria-label={rotulos.proximo}
+                onClick={() => setAtual((i) => (i + 1) % total)}
+              >
+                ›
+              </button>
             </div>
           </div>
 
-          {/* Setas e pausa no canto de baixo */}
-          <div className="absolute right-3 bottom-1 flex items-center gap-1.5">
-            <button
-              type="button"
-              className={botao}
-              aria-label={rotulos.anterior}
-              onClick={() => setAtual((i) => (i - 1 + total) % total)}
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className={botao}
-              aria-label={rotulos.proximo}
-              onClick={() => setAtual((i) => (i + 1) % total)}
-            >
-              ›
-            </button>
+          {/* A pausa fica no canto: quem tem o carrossel andando sozinho precisa conseguir parar */}
+          <div className="absolute right-3 bottom-0 flex items-center">
             <button
               type="button"
               className={`${botao} text-xs`}

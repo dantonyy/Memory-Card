@@ -1,34 +1,49 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { iconesDoJogo, type IconeParaEscolher } from "@/lib/acoes-icones";
 import { criarPostagem, opcoesDeEtiqueta } from "@/lib/acoes-postagens";
-import { TAGS_DE_POSTAGEM, TAMANHO_DA_POSTAGEM } from "@/lib/postagens";
-import { CampoComMencoes } from "./CampoComMencoes";
+import {
+  TAGS_DE_POSTAGEM,
+  TAMANHO_DA_POSTAGEM,
+  TAMANHO_DO_TITULO,
+} from "@/lib/postagens";
+import { validarCorpo } from "@/lib/corpo-da-postagem";
+import { EditorDaPostagem, type ControleDoEditor } from "./EditorDaPostagem";
+import { SeletorDeIcones } from "./SeletorDeIcones";
+import { Botao } from "./ui/Botao";
+import { Selecao } from "./ui/Selecao";
+import { classeCampo, classeCartao, classeEtiqueta } from "./ui/estilos";
 
 type Jogo = { id: number; title: string; coverImageId: string | null };
 
 const capa = (id: string) =>
   `https://images.igdb.com/igdb/image/upload/t_cover_small/${id}.jpg`;
 
-const classeCampo =
-  "rounded-xl border border-borda bg-fundo px-3 text-sm text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria";
-
 export function NovaPostagem({
   jogoFixo,
   generoFixo,
   plataformaFixa,
+  aoPublicar,
 }: {
   // Na página de um jogo, gênero ou plataforma a publicação já vai marcada
   jogoFixo?: number;
   generoFixo?: string;
   plataformaFixa?: string;
+  // Chamada depois de publicar com sucesso (a janela de Publicar usa para fechar)
+  aoPublicar?: () => void;
 }) {
   const t = useTranslations("Comunidade");
   const tCatalogo = useTranslations("Catalogo");
-  const [texto, setTexto] = useState("");
+  const [titulo, setTitulo] = useState("");
+  // O que o editor mandou; o texto puro sai da versão já conferida
+  const [corpo, setCorpo] = useState<unknown>(null);
+  const conferido = corpo ? validarCorpo(corpo) : null;
+  const texto = conferido?.ok ? conferido.texto : "";
+  const campo = useRef<ControleDoEditor>(null);
   const [jogo, setJogo] = useState<Jogo | null>(null);
   const [procurando, setProcurando] = useState(false);
   const [tag, setTag] = useState("");
@@ -40,6 +55,28 @@ export function NovaPostagem({
     plataformas: string[];
   }>({ generos: [], plataformas: [] });
   const jogoAtual = jogoFixo ?? jogo?.id ?? null;
+  const [dadosDeIcones, setDadosDeIcones] = useState<{
+    gameId: number;
+    lista: IconeParaEscolher[];
+  } | null>(null);
+
+  // Ícones do jogo escolhido (vazio se o jogo não tem)
+  useEffect(() => {
+    if (jogoAtual === null) return undefined;
+    let ativo = true;
+    iconesDoJogo(jogoAtual)
+      .then((lista) => {
+        if (ativo) setDadosDeIcones({ gameId: jogoAtual, lista });
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, [jogoAtual]);
+  const icones =
+    jogoAtual !== null && dadosDeIcones?.gameId === jogoAtual
+      ? dadosDeIcones.lista
+      : [];
 
   useEffect(() => {
     let ativo = true;
@@ -60,9 +97,11 @@ export function NovaPostagem({
 
   function publicar(evento: React.FormEvent) {
     evento.preventDefault();
-    if (!texto.trim()) return;
+    if (!texto.trim() || texto.length > TAMANHO_DA_POSTAGEM) return;
     iniciar(async () => {
       const resultado = await criarPostagem({
+        titulo: titulo || null,
+        corpo,
         texto,
         gameId: jogoAtual,
         tag: tag || null,
@@ -70,13 +109,16 @@ export function NovaPostagem({
         plataforma: plataformaFixa ?? (plataformaEscolhida || null),
       }).catch(() => ({ ok: false as const, erro: "invalido" as const }));
       if (resultado.ok) {
-        setTexto("");
+        setTitulo("");
+        campo.current?.limpar();
+        setCorpo(null);
         setJogo(null);
         setTag("");
         setGenero("");
         setPlataforma("");
         setProcurando(false);
         toast.success(t("publicado"));
+        aoPublicar?.();
       } else {
         toast.error(
           t(
@@ -91,19 +133,42 @@ export function NovaPostagem({
     });
   }
 
+  const publicarBloqueado =
+    enviando || !texto.trim() || texto.length > TAMANHO_DA_POSTAGEM;
+
   return (
     <form
       onSubmit={publicar}
-      className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
+      className={`flex flex-col gap-4 ${classeCartao}`}
     >
-      <CampoComMencoes
-        valor={texto}
-        mudar={setTexto}
-        maxLength={TAMANHO_DA_POSTAGEM}
-        rows={3}
-        aria-label={t("textoRotulo")}
+      <input
+        type="text"
+        value={titulo}
+        onChange={(e) => setTitulo(e.target.value)}
+        maxLength={TAMANHO_DO_TITULO}
+        aria-label={t("tituloRotulo")}
+        placeholder={t("tituloRotulo")}
+        className={`w-full font-semibold ${classeCampo}`}
+      />
+
+      <EditorDaPostagem
+        controle={campo}
+        icones={icones}
+        aoMudar={setCorpo}
+        rotulo={t("textoRotulo")}
         placeholder={t("textoExemplo")}
-        className={`w-full resize-y py-2 ${classeCampo}`}
+      />
+
+      <SeletorDeIcones
+        icones={icones}
+        inserir={(icone) => campo.current?.inserirIcone(icone)}
+        lateral={
+          <p
+            className={`text-xs tabular-nums ${texto.length > TAMANHO_DA_POSTAGEM ? "text-perigo" : "text-texto-suave"}`}
+          >
+            {texto.length}/{TAMANHO_DA_POSTAGEM}
+          </p>
+        }
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +177,7 @@ export function NovaPostagem({
             type="button"
             onClick={() => setJogo(null)}
             aria-label={t("tirarJogo", { jogo: jogo.title })}
-            className="flex min-h-11 items-center gap-2 rounded-xl bg-cartao-2 py-1 pr-3 pl-1 text-sm font-semibold"
+            className="flex min-h-11 items-center gap-2 rounded-full bg-texto py-1 pr-3 pl-1 text-[13px] font-semibold text-fundo md:min-h-[34px]"
           >
             {jogo.coverImageId && (
               <Image
@@ -120,28 +185,25 @@ export function NovaPostagem({
                 alt=""
                 width={27}
                 height={36}
-                className="h-9 w-[27px] rounded-md object-cover"
+                className="h-8 w-6 rounded-md object-cover"
               />
             )}
             <span className="max-w-40 truncate">{jogo.title}</span>
             <span aria-hidden="true">×</span>
           </button>
         ) : (
-          <button
-            type="button"
+          <Botao
             aria-expanded={procurando}
             onClick={() => setProcurando(!procurando)}
-            className="min-h-11 rounded-full border border-borda px-4 text-sm font-semibold"
           >
             {t("maisJogo")}
-          </button>
+          </Botao>
         )}
 
-        <select
+        <Selecao
           value={tag}
           onChange={(e) => setTag(e.target.value)}
           aria-label={t("tagRotulo")}
-          className={`h-11 ${classeCampo}`}
         >
           <option value="">{t("semTag")}</option>
           {TAGS_DE_POSTAGEM.map((valor) => (
@@ -149,19 +211,17 @@ export function NovaPostagem({
               {t(`tag.${valor}`)}
             </option>
           ))}
-        </select>
+        </Selecao>
 
         {generoFixo ? (
-          <span className="rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold">
-            {tCatalogo(`generos.${generoFixo}`)}
-          </span>
+          <span className={classeEtiqueta}>{tCatalogo(`generos.${generoFixo}`)}</span>
         ) : (
           !jogoAtual && (
-            <select
+            <Selecao
               value={genero}
               onChange={(e) => setGenero(e.target.value)}
               aria-label={t("generoRotulo")}
-              className={`h-11 max-w-full ${classeCampo}`}
+              className="max-w-full"
             >
               <option value="">{t("semGenero")}</option>
               {opcoes.generos.map((chave) => (
@@ -169,21 +229,21 @@ export function NovaPostagem({
                   {tCatalogo(`generos.${chave}`)}
                 </option>
               ))}
-            </select>
+            </Selecao>
           )
         )}
 
         {plataformaFixa ? (
-          <span className="rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold">
+          <span className={classeEtiqueta}>
             {tCatalogo(`plataformas.${plataformaFixa}`)}
           </span>
         ) : (
           opcoes.plataformas.length > 0 && (
-            <select
+            <Selecao
               value={plataformaEscolhida}
               onChange={(e) => setPlataforma(e.target.value)}
               aria-label={t("plataformaRotulo")}
-              className={`h-11 max-w-full ${classeCampo}`}
+              className="max-w-full"
             >
               <option value="">{t("semPlataforma")}</option>
               {opcoes.plataformas.map((chave) => (
@@ -191,17 +251,9 @@ export function NovaPostagem({
                   {tCatalogo(`plataformas.${chave}`)}
                 </option>
               ))}
-            </select>
+            </Selecao>
           )
         )}
-
-        <button
-          type="submit"
-          disabled={enviando || !texto.trim()}
-          className="ml-auto min-h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60"
-        >
-          {t("publicar")}
-        </button>
       </div>
 
       {procurando && !jogo && !jogoFixo && (
@@ -212,6 +264,17 @@ export function NovaPostagem({
           }}
         />
       )}
+
+      <div className="flex justify-end border-t border-luz pt-4">
+        <Botao
+          type="submit"
+          variante="primario"
+          disabled={publicarBloqueado}
+          className="w-full md:w-auto"
+        >
+          {t("publicar")}
+        </Botao>
+      </div>
     </form>
   );
 }
@@ -266,7 +329,7 @@ function BuscaDeJogo({ escolher }: { escolher: (jogo: Jogo) => void }) {
         autoComplete="off"
         aria-label={t("buscarJogo")}
         placeholder={t("buscarJogo")}
-        className={`h-11 ${classeCampo}`}
+        className={`w-full ${classeCampo}`}
       />
       {atual && atual.jogos.length === 0 && (
         <p className="text-sm text-texto-suave">{t("nenhumJogo")}</p>
@@ -278,7 +341,7 @@ function BuscaDeJogo({ escolher }: { escolher: (jogo: Jogo) => void }) {
               <button
                 type="button"
                 onClick={() => escolher(jogo)}
-                className="flex w-full items-center gap-3 rounded-xl p-1.5 text-left text-sm font-semibold hover:bg-cartao-2"
+                className="flex w-full items-center gap-3 rounded-controle p-1.5 text-left text-sm font-semibold hover:bg-white/10"
               >
                 {jogo.coverImageId && (
                   <Image

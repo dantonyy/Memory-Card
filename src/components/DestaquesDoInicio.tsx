@@ -1,3 +1,4 @@
+import { classesDoBotao } from "./ui/Botao";
 import Image from "next/image";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
@@ -9,22 +10,15 @@ import {
   urlCapa,
 } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
+import { obterSessao } from "@/lib/sessao";
 import { CarrosselDoInicio, type SlideDoInicio } from "./CarrosselDoInicio";
-import { IconeDoItem } from "./IconeDoItem";
+import { AnelDeNota } from "./AnelDeNota";
 
-// Cada gacha tem a sua cor de brilho (classes inteiras, para o Tailwind enxergar)
-const GACHAS: Record<string, { nome: string; brilho: string; borda: string }> = {
-  HSR: {
-    nome: "Honkai: Star Rail",
-    brilho: "from-violet-500/30",
-    borda: "border-violet-400/40",
-  },
-  GENSHIN: {
-    nome: "Genshin Impact",
-    brilho: "from-sky-400/30",
-    borda: "border-sky-300/40",
-  },
-};
+// Destaque grande do Início (canvas Aurora): cartão com canto quebrado e degradê.
+// Cada destaque define o tamanho do canto em --canto.
+const CARTAO_DESTAQUE =
+  "relative isolate rounded-[28px] border border-luz bg-(image:--degrade-destaque) text-texto shadow-[0_30px_60px_-30px_rgba(139,92,246,.6)] canto-quebrado";
+const CANTO_GRANDE = { "--canto": "40px" } as React.CSSProperties;
 
 type JogoDaLista = {
   id: number;
@@ -33,9 +27,173 @@ type JogoDaLista = {
   coverImageId: string | null;
 };
 
-type JogoDoPodio = JogoDaLista & { detalhe: string | null };
+type JogoDoPodio = JogoDaLista & {
+  detalhe: string | null;
+  // Nota de 0 a 100: quando existe, o 1º ganha o anel de nota no canto do cartão
+  totalRating?: number | null;
+};
 
-// Ranking em destaque: o 1º grande, com a capa desfocada de fundo, e o 2º e o 3º menores
+type CapaDoCartao = { href: string; titulo: string; imagem: string | null };
+
+function capaDeJogo(jogo: {
+  slug: string;
+  title: string;
+  coverImageId: string | null;
+}): CapaDoCartao {
+  return {
+    href: `/jogos/${jogo.slug}`,
+    titulo: jogo.title,
+    imagem: jogo.coverImageId ? urlCapa(jogo.coverImageId) : null,
+  };
+}
+
+// Cartão grande do destaque (canvas Aurora): degradê violeta, canto quebrado, anel de
+// nota pendurado no canto esquerdo e a capa do jogo saindo pelo topo. Altura fixa de
+// 400 px no computador; no celular os blocos empilham.
+function CartaoHeroi({
+  nota,
+  chip,
+  selo,
+  titulo,
+  capa,
+  botao,
+  children,
+}: {
+  nota?: number | null;
+  chip?: string | null;
+  // Rótulo pequeno acima do título (some quando não há)
+  selo?: string | null;
+  titulo: string;
+  capa: CapaDoCartao;
+  botao: { href: string; texto: string };
+  children?: React.ReactNode;
+}) {
+  return (
+    <article
+      style={CANTO_GRANDE}
+      className={`${CARTAO_DESTAQUE} flex min-h-[330px] min-w-0 flex-col gap-4 p-5 pt-20 pb-8 lg:h-[400px] lg:flex-1 lg:p-0`}
+    >
+      {/* Fundo: a capa bem desfocada e uma luz violeta. Fica num quadro de cantos
+          redondos porque o recorte do cartão deixa passar o que sai da borda. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 overflow-hidden rounded-[28px]"
+      >
+        {capa.imagem && (
+          <Image
+            src={capa.imagem}
+            alt=""
+            fill
+            sizes="100vw"
+            className="scale-125 object-cover opacity-20 blur-2xl"
+          />
+        )}
+        <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_78%_40%,rgba(183,156,255,.3),transparent_70%)]" />
+      </div>
+
+      {nota != null && (
+        <div className="absolute -top-9 -left-4 z-10">
+          <AnelDeNota nota={nota} tamanho={112} />
+        </div>
+      )}
+
+      <Link
+        href={capa.href}
+        className="relative block aspect-[3/4] w-28 shrink-0 self-end rotate-3 overflow-hidden rounded-controle bg-cartao-2 shadow-[0_12px_28px_-8px_rgba(0,0,0,.55),0_0_18px_rgba(183,156,255,.3)] ring-1 ring-white/20 lg:absolute lg:-top-6 lg:right-20 lg:w-52 lg:self-auto"
+      >
+        {capa.imagem && (
+          <Image
+            src={capa.imagem}
+            alt={capa.titulo}
+            fill
+            sizes="208px"
+            className="object-cover"
+          />
+        )}
+      </Link>
+
+      <div className="flex min-w-0 flex-col items-start gap-2.5 lg:absolute lg:bottom-7 lg:left-8 lg:w-[52%]">
+        {/* Selo (ranking, amigos jogando) em cima do nome do jogo */}
+        {(selo || chip) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {selo && <span className="rotulo text-primaria-clara">{selo}</span>}
+            {chip && (
+              <span className="vidro rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+                {chip}
+              </span>
+            )}
+          </div>
+        )}
+        <h2 className="font-display text-3xl leading-none text-balance lg:text-5xl">
+          {titulo}
+        </h2>
+        {children}
+        <Link
+          href={botao.href}
+          className={classesDoBotao({ variante: "primario", className: "mt-1" })}
+        >
+          {botao.texto}
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+// Cartão ao lado do destaque: segundo jogo (ou o desejo mais novo), com o seu anel.
+function CartaoLateral({
+  nota,
+  titulo,
+  legenda,
+  capa,
+  botao,
+}: {
+  nota?: number | null;
+  titulo: string;
+  legenda: string;
+  capa: CapaDoCartao;
+  botao: { href: string; texto: string };
+}) {
+  return (
+    <article className="relative isolate flex min-h-[260px] min-w-0 flex-col justify-end gap-2 rounded-[28px] border border-luz bg-[linear-gradient(130deg,#6c4bff_0%,#b04bff_60%,#ff4d9a_100%)] p-6 pt-24 text-white shadow-[0_30px_60px_-30px_rgba(176,75,255,.6)] xl:h-[400px] xl:w-[360px] xl:shrink-0 xl:p-8 2xl:w-[420px]">
+      {nota != null && (
+        <div className="absolute -top-9 -left-4 z-10">
+          <AnelDeNota nota={nota} tamanho={112} />
+        </div>
+      )}
+
+      <Link
+        href={capa.href}
+        className="absolute top-8 right-6 block aspect-[3/4] w-24 -rotate-3 overflow-hidden rounded-controle bg-black/20 shadow-[0_12px_28px_-8px_rgba(0,0,0,.45),0_0_18px_rgba(255,255,255,.25)] ring-1 ring-white/30 sm:w-32 xl:right-7 xl:w-36"
+      >
+        {capa.imagem && (
+          <Image
+            src={capa.imagem}
+            alt={capa.titulo}
+            fill
+            sizes="144px"
+            className="object-cover"
+          />
+        )}
+      </Link>
+
+      <div className="flex max-w-[64%] flex-col items-start gap-2">
+        <h2 className="font-display text-2xl leading-none text-balance xl:text-4xl">
+          {titulo}
+        </h2>
+        <p className="text-sm text-white/85">{legenda}</p>
+        <Link
+          href={botao.href}
+          className={classesDoBotao({ variante: "primario", className: "mt-1" })}
+        >
+          {botao.texto}
+        </Link>
+      </div>
+
+    </article>
+  );
+}
+
+// Ranking em destaque: o 1º no cartão grande, com o 2º e o 3º numa linha de apoio
 function Podio({
   selo,
   criterio,
@@ -48,106 +206,29 @@ function Podio({
   rotuloDoLink: string;
 }) {
   const [primeiro, ...outros] = jogos;
-  const capaDe = (jogo: JogoDaLista) =>
-    jogo.coverImageId ? urlCapa(jogo.coverImageId) : null;
-  const capa = capaDe(primeiro);
 
   return (
-    <div className="relative isolate flex min-h-[260px] flex-col overflow-hidden pb-12 md:flex-row md:items-stretch">
-      {capa && (
-        <Image
-          src={capa}
-          alt=""
-          fill
-          sizes="100vw"
-          className="-z-20 scale-125 object-cover opacity-45 blur-2xl"
-        />
-      )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-cartao via-cartao/60 to-cartao/30"
-      />
-
-      <div className="flex flex-1 items-center gap-5 p-5 md:gap-7 md:p-6">
-        <Link
-          href={`/jogos/${primeiro.slug}`}
-          className="relative block aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-cartao-2 shadow-suave ring-1 ring-white/10 sm:w-32 md:w-36"
-        >
-          {capa && (
-            <Image
-              src={capa}
-              alt={primeiro.title}
-              fill
-              sizes="144px"
-              className="object-cover"
-            />
-          )}
-          <span
-            aria-hidden="true"
-            className="absolute top-2 left-2 flex size-8 items-center justify-center rounded-full bg-primaria font-display text-base font-bold text-sobre-primaria"
-          >
-            1
-          </span>
-        </Link>
-        <div className="flex min-w-0 flex-col items-start gap-2">
-          <span className="rounded-full bg-primaria/20 px-3 py-1 text-xs font-bold tracking-wide text-primaria-clara uppercase">
-            {selo}
-          </span>
-          <h2 className="font-display text-2xl leading-tight font-bold text-balance md:text-4xl">
-            {primeiro.title}
-          </h2>
-          {primeiro.detalhe && (
-            <p className="text-sm font-semibold">{primeiro.detalhe}</p>
-          )}
-          <p className="text-xs text-texto-suave">{criterio}</p>
-          <Link
-            href={`/jogos/${primeiro.slug}`}
-            className="mt-1 flex min-h-11 items-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
-          >
-            {rotuloDoLink}
-          </Link>
-        </div>
-      </div>
-
+    <CartaoHeroi
+      nota={primeiro.totalRating}
+      chip={selo}
+      titulo={primeiro.title}
+      capa={{
+        href: `/jogos/${primeiro.slug}`,
+        titulo: primeiro.title,
+        imagem: primeiro.coverImageId ? urlCapa(primeiro.coverImageId) : null,
+      }}
+      botao={{ href: `/jogos/${primeiro.slug}`, texto: rotuloDoLink }}
+    >
+      <p className="text-[15px] text-texto/85">
+        {primeiro.detalhe && <span className="font-semibold">{primeiro.detalhe} · </span>}
+        {criterio}
+      </p>
       {outros.length > 0 && (
-        <ol className="grid grid-cols-2 gap-3 px-5 pb-5 md:m-5 md:ml-0 md:flex md:w-80 md:shrink-0 md:flex-col md:justify-center md:gap-2 md:rounded-2xl md:bg-black/20 md:p-3">
-          {outros.map((jogo, indice) => {
-            const miniatura = capaDe(jogo);
-            return (
-              <li key={jogo.id}>
-                <Link
-                  href={`/jogos/${jogo.slug}`}
-                  className="flex items-center gap-3 rounded-xl bg-black/20 p-2 hover:bg-black/30 md:bg-transparent md:hover:bg-white/10"
-                >
-                  <span className="relative block aspect-[3/4] w-12 shrink-0 overflow-hidden rounded-lg bg-cartao-2 md:w-14">
-                    {miniatura && (
-                      <Image
-                        src={miniatura}
-                        alt=""
-                        fill
-                        sizes="56px"
-                        className="object-cover"
-                      />
-                    )}
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-display text-sm font-bold text-primaria-clara">
-                      {indice + 2}º
-                    </span>
-                    <span className="truncate text-sm font-bold md:text-base">{jogo.title}</span>
-                    {jogo.detalhe && (
-                      <span className="truncate text-xs text-texto-suave">
-                        {jogo.detalhe}
-                      </span>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <p className="max-w-full truncate text-xs text-texto-suave">
+          {outros.map((jogo, i) => `${i + 2}º ${jogo.title}`).join(" · ")}
+        </p>
       )}
-    </div>
+    </CartaoHeroi>
   );
 }
 
@@ -159,121 +240,113 @@ export async function DestaquesDoInicio() {
   const t = await getTranslations("InicioDestaques");
   // Os critérios e nomes dos rankings já existem na página inicial
   const tInicio = await getTranslations("Inicio");
-  const agora = new Date();
 
-  const [banners, emAlta, jogadosAqui, bemAvaliados] = await Promise.all([
-    prisma.gachaBanner.findMany({
-      where: {
-        game: { in: ["HSR", "GENSHIN"] },
-        bannerType: { in: ["11", "21", "301"] },
-        startsAt: { lte: agora },
-        endsAt: { gt: agora },
-      },
-      orderBy: [{ game: "asc" }, { startsAt: "asc" }],
-    }),
+  const sessao = await obterSessao();
+  const userId = sessao?.user.id;
+  const selecaoDoJogo = {
+    id: true,
+    title: true,
+    slug: true,
+    coverImageId: true,
+    totalRating: true,
+  } as const;
+
+  const [emAlta, jogadosAqui, bemAvaliados, jogando, desejo] = await Promise.all([
     buscarEmAlta(3).catch(() => []),
     buscarMaisJogadosNoSite().catch(() => []),
     buscarMaisAvaliados(3).catch(() => []),
+    // O jogo que a pessoa está jogando (o mexido mais recentemente) e o desejo mais novo
+    userId
+      ? prisma.libraryEntry.findFirst({
+          where: { userId, status: "PLAYING" },
+          orderBy: { statusChangedAt: "desc" },
+          select: {
+            minutesPlayed: true,
+            achievementsUnlocked: true,
+            achievementsTotal: true,
+            game: { select: selecaoDoJogo },
+          },
+        })
+      : null,
+    userId
+      ? prisma.libraryEntry.findFirst({
+          where: { userId, status: "WANT_TO_PLAY" },
+          orderBy: { statusChangedAt: "desc" },
+          select: { game: { select: selecaoDoJogo } },
+        })
+      : null,
   ]);
+
+  // Amigos (quem a pessoa segue) que estão jogando o mesmo jogo
+  const amigosJogando =
+    userId && jogando
+      ? await prisma.libraryEntry.count({
+          where: {
+            gameId: jogando.game.id,
+            status: "PLAYING",
+            user: {
+              followers: { some: { followerId: userId, status: "ACCEPTED" } },
+            },
+          },
+        })
+      : 0;
 
   const nota = (n: number | null | undefined) =>
     n != null ? t("nota", { nota: Math.round(n) }) : null;
 
   const slides: SlideDoInicio[] = [];
 
-  if (banners.length > 0) {
-    const idsHsr = banners.filter((b) => b.game === "HSR").map((b) => b.featuredItemId);
-    const chavesGenshin = banners
-      .filter((b) => b.game === "GENSHIN")
-      .map((b) => b.featuredItemId);
-    const itens = await prisma.gachaItem.findMany({
-      where: {
-        OR: [
-          { game: "HSR", itemId: { in: idsHsr } },
-          { game: "GENSHIN", nameKey: { in: chavesGenshin } },
-        ],
-      },
-      select: { game: true, itemId: true, nameKey: true, name: true, iconPath: true, rarity: true },
-    });
-    const item = (jogo: string, id: string) =>
-      itens.find((i) => i.game === jogo && (jogo === "HSR" ? i.itemId : i.nameKey) === id);
+  // 1º destaque: o jogo que a pessoa está jogando, com o que falta para as conquistas
+  if (jogando) {
+    const { game, minutesPlayed, achievementsUnlocked, achievementsTotal } = jogando;
+    const total = achievementsTotal ?? 0;
+    const feitas = achievementsUnlocked ?? 0;
+    const faltam = Math.max(0, total - feitas);
+    const porcento = total > 0 ? Math.round((feitas / total) * 100) : 0;
+    const horas = Math.floor(minutesPlayed / 60);
 
-    const jogos = [...new Set(banners.map((b) => b.game))];
     slides.push({
-      id: "banners",
+      id: "continuar",
       conteudo: (
-        <div className="relative isolate min-h-[260px] overflow-hidden p-5 pb-14 md:p-6 md:pb-14">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-gradient-to-br from-primaria/25 via-cartao to-cartao"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <div>
-              <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-primaria-clara uppercase">
-                <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-perigo" />
-                {t("aoVivo")}
-              </p>
-              <h2 className="font-display text-2xl font-bold md:text-3xl">{t("banners.titulo")}</h2>
-              <p className="text-sm text-texto-suave">{t("banners.texto")}</p>
-            </div>
-            <Link href="/banners" className="text-sm font-bold text-primaria-clara">
-              {t("banners.ver")}
-            </Link>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-3 md:flex-row">
-            {jogos.map((jogo) => {
-              const lista = banners.filter((b) => b.game === jogo);
-              const fim = Math.min(...lista.map((b) => b.endsAt?.getTime() ?? Infinity));
-              const dias = Math.max(0, Math.ceil((fim - agora.getTime()) / 86_400_000));
-              const gacha = GACHAS[jogo];
-              return (
-                <div
-                  key={jogo}
-                  // Largura proporcional ao número de personagens (só no computador)
-                  style={
-                    {
-                      "--f": `${lista.length} 1 ${lista.length * 5.75 + 2}rem`,
-                    } as React.CSSProperties
-                  }
-                  className={`flex min-w-0 flex-col gap-3 rounded-2xl border bg-gradient-to-br to-cartao-2/60 p-4 md:[flex:var(--f)] ${gacha?.borda ?? "border-borda"} ${gacha?.brilho ?? "from-cartao-2"}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={{ pathname: "/banners", query: { jogo } }}
-                      className="font-display font-bold"
-                    >
-                      {gacha?.nome ?? jogo}
-                    </Link>
-                    <span className="rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-bold">
-                      {t("termina", { dias })}
-                    </span>
+        <CartaoHeroi
+              nota={game.totalRating}
+              selo={t("continuarJogando")}
+              titulo={game.title}
+              chip={amigosJogando > 0 ? t("amigosJogando", { count: amigosJogando }) : null}
+              capa={capaDeJogo(game)}
+              botao={{ href: `/jogos/${game.slug}`, texto: t("continuarJogando") }}
+            >
+              {total > 0 ? (
+                <div className="flex w-full max-w-sm flex-col gap-1.5">
+                  <p className="text-sm text-texto/90">
+                    {faltam === 0
+                      ? t("conquistasCompletas")
+                      : t("faltamConquistas", { count: faltam })}
+                  </p>
+                  <div className="flex items-center justify-between text-xs text-texto-suave">
+                    <span>{t("conquistasFeitas", { feitas, total })}</span>
+                    <span>{porcento}%</span>
                   </div>
-                  <ul className="flex flex-wrap gap-3">
-                    {lista.map((b) => {
-                      const destaque = item(jogo, b.featuredItemId);
-                      const nome = destaque?.name ?? b.name;
-                      return (
-                        <li key={b.bannerId} className="flex w-20 flex-col items-center gap-1">
-                          <IconeDoItem
-                            nome={nome}
-                            iconPath={destaque?.iconPath ?? null}
-                            raridade={destaque?.rarity ?? 5}
-                            tipo="Character"
-                            tamanho="grande"
-                          />
-                          <span className="w-full truncate text-center text-xs font-semibold">
-                            {nome}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <span
+                    role="progressbar"
+                    aria-valuenow={porcento}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="block h-1.5 overflow-hidden rounded-full bg-white/20"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-linear-to-r from-primaria-clara to-white shadow-[0_0_10px_var(--primaria-clara)]"
+                      style={{ width: `${porcento}%` }}
+                    />
+                  </span>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              ) : (
+                <p className="text-sm text-texto/90">{t("vocePassouPor", { jogo: game.title })}</p>
+              )}
+              {horas > 0 && (
+                <p className="text-xs text-texto-suave">{t("horasJogadas", { horas })}</p>
+              )}
+            </CartaoHeroi>
       ),
     });
   }
@@ -283,7 +356,7 @@ export async function DestaquesDoInicio() {
       id: "em-alta",
       conteudo: (
         <Podio
-          selo={tInicio("emAlta")}
+          selo={t("seloEmAlta", { n: 1 })}
           criterio={tInicio("criterioEmAlta")}
           rotuloDoLink={t("verJogo")}
           jogos={emAlta.slice(0, 3).map((j) => ({ ...j, detalhe: nota(j.totalRating) }))}
@@ -323,17 +396,39 @@ export async function DestaquesDoInicio() {
     });
   }
 
+  // Cartão do lado: fixo, não gira com o carrossel. O desejo mais novo da pessoa;
+  // sem desejos (ou visitante), o jogo mais em alta.
+  const lateral = desejo?.game ?? emAlta[0] ?? null;
+
   return (
-    <CarrosselDoInicio
-      slides={slides}
-      rotulos={{
-        titulo: t("titulo"),
-        anterior: t("anterior"),
-        proximo: t("proximo"),
-        pausar: t("pausar"),
-        continuar: t("continuar"),
-        irPara: t("irPara", { n: "{n}" }),
-      }}
-    />
+    <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+      <div className="min-w-0 xl:flex-1">
+        <CarrosselDoInicio
+          slides={slides}
+          rotulos={{
+            titulo: t("titulo"),
+            anterior: t("anterior"),
+            proximo: t("proximo"),
+            pausar: t("pausar"),
+            continuar: t("continuar"),
+            irPara: t("irPara", { n: "{n}" }),
+          }}
+        />
+      </div>
+
+      {lateral && (
+        // O respiro em cima (pt-10) alinha o cartão com os do carrossel, que deixam
+        // espaço para o anel de nota
+        <div className="pt-10 pl-4 xl:w-[360px] xl:shrink-0 xl:pl-0 2xl:w-[420px]">
+          <CartaoLateral
+            nota={lateral.totalRating}
+            titulo={lateral.title}
+            legenda={desejo ? t("novoNosDesejos") : tInicio("emAlta")}
+            capa={capaDeJogo(lateral)}
+            botao={{ href: `/jogos/${lateral.slug}`, texto: t("verJogo") }}
+          />
+        </div>
+      )}
+    </div>
   );
 }

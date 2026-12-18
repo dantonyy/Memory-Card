@@ -2,7 +2,7 @@
 
 Última revisão: 2026-12-08.
 
-Guia para montar o Memory Card do zero em um PC com Windows (PowerShell).
+Guia para montar o GAMEmora do zero em um PC com Windows (PowerShell).
 Os **dados do banco não são sincronizados** pelo Git: cada computador tem o seu banco, e a
 estrutura vem das migrations.
 
@@ -174,7 +174,7 @@ progresso e, no fim, `Itens novos inseridos: ~350`, `Itens que já existiam e re
 pnpm dev
 ```
 
-Abra http://localhost:3000. **O que você deve ver:** a página inicial do Memory Card. Crie
+Abra http://localhost:3000. **O que você deve ver:** a página inicial do GAMEmora. Crie
 uma conta (ou entre com o Discord) e confira `/jogos`.
 
 ## 9. Rotina diária (dois computadores)

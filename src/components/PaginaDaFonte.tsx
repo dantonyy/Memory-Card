@@ -5,9 +5,13 @@ import { buscarNoticias, FONTES } from "@/lib/noticias";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { BotaoSeguirFonte } from "./BotaoSeguirFonte";
-import { cartoesDeNoticias } from "./cartoesDeNoticias";
+import {
+  cartoesDeNoticias,
+  CLASSE_DO_CARTAO_DE_NOTICIA,
+} from "./cartoesDeNoticias";
 import { ListaComVerMais } from "./ListaComVerMais";
 import { LogoDaFonte } from "./LogoDaFonte";
+import { classesDoBotao } from "./ui/Botao";
 
 export async function PaginaDaFonte({ id }: { id: string }) {
   const fonte = FONTES.find((f) => f.id === id);
@@ -28,19 +32,29 @@ export async function PaginaDaFonte({ id }: { id: string }) {
     : null;
   const itens = cartoesDeNoticias(
     todas.filter((noticia) => noticia.fonte === fonte.id),
-    { locale, rotuloNovaAba: t("abreEmNovaAba"), linkDaFonte: false },
+    {
+      locale,
+      rotuloNovaAba: t("abreEmNovaAba"),
+      rotuloLer: t("lerNoPortal"),
+    },
   );
 
-  // Computador: a fonte na lateral e as matérias à direita. Celular: tudo empilha
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-      <aside className="flex min-w-0 flex-col gap-4">
-        <section className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
-          <LogoDaFonte icone={fonte.icone} classe="size-20 rounded-2xl" />
-          <h1 className="font-display text-2xl font-bold">{fonte.nome}</h1>
-          <p className="text-sm text-texto-suave">
+    <div className="flex flex-col gap-6">
+      <section className="vidro flex flex-wrap items-center gap-5 rounded-[26px] border border-luz p-5 md:gap-[22px] md:p-6">
+        <LogoDaFonte
+          icone={fonte.icone}
+          classe="size-[72px] rounded-[18px]"
+        />
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="font-display text-4xl leading-[1.05] md:text-[44px]">
+            {fonte.nome}
+          </h1>
+          <p className="mt-1 text-sm text-[#C9C4E6]">
             {t(`descricoes.${fonte.id}`)}
           </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
           {/* Como em seguir pessoas: o botão só aparece para quem entrou */}
           {sessao && (
             <BotaoSeguirFonte
@@ -53,49 +67,65 @@ export async function PaginaDaFonte({ id }: { id: string }) {
             href={fonte.site}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 items-center justify-center rounded-full border border-borda px-5 text-sm font-bold"
+            className={classesDoBotao({ variante: "secundario" })}
           >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+            </svg>
             {t("visitarSite")}
           </a>
-        </section>
-
-        <nav className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
-          <h2 className="font-display font-bold">{t("outrasFontes")}</h2>
-          {FONTES.filter((f) => f.id !== fonte.id).map((outra) => (
-            <Link
-              key={outra.id}
-              href={`/noticias/${outra.id}`}
-              className="flex min-h-11 items-center gap-2 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
-            >
-              <LogoDaFonte icone={outra.icone} />
-              {outra.nome}
-            </Link>
-          ))}
-          <Link
-            href="/noticias"
-            className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara hover:underline"
-          >
-            {t("verTodas")}
-          </Link>
-        </nav>
-      </aside>
+        </div>
+      </section>
 
       {itens.length > 0 ? (
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-4">
           {/* A key recomeça a contagem do "Ver mais" ao trocar de fonte */}
           <ListaComVerMais
             key={fonte.id}
             itens={itens}
             rotuloVerMais={t("verMais")}
-            classe="grid gap-3 md:grid-cols-2"
+            classe="grid gap-3.5 md:grid-cols-2"
+            classeDoItem={CLASSE_DO_CARTAO_DE_NOTICIA}
             porVez={12}
           />
         </div>
       ) : (
-        <p className="rounded-cartao bg-cartao p-4 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-4 text-sm text-texto-suave">
           {t("vazio")}
         </p>
       )}
+
+      <section className="flex flex-col gap-3.5">
+        <h2 className="font-display text-[22px]">{t("outrasFontes")}</h2>
+        <div className="flex flex-wrap gap-2.5">
+          {FONTES.filter((f) => f.id !== fonte.id).map((outra) => (
+            <Link
+              key={outra.id}
+              href={`/noticias/${outra.id}`}
+              className="vidro flex min-h-11 items-center gap-1.5 rounded-full border border-luz px-[15px] text-[13px] font-semibold text-texto md:min-h-[34px]"
+            >
+              <LogoDaFonte icone={outra.icone} classe="size-5 rounded-md" />
+              {outra.nome}
+            </Link>
+          ))}
+          <Link
+            href="/noticias"
+            className="flex min-h-11 items-center px-1 text-[13px] font-semibold text-primaria-clara hover:underline md:min-h-[34px]"
+          >
+            {t("verTodas")}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

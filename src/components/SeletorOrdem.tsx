@@ -14,6 +14,10 @@ type Props = {
   // Atalho usado pela Biblioteca: o mesmo que mantidos={{ status }}
   status?: string;
   rotulo?: string;
+  // Rótulo em cima e campo de vidro, igual aos filtros do catálogo
+  empilhado?: boolean;
+  // Campo de vidro sem rótulo visível (o rótulo fica só para leitores de tela)
+  compacto?: boolean;
 };
 
 export function SeletorOrdem({
@@ -24,6 +28,8 @@ export function SeletorOrdem({
   mantidos,
   status,
   rotulo,
+  empilhado = false,
+  compacto = false,
 }: Props) {
   const t = useTranslations("Biblioteca");
   const router = useRouter();
@@ -42,14 +48,32 @@ export function SeletorOrdem({
   }
 
   return (
-    <label className="flex items-center gap-2">
-      <span className="text-sm font-semibold text-texto-suave">
+    <label
+      className={
+        compacto
+          ? "block w-full sm:w-[190px]"
+          : empilhado
+            ? "flex min-w-0 flex-1 basis-[150px] flex-col gap-1.5"
+            : "flex items-center gap-2"
+      }
+    >
+      <span
+        className={
+          compacto
+            ? "sr-only"
+            : `font-semibold text-texto-suave ${empilhado ? "text-xs" : "text-sm"}`
+        }
+      >
         {rotulo ?? t("ordenar")}
       </span>
       <select
         value={atual}
         onChange={(evento) => trocar(evento.target.value)}
-        className="h-10 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+        className={
+          empilhado || compacto
+            ? "h-11 w-full min-w-0 rounded-controle border border-luz bg-vidro px-3 text-sm text-texto backdrop-blur-xl focus-visible:ring-2 focus-visible:ring-primaria-clara [&_option]:bg-cartao [&_option]:text-texto"
+            : "h-10 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+        }
       >
         {opcoes.map((opcao) => (
           <option key={opcao.valor} value={opcao.valor}>

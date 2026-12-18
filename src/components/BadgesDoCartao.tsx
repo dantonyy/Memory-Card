@@ -30,7 +30,7 @@ export async function BadgesDoCartao({
   if (alcancadas.length === 0) return null;
 
   return (
-    <ul className="flex flex-wrap justify-center gap-2 border-t border-borda pt-4">
+    <ul className="flex flex-wrap justify-center gap-2 pt-1">
       {alcancadas.map((c) => {
         const nome = t(`itens.${c.chave}.nome`);
         const titulo =

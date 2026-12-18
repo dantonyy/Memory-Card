@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { Avatar } from "./Avatar";
 import { BotaoSeguir, type EstadoDoSeguir } from "./BotaoSeguir";
+import { classesDoBotao } from "./ui/Botao";
 import { SeloDeAmizade } from "./SeloDeAmizade";
 import { SeloDeCargo } from "./SeloDeCargo";
 
@@ -99,36 +100,56 @@ export async function ListaDeMembros({
       ...(busca ? { busca } : {}),
       pagina: String(numero),
     })}`;
-  const classePagina =
-    "flex min-h-11 items-center rounded-full border border-borda px-5 text-sm font-bold";
+  const classePagina = classesDoBotao({ variante: "secundario" });
 
   return (
-    <div className="flex flex-col gap-4">
-      <form method="get" className="flex flex-col gap-2 sm:flex-row">
-        <input
-          type="search"
-          name="busca"
-          defaultValue={busca}
-          aria-label={t("buscar")}
-          placeholder={t("buscarDica")}
-          className="min-h-11 w-full min-w-0 rounded-full border border-borda bg-cartao px-5 text-sm text-texto"
-        />
-        <button
-          type="submit"
-          className="min-h-11 shrink-0 rounded-full bg-cartao px-5 text-sm font-semibold"
-        >
+    <div className="flex flex-col gap-6">
+      <p className="-mt-4 text-sm text-texto-suave">{t("total", { total })}</p>
+
+      <form
+        method="get"
+        className="flex max-w-[640px] items-end gap-2.5"
+      >
+        <label className="flex w-full min-w-0 flex-col gap-1.5">
+          <span className="text-xs font-semibold text-texto-suave">
+            {t("buscar")}
+          </span>
+          <span className="flex h-11 items-center gap-2.5 rounded-xl border border-luz bg-white/[.06] px-3.5 focus-within:ring-2 focus-within:ring-primaria-clara">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 text-texto-suave"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              name="busca"
+              defaultValue={busca}
+              placeholder={t("buscarDica")}
+              className="h-full w-full min-w-0 bg-transparent text-sm text-texto outline-none placeholder:text-texto-suave"
+            />
+          </span>
+        </label>
+        <button type="submit" className={classesDoBotao({ variante: "secundario" })}>
           {t("buscar")}
         </button>
       </form>
 
-      <p className="text-sm text-texto-suave">{t("total", { total })}</p>
-
       {pessoas.length === 0 ? (
-        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-5 text-sm text-texto-suave">
           {t("ninguem")}
         </p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {pessoas.map((pessoa) => {
             const status = meuEstado.get(pessoa.id);
             const estado: EstadoDoSeguir =
@@ -146,7 +167,7 @@ export async function ListaDeMembros({
             return (
               <li
                 key={pessoa.id}
-                className="flex min-w-0 items-center gap-3 rounded-cartao bg-cartao p-4"
+                className="vidro flex min-w-0 items-center gap-3.5 rounded-[20px] border border-luz p-4"
               >
                 <Link
                   href={`/u/${pessoa.username}`}

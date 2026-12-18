@@ -38,11 +38,11 @@ export async function PedidosDeSeguidor() {
       <div className="flex flex-col gap-1">
         <h2
           id="pedidos-titulo"
-          className="font-display text-lg font-bold"
+          className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
         >
           {t("pedidosTitulo")}
           {pedidos.length > 0 && (
-            <span className="ml-2 rounded-full bg-primaria px-2.5 py-0.5 align-middle text-sm text-sobre-primaria">
+            <span className="ml-2 rounded-full border border-primaria-clara/30 bg-primaria/20 px-2 py-0.5 align-middle text-[11px] tracking-normal text-primaria-clara">
               {pedidos.length}
             </span>
           )}
@@ -53,7 +53,7 @@ export async function PedidosDeSeguidor() {
       {pedidos.length === 0 ? (
         <p className="text-sm text-texto-suave">{t("semPedidos")}</p>
       ) : (
-        <ul className="divide-y divide-borda rounded-2xl bg-cartao-2">
+        <ul className="divide-y divide-luz overflow-hidden rounded-2xl border border-luz bg-white/5">
           {pedidos.map(({ follower }) => (
             <li key={follower.id} className="flex items-center gap-3 p-4">
               <Avatar

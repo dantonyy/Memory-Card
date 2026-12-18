@@ -46,12 +46,12 @@ export async function Comunidade({
 
   // Celular: capas em cima e publicações embaixo. Computador: capas à direita.
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
       <aside className="flex min-w-0 flex-col gap-4 lg:order-last">
         {sessao && (
           <Link
             href="/pessoas"
-            className="flex min-h-12 items-center justify-between gap-3 rounded-cartao bg-cartao px-4 text-sm font-bold shadow-suave"
+            className="vidro flex min-h-12 items-center justify-between gap-3 rounded-[20px] border border-luz px-4 text-sm font-bold hover:border-primaria-clara"
           >
             {t("encontrarPessoas")}
             <span aria-hidden="true" className="text-primaria-clara">
@@ -70,7 +70,7 @@ export async function Comunidade({
 
       <div className="flex min-w-0 flex-col gap-4">
         {jogo && (
-          <div className="flex flex-wrap items-center gap-x-4 rounded-cartao border border-primaria px-4 py-2 text-sm">
+          <div className="vidro flex flex-wrap items-center gap-x-4 rounded-[20px] border border-primaria px-4 py-2 text-sm">
             <p className="mr-auto">
               {t("falandoSobre")}{" "}
               <Link
@@ -91,7 +91,9 @@ export async function Comunidade({
 
         {sessao ? (
           // Com um jogo escolhido, a publicação já vai com a tag dele
-          <NovaPostagem key={jogo?.id ?? "geral"} jogoFixo={jogo?.id} />
+          <div id="nova-publicacao" className="scroll-mt-6">
+            <NovaPostagem key={jogo?.id ?? "geral"} jogoFixo={jogo?.id} />
+          </div>
         ) : (
           <p className="text-sm text-texto-suave">
             {t("entrarParaPublicar")}{" "}

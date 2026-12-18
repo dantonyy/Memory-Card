@@ -3,15 +3,17 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { buscarPostagens } from "@/lib/buscar-postagens";
 import { urlCapa } from "@/lib/jogos";
-import { extrairMencoes } from "@/lib/postagens";
+import { validarCorpo } from "@/lib/corpo-da-postagem";
+import { extrairIcones, extrairMencoes } from "@/lib/postagens";
 import { prisma } from "@/lib/prisma";
 import { chaveDoTema, enderecoDoTema } from "@/lib/temas";
 import { ApagarPostagem } from "./ApagarPostagem";
 import { Avatar } from "./Avatar";
+import { CorpoFormatado } from "./CorpoFormatado";
 import { Denunciar } from "./Denunciar";
 import { InteracoesDaPostagem } from "./InteracoesDaPostagem";
 import { NomeDaPessoa } from "./NomeDaPessoa";
-import { TextoComMencoes } from "./TextoComMencoes";
+import { TextoDaPostagem } from "./TextoDaPostagem";
 import { arroba } from "@/lib/arroba";
 
 // Desenha os cartões das postagens. Chame só depois de ler o banco (usa o "agora").
@@ -51,8 +53,30 @@ export async function itensDasPostagens(
       : [];
   const existentes = new Set(pessoas.map((pessoa) => pessoa.username ?? ""));
 
+  // Ícones de jogos citados nos textos (uma consulta só)
+  const idsDeIcones = [
+    ...new Set(
+      postagens.flatMap((post) => [
+        ...extrairIcones(post.text),
+        ...post.replies.flatMap((resposta) => extrairIcones(resposta.text)),
+      ]),
+    ),
+  ].slice(0, 500);
+  const iconesAchados =
+    idsDeIcones.length > 0
+      ? await prisma.gameIcon.findMany({
+          where: { id: { in: idsDeIcones } },
+          select: { id: true, name: true, imageUrl: true },
+        })
+      : [];
+  const icones = new Map(
+    iconesAchados.map((i) => [i.id, { name: i.name, imageUrl: i.imageUrl }]),
+  );
+
   return postagens.map((post) => {
     const { author, game } = post;
+    // Publicação com texto formatado; sem isso (ou se não passar), vale o texto simples
+    const conferido = post.body ? validarCorpo(post.body) : null;
     // Etiquetas de gênero e plataforma, com link para a página de cada uma
     const temas = (
       [
@@ -111,7 +135,7 @@ export async function itensDasPostagens(
               {mostrarJogo && game && (
                 <Link
                   href={`/jogos/${game.slug}`}
-                  className="flex items-center gap-2 rounded-xl bg-cartao-2 py-1 pr-3 pl-1 text-xs font-semibold"
+                  className="flex items-center gap-2 rounded-full bg-white/[.07] py-1 pr-3 pl-1 text-xs font-semibold"
                 >
                   {game.coverImageId && (
                     <Image
@@ -129,25 +153,44 @@ export async function itensDasPostagens(
                 <Link
                   key={tema.href}
                   href={tema.href}
-                  className="rounded-xl bg-cartao-2 px-3 py-2 text-xs font-bold"
+                  className="rounded-full bg-white/[.07] px-3 py-1.5 text-xs font-bold"
                 >
                   {tema.nome}
                 </Link>
               ))}
               {post.tag && (
-                <span className="rounded-xl bg-cartao-2 px-3 py-2 text-xs font-bold text-primaria-clara">
+                <span className="rounded-full border border-primaria-clara/30 bg-primaria/20 px-2.5 py-1 text-[11px] font-bold text-primaria-clara">
                   {t(`tag.${post.tag}`)}
                 </span>
               )}
             </div>
           )}
 
-          <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
-            <TextoComMencoes texto={post.text} existentes={existentes} />
-          </p>
+          {post.title && (
+            <h3 className="font-display text-[22px] leading-snug break-words">
+              {post.title}
+            </h3>
+          )}
+
+          {conferido?.ok ? (
+            <CorpoFormatado
+              corpo={conferido.corpo}
+              existentes={existentes}
+              icones={icones}
+            />
+          ) : (
+            <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
+              <TextoDaPostagem
+                texto={post.text}
+                existentes={existentes}
+                icones={icones}
+              />
+            </p>
+          )}
 
           <InteracoesDaPostagem
             postId={post.id}
+            gameId={post.gameId}
             votos={post._count.votes}
             votei={post.votes.length > 0}
             logado={meuId !== null}
@@ -190,9 +233,11 @@ export async function itensDasPostagens(
                       · {format.relativeTime(resposta.createdAt, agora)}
                     </p>
                     <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-line">
-                      <TextoComMencoes
+                      <TextoDaPostagem
                         texto={resposta.text}
                         existentes={existentes}
+                        icones={icones}
+                        tamanho="normal"
                       />
                     </p>
                 </>

@@ -121,7 +121,7 @@ export async function ConexoesDoPerfil({
   const linha = (c: Conexao) => (
     <li
       key={c.chave}
-      className={`flex min-h-11 items-center gap-3 py-1 ${c.visivel ? "" : "opacity-60"}`}
+      className={`flex min-h-11 items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] px-3 py-1 ${c.visivel ? "" : "opacity-60"}`}
     >
       {c.icone}
       <span className="flex min-w-0 flex-col leading-tight">
@@ -137,20 +137,20 @@ export async function ConexoesDoPerfil({
   );
 
   return (
-    <div className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
+    <div className="vidro flex flex-col gap-2.5 rounded-[20px] border border-luz p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-bold">{t("conexoes")}</h2>
+        <h2 className="font-display text-[17px]">{t("conexoes")}</h2>
         {souEu && (
           <Link
             href="/configuracoes?secao=conexoes"
-            className="text-sm font-semibold text-primaria-clara"
+            className="text-xs font-bold text-primaria-clara"
           >
             {t("gerenciar")}
           </Link>
         )}
       </div>
 
-      <ul className="flex flex-col">{naLista.map(linha)}</ul>
+      <ul className="flex flex-col gap-2">{naLista.map(linha)}</ul>
 
       {restantes.length > 0 && (
         <ModalDeConexoes

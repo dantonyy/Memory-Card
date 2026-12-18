@@ -134,7 +134,7 @@ export function LinhaDoTempoDeBanners({
       <li
         key={item.id}
         title={[item.titulo, item.subtitulo, periodo].filter(Boolean).join(" · ")}
-        className={`absolute overflow-clip rounded-xl border ${config?.cor ?? "border-borda bg-cartao-2"} ${passou ? "opacity-55" : ""}`}
+        className={`absolute overflow-clip rounded-[10px] border ${config?.cor ?? "border-luz bg-white/5"} ${passou ? "opacity-55" : ""}`}
         style={{
           left: px(item.inicio),
           width: Math.max(px(item.fim) - px(item.inicio) - 3, 16),
@@ -169,7 +169,7 @@ export function LinhaDoTempoDeBanners({
 
   return (
     <section className="flex flex-col gap-3" aria-label={rotulos.titulo}>
-      <h2 className="font-display text-2xl font-bold">{rotulos.titulo}</h2>
+      <h2 className="font-display text-xl">{rotulos.titulo}</h2>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={rotulos.titulo}>
         {[{ id: "TODOS", curto: rotulos.todos, nome: rotulos.todos, ponto: "" }, ...JOGOS].map((j) => {
@@ -183,8 +183,8 @@ export function LinhaDoTempoDeBanners({
               aria-pressed={ativo}
               title={desativado ? rotulos.semDados : j.nome}
               onClick={() => setJogo(j.id)}
-              className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold disabled:opacity-40 ${
-                ativo ? "border-primaria bg-primaria text-sobre-primaria" : "border-borda"
+              className={`flex min-h-11 items-center gap-2 rounded-full px-[15px] text-[13px] font-semibold disabled:opacity-40 md:min-h-[34px] ${
+                ativo ? "bg-texto text-fundo" : "vidro border border-luz text-texto"
               }`}
             >
               {j.ponto && <span className={`h-2.5 w-2.5 rounded-full ${j.ponto}`} aria-hidden="true" />}
@@ -194,10 +194,10 @@ export function LinhaDoTempoDeBanners({
         })}
       </div>
 
-      <div ref={rolagem} className="overflow-x-auto rounded-2xl bg-cartao">
+      <div ref={rolagem} className="vidro overflow-x-auto rounded-[20px] border border-luz">
         <div className="relative" style={{ width: largura }}>
           {/* Régua: o mês vai no começo de cada mês e os dias ficam discretos */}
-          <div className="relative h-10 border-b border-borda" aria-hidden="true">
+          <div className="relative h-10 border-b border-luz" aria-hidden="true">
             {Array.from({ length: dias }, (_, i) => {
               const d = new Date(inicioDaEscala + i * DIA);
               const primeiro = d.getUTCDate() === 1;

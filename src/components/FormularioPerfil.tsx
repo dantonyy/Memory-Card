@@ -5,14 +5,17 @@ import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@/i18n/navigation";
 import { buscarMinhaBio, salvarMinhaBio } from "@/lib/acoes-perfil";
+import { Botao, classesDoBotao } from "./ui/Botao";
+import { classeCampo as campoBase } from "./ui/estilos";
 
 const LIMITE_BIO = 160;
 
-const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
+const classeCampo = `${campoBase} w-full`;
 
 const classeTextarea =
-  "w-full resize-none rounded-xl border border-borda bg-fundo px-4 py-3 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
+  "w-full resize-none rounded-controle border border-luz bg-vidro px-3 py-3 backdrop-blur-md text-sm text-texto outline-none placeholder:text-texto-suave focus-visible:border-primaria focus-visible:ring-2 focus-visible:ring-primaria/30 disabled:opacity-60";
+
+const classeRotulo = "flex flex-col gap-1.5 text-xs font-semibold text-texto-suave";
 
 export function FormularioPerfil() {
   const t = useTranslations("Configuracoes");
@@ -47,7 +50,7 @@ export function FormularioPerfil() {
     return (
       <div
         aria-hidden="true"
-        className="h-48 animate-pulse rounded-xl bg-cartao"
+        className="h-48 animate-pulse rounded-controle bg-white/5"
       />
     );
   }
@@ -58,7 +61,7 @@ export function FormularioPerfil() {
         <p className="text-texto-suave">{t("precisaEntrar")}</p>
         <Link
           href="/entrar"
-          className="flex h-11 items-center rounded-full bg-primaria px-6 text-sm font-semibold text-sobre-primaria"
+          className={classesDoBotao({ variante: "primario" })}
         >
           {t("entrar")}
         </Link>
@@ -108,7 +111,7 @@ export function FormularioPerfil() {
 
   return (
     <form onSubmit={aoEnviar} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className={classeRotulo}>
         {t("nome")}
         <input
           name="nome"
@@ -120,7 +123,7 @@ export function FormularioPerfil() {
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className={classeRotulo}>
         {t("usuario")}
         <input
           name="usuario"
@@ -137,7 +140,7 @@ export function FormularioPerfil() {
         </span>
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className={classeRotulo}>
         {t("sobreMim")}
         <textarea
           name="sobreMim"
@@ -158,7 +161,7 @@ export function FormularioPerfil() {
       </label>
 
       {erro && (
-        <p role="alert" className="text-sm text-primaria">
+        <p role="alert" className="text-sm text-perigo">
           {erro}
         </p>
       )}
@@ -168,13 +171,11 @@ export function FormularioPerfil() {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={salvando}
-        className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
-      >
-        {salvando ? t("salvando") : t("salvar")}
-      </button>
+      <div>
+        <Botao type="submit" variante="primario" disabled={salvando}>
+          {salvando ? t("salvando") : t("salvar")}
+        </Botao>
+      </div>
     </form>
   );
 }

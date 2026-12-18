@@ -26,24 +26,24 @@ export async function NumerosDaBiblioteca({ pessoaId }: { pessoaId: string }) {
     {
       rotulo: t("numZerados"),
       valor: format.number(zerados),
-      cor: "text-nota",
+      cor: "text-amarelo",
     },
     {
       rotulo: t("numHoras"),
       valor: `${format.number(horas)} h`,
-      cor: "text-primaria",
+      cor: "text-primaria-clara",
     },
   ];
 
   return (
-    <dl className="flex justify-around gap-3 text-center">
+    <dl className="flex justify-around gap-3 border-y border-luz py-3.5 text-center">
       {numeros.map((numero) => (
         <div
           key={numero.rotulo}
           className="flex flex-col-reverse items-center"
         >
           <dt className="text-[11px] text-texto-suave">{numero.rotulo}</dt>
-          <dd className={`font-display text-lg font-bold ${numero.cor}`}>
+          <dd className={`font-display text-xl ${numero.cor}`}>
             {numero.valor}
           </dd>
         </div>

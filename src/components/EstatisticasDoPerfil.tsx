@@ -1,9 +1,7 @@
-import Image from "next/image";
 import { Carregando } from "./Carregando";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
 import { buscarJogosGachaDaBiblioteca, SLUG_DO_JOGO } from "@/lib/gacha-jogos";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import {
@@ -12,7 +10,6 @@ import {
   lerJogoDeEstatisticas,
   type JogoDeEstatisticas,
 } from "@/lib/guias-estatisticas";
-import { urlCapa } from "@/lib/jogos";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
 import { AdicionarGuiasDeEstatisticas } from "./AdicionarGuiasDeEstatisticas";
@@ -26,11 +23,10 @@ export async function EstatisticasDoPerfil({
   jogoDaUrl?: string;
 }) {
   const { usuario } = await params;
-  const [t, tGacha, sessao, capas] = await Promise.all([
+  const [t, tGacha, sessao] = await Promise.all([
     getTranslations("GuiasEstatisticas"),
     getTranslations("Gacha"),
     obterSessao(),
-    buscarCapasDosJogosGacha(),
   ]);
 
   const dono = await prisma.user.findUnique({
@@ -101,47 +97,26 @@ export async function EstatisticasDoPerfil({
 
   // Os jogos ficam numa faixa em cima: o perfil já tem a sua lateral
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <nav
         aria-label={tGacha("titulo")}
-        className="-mx-4 -my-3 flex gap-2 overflow-x-auto px-4 py-3 md:mx-0 md:my-0 md:flex-wrap md:overflow-visible md:p-0"
+        className="-mx-4 -my-3 flex gap-2 overflow-x-auto px-4 py-3 md:mx-0 md:my-0 md:flex-wrap md:items-center md:overflow-visible md:p-0"
       >
         {guias.map((jogo) => {
           const ehAtivo = jogo === ativo;
-          const capaId = capas[jogo];
           return (
             <Link
               key={jogo}
               href={`/u/${usuario}?aba=estatisticas&jogo=${jogo.toLowerCase()}`}
               scroll={false}
               aria-current={ehAtivo ? "page" : undefined}
-              className={`flex min-h-11 shrink-0 items-center gap-3 rounded-2xl border p-2 pr-4 ${
+              className={`flex min-h-11 shrink-0 items-center rounded-full px-[15px] text-[13px] font-semibold whitespace-nowrap md:min-h-[34px] ${
                 ehAtivo
-                  ? "border-primaria-clara bg-primaria/20"
-                  : "border-transparent bg-cartao shadow-suave"
+                  ? "bg-texto text-fundo"
+                  : "vidro border border-luz text-texto"
               }`}
             >
-              <span className="relative block aspect-[3/4] w-9 shrink-0 overflow-hidden rounded-lg bg-cartao-2 md:w-11">
-                {capaId ? (
-                  <Image
-                    src={urlCapa(capaId)}
-                    alt=""
-                    fill
-                    sizes="44px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="flex size-full items-center justify-center font-display text-xs font-bold"
-                  >
-                    {NOME_DO_JOGO[jogo].slice(0, 2)}
-                  </span>
-                )}
-              </span>
-              <span className="text-sm font-semibold">
-                {NOME_DO_JOGO[jogo]}
-              </span>
+              {NOME_DO_JOGO[jogo]}
             </Link>
           );
         })}

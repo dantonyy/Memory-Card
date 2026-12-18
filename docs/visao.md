@@ -1,4 +1,4 @@
-# Memory Card: Visão do projeto
+# GAMEmora: Visão do projeto
 
 ## Objetivo
 
@@ -6,7 +6,7 @@ Rede social sobre jogos, feita como projeto pessoal e de treino
 nas tecnologias Next.js, React, TypeScript e PostgreSQL.
 
 O app é **social** (seguir pessoas, feed, comunidade por jogo), não um diário pessoal.
-A ideia central: o Memory Card é o lugar onde a identidade gamer de uma pessoa é
+A ideia central: o GAMEmora é o lugar onde a identidade gamer de uma pessoa é
 construída, registrada e compartilhada. O perfil precisa ter valor mesmo quando a pessoa
 não publica nada (biblioteca, notas e histórico já contam uma história).
 

@@ -62,6 +62,19 @@ export async function PainelAdmin() {
 
       <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:flex-row md:items-center md:justify-between md:p-6">
         <div className="flex flex-col gap-1">
+          <h2 className="font-display text-xl font-bold">{t("banners")}</h2>
+          <p className="text-sm text-texto-suave">{t("bannersAjuda")}</p>
+        </div>
+        <Link
+          href="/admin/banners"
+          className="flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
+        >
+          {t("gerenciarBanners")}
+        </Link>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:flex-row md:items-center md:justify-between md:p-6">
+        <div className="flex flex-col gap-1">
           <h2 className="font-display text-xl font-bold">{t("numeros")}</h2>
           <p className="text-sm text-texto-suave">{t("numerosAjuda")}</p>
         </div>

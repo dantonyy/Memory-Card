@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { atualizarCatalogoGacha } from "@/lib/acoes-admin";
+import { Botao } from "./ui/Botao";
 
 const JOGOS = [
   { jogo: "GENSHIN", nome: "Genshin Impact" },
@@ -11,58 +12,66 @@ const JOGOS = [
   { jogo: "WUWA", nome: "Wuthering Waves" },
 ] as const;
 
+// Um botão só: atualiza os jogos um depois do outro (cada um é um pedido separado,
+// para nenhum passar do tempo limite) e mostra o andamento de cada um.
 export function AtualizarCatalogo() {
   const t = useTranslations("Admin");
   const [mensagens, setMensagens] = useState<Record<string, string>>({});
   const [rodando, setRodando] = useState<string | null>(null);
+  const [fila, setFila] = useState<string[]>([]);
   const [pendente, iniciar] = useTransition();
 
-  function atualizar(jogo: "GENSHIN" | "HSR" | "ZZZ" | "WUWA") {
-    setRodando(jogo);
-    setMensagens((antes) => ({ ...antes, [jogo]: "" }));
+  function atualizarTudo() {
+    setMensagens({});
+    setFila(JOGOS.map((j) => j.jogo));
     iniciar(async () => {
-      let texto = t("erro");
-      try {
-        const resposta = await atualizarCatalogoGacha(jogo);
-        if (resposta.ok) {
-          const { novos, atualizados, semIcone } = resposta.resultado;
-          texto = t("resultado", {
-            novos,
-            atualizados,
-            semIcone: semIcone.length,
-          });
+      for (const { jogo } of JOGOS) {
+        setRodando(jogo);
+        setFila((antes) => antes.filter((j) => j !== jogo));
+        let texto = t("erro");
+        try {
+          const resposta = await atualizarCatalogoGacha(jogo);
+          if (resposta.ok) {
+            const { novos, atualizados, semIcone } = resposta.resultado;
+            texto = t("resultado", {
+              novos,
+              atualizados,
+              semIcone: semIcone.length,
+            });
+          }
+        } catch {
+          // Queda de conexão ou tempo esgotado: fica a mensagem de erro e segue o próximo
         }
-      } catch {
-        // Queda de conexão ou tempo esgotado: fica a mensagem de erro
+        setMensagens((antes) => ({ ...antes, [jogo]: texto }));
       }
-      setMensagens((antes) => ({ ...antes, [jogo]: texto }));
       setRodando(null);
     });
   }
 
   return (
-    <ul className="flex flex-col gap-3">
-      {JOGOS.map(({ jogo, nome }) => (
-        <li
-          key={jogo}
-          className="flex flex-col gap-3 rounded-2xl bg-cartao-2 p-4 md:flex-row md:items-center md:justify-between"
-        >
-          <span className="flex min-w-0 flex-col gap-1">
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-3">
+        {JOGOS.map(({ jogo, nome }) => (
+          <li
+            key={jogo}
+            className="flex flex-col gap-1 rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
+          >
             <span className="font-semibold">{nome}</span>
             <span role="status" className="text-sm text-texto-suave">
-              {rodando === jogo ? t("atualizando") : mensagens[jogo]}
+              {rodando === jogo
+                ? t("atualizando")
+                : fila.includes(jogo)
+                  ? t("naFila")
+                  : mensagens[jogo]}
             </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => atualizar(jogo)}
-            disabled={pendente}
-            className="min-h-11 shrink-0 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60"
-          >
-            {t("atualizar")}
-          </button>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <Botao variante="primario" onClick={atualizarTudo} disabled={pendente}>
+          {pendente ? t("atualizando") : t("atualizarTudo")}
+        </Botao>
+      </div>
+    </div>
   );
 }

@@ -17,13 +17,14 @@ import {
 export function EscolherCorDoSite() {
   const t = useTranslations("Configuracoes");
   const { data: sessao } = authClient.useSession();
-  // undefined = ainda não mexeu: vale o que veio da conta (ou fogueira)
+  // undefined = ainda não mexeu: vale o que veio da conta (ou aurora)
   const [escolhida, setEscolhida] = useState<CorDoSite | undefined>(undefined);
 
   const atual: CorDoSite =
-    escolhida ?? lerCorDoSite(sessao?.user.corDoSite) ?? "fogueira";
+    escolhida ?? lerCorDoSite(sessao?.user.corDoSite) ?? "aurora";
 
   const nomes: Record<CorDoSite, string> = {
+    aurora: t("corAurora"),
     fogueira: t("corFogueira"),
     violeta: t("corVioleta"),
     arcade: t("corArcade"),
@@ -59,7 +60,7 @@ export function EscolherCorDoSite() {
       <div
         role="group"
         aria-label={t("corDoSite")}
-        className="grid grid-cols-3 gap-3"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         {CORES_DO_SITE.map((cor) => {
           const ativa = cor === atual;

@@ -70,7 +70,12 @@ export async function sincronizarBannersHsr(): Promise<ResultadoDosBanners> {
 
   const existentes = await prisma.gachaBanner.findMany({
     where: { game: "HSR" },
-    select: { bannerId: true, featuredItemId: true, featuredFourIds: true },
+    select: {
+      bannerId: true,
+      manual: true,
+      featuredItemId: true,
+      featuredFourIds: true,
+    },
   });
   // Resumo dos destaques de cada banner, para saber o que mudou
   const assinatura = (b: {
@@ -81,15 +86,21 @@ export async function sincronizarBannersHsr(): Promise<ResultadoDosBanners> {
     existentes.map((b) => [b.bannerId, assinatura(b)]),
   );
 
+  // Banner editado na mão (na /admin): a sincronização não mexe mais nele
+  const naMao = new Set(existentes.filter((b) => b.manual).map((b) => b.bannerId));
+
   const novos = banners.filter((b) => !destaquePorId.has(b.bannerId));
   const mudaram = banners.filter((b) => {
     const atual = destaquePorId.get(b.bannerId);
-    return atual !== undefined && atual !== assinatura(b);
+    return (
+      atual !== undefined && !naMao.has(b.bannerId) && atual !== assinatura(b)
+    );
   });
 
   if (novos.length > 0) {
     await prisma.gachaBanner.createMany({
-      data: novos.map((b) => ({ game: "HSR" as const, ...b })),
+      // Os novos entram como rascunho: só aparecem no site quando publicados na /admin
+      data: novos.map((b) => ({ game: "HSR" as const, rascunho: true, ...b })),
       skipDuplicates: true,
     });
   }

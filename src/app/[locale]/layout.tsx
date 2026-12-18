@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Inter, Sora, Space_Grotesk } from "next/font/google";
+import { Inter, Red_Hat_Display, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Cabecalho } from "@/components/Cabecalho";
+import { BarraLateral } from "@/components/BarraLateral";
 import { BarraNavegacao } from "@/components/BarraNavegacao";
 import { ScriptInline } from "@/components/ScriptInline";
 import { SincronizarPreferencias } from "@/components/SincronizarPreferencias";
@@ -24,18 +25,21 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
-// Fonte dos títulos. Para testar outra, troque só esta linha e o import acima.
-const sora = Sora({
+// Fonte dos títulos e do nome da marca (guia de marca Aurora, tipografia provisória):
+// Red Hat Display, Black Italic para títulos; 500 e 900 itálico no nome GAMEmora.
+const redHatDisplay = Red_Hat_Display({
   subsets: ["latin"],
-  variable: "--font-sora",
+  weight: ["500", "900"],
+  style: ["italic"],
+  variable: "--font-red-hat",
 });
 
-// Roda antes da página aparecer: aplica o tema salvo (ou o do sistema)
-// para o site não piscar no tema errado.
-const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+// Roda antes da página aparecer: aplica o tema salvo para o site não piscar no tema
+// errado. Sem escolha salva, vale o escuro: a interface da marca Aurora é escura.
+const scriptTema = `(function(){try{var t=localStorage.getItem("tema");if(t!=="light"&&t!=="dark"){t="dark"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}})()`;
 
-// Também antes da página aparecer: aplica a cor de destaque escolhida (fogueira = padrão, sem atributo)
-const scriptCor = `(function(){try{var c=localStorage.getItem("cor");if(["violeta","arcade"].indexOf(c)>-1){document.documentElement.dataset.cor=c}}catch(e){}})()`;
+// Também antes da página aparecer: aplica o tema de cor escolhido (aurora = padrão, sem atributo)
+const scriptCor = `(function(){try{var c=localStorage.getItem("cor");if(["fogueira","violeta","arcade"].indexOf(c)>-1){document.documentElement.dataset.cor=c}}catch(e){}})()`;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -59,7 +63,8 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${spaceGrotesk.variable} ${sora.variable}`}
+      data-theme="dark"
+      className={`${inter.variable} ${spaceGrotesk.variable} ${redHatDisplay.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -89,11 +94,20 @@ export default async function LocaleLayout({
           {/* Largura máxima: em telas muito largas o conteúdo não estica */}
           <div className="mx-auto w-full max-w-[1400px]">
             <Cabecalho />
-            {children}
+            {/* Computador: a barra lateral flutua na margem, fora desta largura. Só quando
+                a margem é pequena demais (janela estreita) o conteúdo recua para ela caber. */}
+            <div className="md:pl-[max(0px,calc(8.5rem-max(0px,calc((100vw-1400px)/2))))]">
+              {children}
+            </div>
           </div>
 
           <Suspense fallback={null}>
             <BarraNavegacao />
+          </Suspense>
+
+          {/* Menu do computador: barra flutuante no meio da tela, à esquerda */}
+          <Suspense fallback={null}>
+            <BarraLateral />
           </Suspense>
 
           {/* Avisos de sucesso e erro (toasts) de qualquer parte do site */}

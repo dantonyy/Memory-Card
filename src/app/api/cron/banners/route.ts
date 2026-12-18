@@ -2,13 +2,16 @@ import { timingSafeEqual } from "node:crypto";
 import {
   sincronizarCatalogoGenshin,
   sincronizarCatalogoHsr,
+  sincronizarCatalogoWuwa,
   sincronizarCatalogoZzz,
 } from "@/lib/sincronizar-catalogo-gacha";
+import { sincronizarIconesDeTodos } from "@/lib/icones-de-jogos";
 import { sincronizarBannersGenshin } from "@/lib/sincronizar-banners-genshin";
 import { sincronizarBannersHsr } from "@/lib/sincronizar-banners-hsr";
 
 // Roda todo dia pela Vercel (ver vercel.json). Faz o mesmo que os botões do /admin:
-// traz os banners novos e, depois, os ícones dos itens que ainda não têm imagem.
+// traz os banners novos e, depois, os ícones dos itens que ainda não têm imagem
+// e os ícones do fórum de todos os jogos que estão em alguma biblioteca.
 export const maxDuration = 60;
 
 // A Vercel manda "Authorization: Bearer <CRON_SECRET>" nas chamadas agendadas.
@@ -33,6 +36,9 @@ export async function GET(request: Request) {
     ["catalogoHsr", sincronizarCatalogoHsr],
     ["catalogoGenshin", () => sincronizarCatalogoGenshin()],
     ["catalogoZzz", () => sincronizarCatalogoZzz()],
+    ["catalogoWuwa", () => sincronizarCatalogoWuwa()],
+    // Por último: copia para o fórum os ícones que os catálogos acabaram de trazer
+    ["iconesDoForum", () => sincronizarIconesDeTodos(true)],
   ];
 
   const resultado: Record<string, unknown> = {};

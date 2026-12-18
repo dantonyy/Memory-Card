@@ -24,11 +24,9 @@ import {
   type Filtros,
 } from "@/lib/catalogo";
 import { CartaoJogo } from "./CartaoJogo";
+import { classesDoBotao } from "./ui/Botao";
 import { SeletorFiltro } from "./SeletorFiltro";
 import { SeletorOrdem } from "./SeletorOrdem";
-
-const classeBotao =
-  "flex h-10 items-center rounded-full px-5 text-sm font-semibold";
 
 export async function ListaDeJogos({
   searchParams,
@@ -135,29 +133,71 @@ export async function ListaDeJogos({
     );
   const mostraAvisoDeNota = ordem === "nota" || notaMinima !== undefined;
 
-  // Computador: filtros na lateral esquerda, jogos à direita.
-  // Celular: filtros em duas colunas, em cima dos jogos.
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-      <section
-        aria-labelledby="filtros-titulo"
-        className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="filtros-titulo" className="font-display text-lg font-bold">
-            {t("filtros")}
-          </h2>
-          {temFiltro && (
-            <Link
-              href={montarUrl({ busca: "", ordem, pagina: 1 })}
-              className="flex min-h-11 items-center text-sm font-semibold text-primaria-clara underline"
-            >
-              {t("limparFiltros")}
-            </Link>
-          )}
-        </div>
+  // Filtros ativos viram pílulas com ✕ (canvas Aurora): clicar tira só aquele filtro
+  const sem = (parte: Partial<Filtros>) => montarUrl({ ...filtros, ...parte, pagina: 1 });
+  const ativos: { chave: string; rotulo: string; href: string }[] = [];
+  if (busca) {
+    ativos.push({ chave: "busca", rotulo: t("buscaAtual", { busca }), href: sem({ busca: "" }) });
+  }
+  if (genero) {
+    ativos.push({
+      chave: "genero",
+      rotulo: t(`generos.${genero}`),
+      href: sem({ genero: undefined }),
+    });
+  }
+  if (plataforma) {
+    ativos.push({
+      chave: "plataforma",
+      rotulo: t(`plataformas.${plataforma}`),
+      href: sem({ plataforma: undefined }),
+    });
+  }
+  if (ano) {
+    ativos.push({
+      chave: "ano",
+      rotulo: (DECADAS as readonly string[]).includes(ano)
+        ? t(`decadas.${ano as (typeof DECADAS)[number]}`)
+        : ano,
+      href: sem({ ano: undefined }),
+    });
+  }
+  if (notaMinima !== undefined) {
+    ativos.push({
+      chave: "nota",
+      rotulo: `${t("nota")}: ${t("notaOuMais", { nota: notaMinima })}`,
+      href: sem({ notaMinima: undefined }),
+    });
+  }
+  if (duracao) {
+    ativos.push({
+      chave: "duracao",
+      rotulo: t(`duracoes.${duracao}`),
+      href: sem({ duracao: undefined }),
+    });
+  }
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+  // Filtros numa fileira em cima, os jogos embaixo (no celular os campos quebram em
+  // colunas)
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      {/* O título fica na página; aqui entra a contagem, colada nele */}
+      <div className="-mt-[18px]">
+        <p className="text-sm text-texto-suave">{t("resultados", { total })}</p>
+        {mostraAvisoDeNota && (
+          <p className="mt-1 text-xs text-texto-suave">
+            {t("notaAviso", { minimo: AVALIACOES_MINIMAS })}
+          </p>
+        )}
+        {duracao && <p className="mt-1 text-xs text-texto-suave">{t("duracaoAviso")}</p>}
+      </div>
+
+      <section aria-labelledby="filtros-titulo" className="flex flex-col gap-4">
+        <h2 id="filtros-titulo" className="sr-only">
+          {t("filtros")}
+        </h2>
+
+        <div className="flex flex-wrap items-end gap-3">
           <SeletorFiltro
             empilhado
             nome="genero"
@@ -208,64 +248,48 @@ export async function ListaDeJogos({
             rota="/jogos"
             mantidos={exceto("duracao")}
           />
+          <SeletorOrdem
+            empilhado
+            atual={ordem}
+            padrao={ORDEM_PADRAO}
+            rota="/jogos"
+            mantidos={exceto("ordem")}
+            rotulo={t("ordenar")}
+            opcoes={opcoesDeOrdem}
+          />
         </div>
+
+        {/* A busca é feita pela barra do topo; aqui só mostra o termo e os filtros atuais */}
+        {ativos.length > 0 && (
+          <ul className="flex flex-wrap items-center gap-2">
+            {ativos.map((item) => (
+              <li key={item.chave}>
+                <Link
+                  href={item.href}
+                  aria-label={`${item.rotulo}: ${t("limparBusca")}`}
+                  className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full bg-texto px-4 text-[13px] font-semibold text-fundo"
+                >
+                  <span className="truncate">{item.rotulo}</span>
+                  <span aria-hidden="true">✕</span>
+                </Link>
+              </li>
+            ))}
+            {ativos.length > 1 && (
+              <li>
+                <Link
+                  href={montarUrl({ busca: "", ordem, pagina: 1 })}
+                  className="flex min-h-9 items-center px-2 text-[13px] font-semibold text-primaria-clara hover:underline"
+                >
+                  {t("limparFiltros")}
+                </Link>
+              </li>
+            )}
+          </ul>
+        )}
       </section>
 
-      <div className="flex min-w-0 flex-col gap-5">
-      {/* A busca é feita pela barra do topo; aqui só mostra o termo atual */}
-      {busca && (
-        <div className="flex">
-          <Link
-            href={montarUrl({ ...filtros, busca: "", pagina: 1 })}
-            aria-label={t("limparBusca")}
-            title={t("limparBusca")}
-            className="flex min-h-11 max-w-full items-center gap-2 rounded-full bg-cartao px-4 text-sm font-semibold text-texto shadow-suave"
-          >
-            <span className="truncate">{t("buscaAtual", { busca })}</span>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-              className="shrink-0 text-texto-suave"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </Link>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm text-texto-suave">
-            {t("resultados", { total })}
-          </p>
-          {mostraAvisoDeNota && (
-            <p className="mt-1 text-xs text-texto-suave">
-              {t("notaAviso", { minimo: AVALIACOES_MINIMAS })}
-            </p>
-          )}
-          {duracao && (
-            <p className="mt-1 text-xs text-texto-suave">{t("duracaoAviso")}</p>
-          )}
-        </div>
-
-        <SeletorOrdem
-          atual={ordem}
-          padrao={ORDEM_PADRAO}
-          rota="/jogos"
-          mantidos={exceto("ordem")}
-          rotulo={t("ordenar")}
-          opcoes={opcoesDeOrdem}
-        />
-      </div>
-
       {jogos.length === 0 ? (
-        <div className="rounded-cartao bg-cartao p-5">
+        <div className="vidro rounded-cartao border border-luz p-5">
           <p className="text-sm text-texto-suave">
             {soBusca
               ? t("vazioBusca", { busca })
@@ -275,7 +299,7 @@ export async function ListaDeJogos({
           </p>
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
           {jogos.map((jogo) => (
             <li key={jogo.id}>
               <CartaoJogo jogo={jogo} />
@@ -292,16 +316,12 @@ export async function ListaDeJogos({
           {pagina > 1 ? (
             <Link
               href={montarUrl({ ...filtros, pagina: pagina - 1 })}
-              className={`${classeBotao} bg-cartao text-texto shadow-suave`}
+              className={classesDoBotao({ variante: "secundario" })}
             >
               {t("anterior")}
             </Link>
           ) : (
-            <span
-              className={`${classeBotao} bg-cartao text-texto-suave opacity-50`}
-            >
-              {t("anterior")}
-            </span>
+            <span className={classesDoBotao({ variante: "fantasma" })}>{t("anterior")}</span>
           )}
 
           <span className="text-sm font-semibold text-texto-suave">
@@ -311,20 +331,15 @@ export async function ListaDeJogos({
           {pagina < totalPaginas ? (
             <Link
               href={montarUrl({ ...filtros, pagina: pagina + 1 })}
-              className={`${classeBotao} bg-primaria text-sobre-primaria`}
+              className={classesDoBotao({ variante: "secundario" })}
             >
               {t("proxima")}
             </Link>
           ) : (
-            <span
-              className={`${classeBotao} bg-cartao text-texto-suave opacity-50`}
-            >
-              {t("proxima")}
-            </span>
+            <span className={classesDoBotao({ variante: "fantasma" })}>{t("proxima")}</span>
           )}
         </nav>
       )}
-      </div>
     </div>
   );
 }
