@@ -5,9 +5,10 @@ import {
 } from "@/lib/acoes-visibilidade";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
+import { ordenarPelaLista } from "@/lib/ordem-das-conexoes";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
-import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
+import { ListaDeConexoesOrdenavel } from "./ListaDeConexoesOrdenavel";
 
 type Item = {
   chave: string;
@@ -39,7 +40,7 @@ export async function VisibilidadeDasConexoes() {
     }),
     prisma.user.findUnique({
       where: { id: userId },
-      select: { showDiscordOnProfile: true },
+      select: { showDiscordOnProfile: true, conexoesOrdem: true },
     }),
     buscarContasGacha(userId),
   ]);
@@ -75,6 +76,9 @@ export async function VisibilidadeDasConexoes() {
 
   if (itens.length === 0) return null;
 
+  // Na ordem que a pessoa escolheu (a mesma da lateral do perfil)
+  const ordenados = ordenarPelaLista(itens, usuario?.conexoesOrdem ?? []);
+
   return (
     <section
       aria-labelledby="visibilidade-titulo"
@@ -90,21 +94,19 @@ export async function VisibilidadeDasConexoes() {
         <p className="text-sm text-texto-suave">{t("visibilidadeAjuda")}</p>
       </div>
 
-      <ul className="grid gap-2 md:grid-cols-2">
-        {itens.map((item) => (
-          <li
-            key={item.chave}
-            className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl bg-cartao-2 px-3 py-2"
-          >
-            <span className="min-w-0 text-sm font-semibold">{item.rotulo}</span>
-            <CadeadoDePrivacidade
-              publico={item.visivel}
-              acao={definirVisibilidadeDaConexao.bind(null, item.alvo)}
-              rotulo={item.rotulo}
-            />
-          </li>
-        ))}
-      </ul>
+      {/* key = conjunto de conexões: se entrar ou sair uma, a lista recomeça do servidor */}
+      <ListaDeConexoesOrdenavel
+        key={itens
+          .map((item) => item.chave)
+          .sort()
+          .join("|")}
+        itens={ordenados.map((item) => ({
+          chave: item.chave,
+          rotulo: item.rotulo,
+          publico: item.visivel,
+          acao: definirVisibilidadeDaConexao.bind(null, item.alvo),
+        }))}
+      />
     </section>
   );
 }

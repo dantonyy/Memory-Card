@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { buscarCapasDosJogosGacha } from "@/lib/gacha-capas";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { buscarContasGacha } from "@/lib/gacha-perfil";
+import { ordenarPelaLista } from "@/lib/ordem-das-conexoes";
 import { prisma } from "@/lib/prisma";
 import { IconeDoJogo } from "./IconeDoJogo";
 import { ModalDeConexoes } from "./ModalDeConexoes";
@@ -58,7 +59,11 @@ export async function ConexoesDoPerfil({
       }),
       prisma.user.findUnique({
         where: { id: pessoaId },
-        select: { discordUsername: true, showDiscordOnProfile: true },
+        select: {
+          discordUsername: true,
+          showDiscordOnProfile: true,
+          conexoesOrdem: true,
+        },
       }),
       buscarContasGacha(pessoaId),
       buscarCapasDosJogosGacha(),
@@ -104,7 +109,9 @@ export async function ConexoesDoPerfil({
   }
 
   // Visitante só vê as visíveis; o dono vê todas (as ocultas vêm marcadas)
-  const mostradas = todas.filter((c) => souEu || c.visivel);
+  // A ordem é a que a pessoa escolheu em Gerenciar conexões
+  const ordenadas = ordenarPelaLista(todas, usuario?.conexoesOrdem ?? []);
+  const mostradas = ordenadas.filter((c) => souEu || c.visivel);
   if (mostradas.length === 0) return null;
 
   const naLista = mostradas.slice(0, LIMITE);

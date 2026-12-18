@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "GachaGame" ADD VALUE 'SILVERPALACE';

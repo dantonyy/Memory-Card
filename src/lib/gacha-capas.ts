@@ -19,5 +19,6 @@ export async function buscarCapasDosJogosGacha(): Promise<
     ZZZ: porSlug.get(SLUG_DO_JOGO.ZZZ) ?? null,
     WUWA: porSlug.get(SLUG_DO_JOGO.WUWA) ?? null,
     ENDFIELD: porSlug.get(SLUG_DO_JOGO.ENDFIELD) ?? null,
+    SILVERPALACE: porSlug.get(SLUG_DO_JOGO.SILVERPALACE) ?? null,
   };
 }

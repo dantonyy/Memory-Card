@@ -6,6 +6,10 @@ import {
   importarBibliotecaSteam,
   type ResultadoImportacao,
 } from "./importar-steam";
+import {
+  MAXIMO_DE_CONEXOES,
+  chaveDeConexaoValida,
+} from "./ordem-das-conexoes";
 import { prisma } from "./prisma";
 import { obterSessao } from "./sessao";
 
@@ -45,6 +49,36 @@ export async function desvincularDiscord(): Promise<ResultadoDesvincular> {
   await prisma.account.deleteMany({
     where: { userId, providerId: "discord" },
   });
+  return { ok: true };
+}
+
+export type ResultadoOrdem =
+  | { ok: true }
+  | { ok: false; erro: "login" | "invalido" };
+
+// Guarda a ordem das conexões na lateral do perfil (lista de chaves, na ordem escolhida)
+export async function salvarOrdemDasConexoes(
+  chaves: string[],
+): Promise<ResultadoOrdem> {
+  const sessao = await obterSessao();
+  if (!sessao) return { ok: false, erro: "login" };
+
+  // Tudo que vem do navegador é conferido de novo aqui
+  if (
+    !Array.isArray(chaves) ||
+    chaves.length > MAXIMO_DE_CONEXOES ||
+    !chaves.every(chaveDeConexaoValida) ||
+    new Set(chaves).size !== chaves.length
+  ) {
+    return { ok: false, erro: "invalido" };
+  }
+
+  await prisma.user.update({
+    where: { id: sessao.user.id },
+    data: { conexoesOrdem: chaves },
+  });
+
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

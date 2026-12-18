@@ -8,6 +8,7 @@ export const SLUG_DO_JOGO: Record<JogoGacha, string> = {
   ZZZ: "zenless-zone-zero",
   WUWA: "wuthering-waves",
   ENDFIELD: "arknights-endfield",
+  SILVERPALACE: "silver-palace",
 };
 
 // Quais jogos de gacha a pessoa tem na biblioteca (em qualquer status)

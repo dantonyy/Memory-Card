@@ -1,11 +1,18 @@
 // Regras compartilhadas dos cartões de jogos gacha.
 // Sem acesso ao banco nem à rede: só validação e transformação de dados.
 
-export const JOGOS_GACHA = ["GENSHIN", "HSR", "ZZZ", "WUWA", "ENDFIELD"] as const;
+export const JOGOS_GACHA = [
+  "GENSHIN",
+  "HSR",
+  "ZZZ",
+  "WUWA",
+  "ENDFIELD",
+  "SILVERPALACE",
+] as const;
 export type JogoGacha = (typeof JOGOS_GACHA)[number];
 
 // Os que têm dados públicos por UID no Enka.Network
-// (os demais, como o Wuthering Waves e o Arknights: Endfield, são preenchidos à mão)
+// (os demais, como Wuthering Waves, Arknights: Endfield e Silver Palace, são preenchidos à mão)
 export const JOGOS_ENKA = ["GENSHIN", "HSR", "ZZZ"] as const;
 export type JogoEnka = (typeof JOGOS_ENKA)[number];
 

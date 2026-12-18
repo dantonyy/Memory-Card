@@ -7,4 +7,5 @@ export const NOME_DO_JOGO: Record<JogoGacha, string> = {
   ZZZ: "Zenless Zone Zero",
   WUWA: "Wuthering Waves",
   ENDFIELD: "Arknights: Endfield",
+  SILVERPALACE: "Silver Palace",
 };

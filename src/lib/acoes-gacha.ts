@@ -167,7 +167,6 @@ export async function salvarContaManual(
   uidTexto: string,
   servidor: string,
   apelido: string,
-  nivel: number | null,
 ): Promise<ResultadoGacha> {
   const sessao = await obterSessao();
   if (!sessao) return { ok: false, erro: "login" };
@@ -187,10 +186,6 @@ export async function salvarContaManual(
   if (!jogo || ehJogoEnka(jogo) || !uidValido(uid)) {
     return { ok: false, erro: "invalido" };
   }
-
-  const nivelValido =
-    nivel === null || (Number.isInteger(nivel) && nivel >= 1 && nivel <= 200);
-  if (!nivelValido) return { ok: false, erro: "invalido" };
 
   const userId = sessao.user.id;
 
@@ -226,10 +221,10 @@ export async function salvarContaManual(
       source: "MANUAL",
       region: regiao,
       nickname,
-      level: nivel,
       details: {},
     },
-    update: { region: regiao, nickname, level: nivel },
+    // level: null limpa o nível que cartões antigos possam ter guardado
+    update: { region: regiao, nickname, level: null },
   });
 
   revalidatePath("/", "layout");

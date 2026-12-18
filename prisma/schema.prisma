@@ -279,6 +279,9 @@ model User {
   bordaDoAvatar        String?
   // Badges que a pessoa escolheu não mostrar no cartão do perfil (chaves do código)
   hiddenBadges         String[] @default([])
+  // Ordem das conexões (Discord, Steam e contas de jogos) na lateral do perfil: chaves como
+  // "discord", "steam" e "gacha-12". As que faltam na lista vão para o fim, na ordem de sempre.
+  conexoesOrdem        String[] @default([])
   // Jogos que a pessoa removeu da biblioteca: a importação da Steam não os traz de volta
   removedGameIds       Int[]    @default([])
   // Bloqueada pela administração: não consegue entrar (nada é apagado)
@@ -399,6 +402,7 @@ enum GachaGame {
   ZZZ
   WUWA
   ENDFIELD
+  SILVERPALACE
 }
 
 // De onde vêm os dados do cartão

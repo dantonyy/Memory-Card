@@ -33,7 +33,6 @@ export function FormularioContaGacha({
   const [uid, setUid] = useState("");
   const [servidor, setServidor] = useState("");
   const [apelido, setApelido] = useState("");
-  const [nivel, setNivel] = useState("");
   const [pendente, iniciar] = useTransition();
 
   // Se a lista mudar (a pessoa tirou um jogo da biblioteca), volta ao primeiro
@@ -57,20 +56,13 @@ export function FormularioContaGacha({
     iniciar(async () => {
       try {
         const resultado = manual
-          ? await salvarContaManual(
-              jogo,
-              uid,
-              servidor,
-              apelido,
-              nivel.trim() === "" ? null : Number(nivel),
-            )
+          ? await salvarContaManual(jogo, uid, servidor, apelido)
           : await vincularContaEnka(jogo, uid);
 
         if (resultado.ok) {
           setUid("");
           setServidor("");
           setApelido("");
-          setNivel("");
           toast.success(t("sucesso"), { id: aviso });
           // Atualiza as partes da página que vêm do servidor (ex.: janela de Estatísticas)
           router.refresh();
@@ -161,18 +153,6 @@ export function FormularioContaGacha({
                 onChange={(evento) => setApelido(evento.target.value)}
                 maxLength={40}
                 autoComplete="off"
-                className={classeDoCampo}
-              />
-            </label>
-
-            <label className="block">
-              <span className={classeDoRotulo}>{t("campoNivel")}</span>
-              <input
-                type="number"
-                min={1}
-                max={200}
-                value={nivel}
-                onChange={(evento) => setNivel(evento.target.value)}
                 className={classeDoCampo}
               />
             </label>
