@@ -7,6 +7,10 @@ import {
   type ResultadoDoCinco,
   type ResumoDoBanner,
 } from "@/lib/gacha-estatisticas";
+import {
+  BANNERS_DE_ARMA_WUWA,
+  chaveDoBannerWuwa,
+} from "@/lib/gacha-banners-wuwa";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import {
   calcularSorte,
@@ -88,6 +92,10 @@ export async function ResumoGacha({
   const { estatisticas: e, icones } = resumo;
 
   function nomeDoBanner({ tipo, bannerType }: ResumoDoBanner): string {
+    if (jogo === "WUWA") {
+      const chave = chaveDoBannerWuwa(bannerType);
+      return chave ? tHistorico(chave) : tHistorico("bannerPadrao");
+    }
     const nome = nomeDoTipo(tipo);
     return REGRAS_POR_JOGO[jogo][bannerType]?.colaboracao
       ? `${nome} · ${tHistorico("colaboracao")}`
@@ -178,7 +186,11 @@ export async function ResumoGacha({
           raridade={5}
           tipo={
             dados?.itemType ??
-            (ultimo.banner.tipo === "arma" ? "Weapon" : "Character")
+            (ultimo.banner.tipo === "arma" ||
+            (jogo === "WUWA" &&
+              BANNERS_DE_ARMA_WUWA.has(ultimo.banner.bannerType))
+              ? "Weapon"
+              : "Character")
           }
           tamanho="medio"
         />
@@ -266,7 +278,7 @@ export async function ResumoGacha({
             {NOME_DO_JOGO[jogo]}
           </h3>
           <div className="flex flex-wrap items-center gap-4">
-            {jogo !== "ZZZ" && (
+            {jogo !== "ZZZ" && jogo !== "WUWA" && (
               <Link
                 href={{ pathname: "/banners", query: { jogo } }}
                 className="text-sm font-semibold text-primaria"

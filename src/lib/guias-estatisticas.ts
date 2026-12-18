@@ -1,15 +1,16 @@
 // Jogos que podem aparecer como guia na aba Estatísticas. O valor é guardado
-// como texto no banco (PerfilEstatistica.jogo); novos jogos entram aqui, sem migration.
-export const JOGOS_DE_ESTATISTICAS = ["GENSHIN", "HSR", "ZZZ"] as const;
+// como texto no banco (PerfilEstatistica.jogo). A lista é a mesma dos jogos com
+// histórico (gacha-regras.ts): um jogo novo entra aqui sozinho, sem migration.
+import { JOGOS_COM_HISTORICO, type JogoComHistorico } from "./gacha-regras";
 
-export type JogoDeEstatisticas = (typeof JOGOS_DE_ESTATISTICAS)[number];
+export const JOGOS_DE_ESTATISTICAS: readonly JogoComHistorico[] =
+  JOGOS_COM_HISTORICO;
 
-// Jogos que já têm painel de estatísticas pronto. Os outros mostram "em breve".
-export const JOGOS_COM_PAINEL: readonly JogoDeEstatisticas[] = [
-  "GENSHIN",
-  "HSR",
-  "ZZZ",
-];
+export type JogoDeEstatisticas = JogoComHistorico;
+
+// Jogos que já têm painel de estatísticas pronto (hoje, todos os com histórico)
+export const JOGOS_COM_PAINEL: readonly JogoDeEstatisticas[] =
+  JOGOS_COM_HISTORICO;
 
 // Valida um texto que veio do navegador (ou do banco)
 export function lerJogoDeEstatisticas(

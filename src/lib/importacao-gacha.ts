@@ -1,4 +1,5 @@
-// Importação do histórico gacha pelo comando do PowerShell (Genshin, Honkai: Star Rail e Zenless Zone Zero).
+// Importação do histórico gacha pelo comando do PowerShell (Genshin, Honkai: Star Rail,
+// Zenless Zone Zero e Wuthering Waves).
 //
 // Fluxo: o site cria uma sessão com um código de uso único -> a pessoa roda o
 // comando -> o script envia o link do jogo com esse código -> o servidor baixa o
@@ -6,9 +7,16 @@
 // o hash. O link com a chave do jogo nunca é gravado.
 
 import { createHash, randomBytes } from "node:crypto";
-import { buscarHistorico, type ErroDoHistorico } from "./hoyo-historico";
-import { lerLinkDoHistorico, type JogoHoyo } from "./hoyo-link";
+import {
+  buscarHistorico,
+  type ErroDoHistorico,
+  type ProgressoDoHistorico,
+} from "./hoyo-historico";
+import { lerLinkDoHistorico } from "./hoyo-link";
 import { prisma } from "./prisma";
+import type { PullImportado } from "./uigf";
+import { buscarHistoricoDoWuwa, fusoDoServidor } from "./wuwa-historico";
+import { lerLinkDoWuwa } from "./wuwa-link";
 
 const VALIDADE_DO_CODIGO_MS = 15 * 60 * 1000;
 const MAXIMO_DE_SESSOES_POR_HORA = 10;
@@ -58,7 +66,8 @@ export async function criarSessaoDeImportacao(
   if (
     conta.game !== "GENSHIN" &&
     conta.game !== "HSR" &&
-    conta.game !== "ZZZ"
+    conta.game !== "ZZZ" &&
+    conta.game !== "WUWA"
   ) {
     return { ok: false, erro: "jogo-nao-suportado" };
   }
@@ -142,16 +151,43 @@ async function falhar(sessaoId: string, erro: ErroDaImportacao) {
   });
 }
 
+// Grava o andamento na sessão, no máximo uma vez por segundo
+function criarRelatorDeProgresso(sessaoId: string) {
+  let ultimaGravacao = 0;
+  return (progresso: ProgressoDoHistorico) => {
+    const agora = Date.now();
+    if (
+      !progresso.concluido &&
+      agora - ultimaGravacao < INTERVALO_DO_PROGRESSO_MS
+    ) {
+      return;
+    }
+    ultimaGravacao = agora;
+    // Sem await de propósito (o callback é síncrono); falha de gravação aqui é inofensiva
+    prisma.gachaImportSession
+      .update({
+        where: { id: sessaoId },
+        data: {
+          currentBanner: progresso.banner,
+          pagesRead: progresso.paginas,
+          pullsRead: progresso.pulls,
+        },
+      })
+      .catch(() => {});
+  };
+}
+
 // Baixa o histórico e grava. Nunca lança erro: tudo vira FAILED na sessão.
 export async function executarImportacao(
   sessao: SessaoReivindicada,
   link: unknown,
 ): Promise<void> {
   try {
-    const jogo: JogoHoyo | null =
+    const jogo =
       sessao.game === "GENSHIN" ||
       sessao.game === "HSR" ||
-      sessao.game === "ZZZ"
+      sessao.game === "ZZZ" ||
+      sessao.game === "WUWA"
         ? sessao.game
         : null;
     if (!jogo) return await falhar(sessao.id, "erro-interno");
@@ -165,70 +201,83 @@ export async function executarImportacao(
               userId: sessao.userId,
               game: jogo,
             },
-            select: { id: true, uid: true },
+            select: { id: true, uid: true, region: true },
           });
     if (!conta) return await falhar(sessao.id, "erro-interno");
 
-    const parametros = lerLinkDoHistorico(link, jogo);
-    if (!parametros) return await falhar(sessao.id, "link-invalido");
+    const aoProgredir = criarRelatorDeProgresso(sessao.id);
+    let pulls: PullImportado[];
 
-    await prisma.gachaImportSession.update({
-      where: { id: sessao.id },
-      data: { status: "FETCHING" },
-    });
+    if (jogo === "WUWA") {
+      const parametros = lerLinkDoWuwa(link);
+      if (!parametros) return await falhar(sessao.id, "link-invalido");
+      // Confere o UID antes de consultar a Kuro Games
+      if (parametros.playerId !== conta.uid) {
+        return await falhar(sessao.id, "uid-diferente");
+      }
+      // O horário do histórico é o do servidor da conta: sem o servidor, as datas
+      // ficariam erradas (o cartão da conta precisa ter America, Europe, Asia, HMT ou SEA)
+      const fuso = fusoDoServidor(conta.region);
+      if (fuso === null) {
+        return await falhar(sessao.id, "servidor-desconhecido");
+      }
 
-    // Os ids dos desejos crescem com o tempo: só precisa baixar o que for mais novo
-    // que o maior id já CONFIRMADO pelo jogo em cada banner (um banner que passou a
-    // ser lido depois ainda precisa do histórico antigo). Desejos vindos de arquivo
-    // não contam, para a importação direta poder confirmá-los.
-    const maisNovos = await prisma.gachaPull.groupBy({
-      by: ["bannerType"],
-      where: { accountId: conta.id, verified: true },
-      _max: { recordId: true },
-    });
+      await prisma.gachaImportSession.update({
+        where: { id: sessao.id },
+        data: { status: "FETCHING" },
+      });
 
-    let ultimaGravacao = 0;
-    const resultado = await buscarHistorico(
-      jogo,
-      parametros,
-      (progresso) => {
-        const agora = Date.now();
-        if (
-          !progresso.concluido &&
-          agora - ultimaGravacao < INTERVALO_DO_PROGRESSO_MS
-        ) {
-          return;
-        }
-        ultimaGravacao = agora;
-        // Sem await de propósito (o callback é síncrono); falha de gravação aqui é inofensiva
-        prisma.gachaImportSession
-          .update({
-            where: { id: sessao.id },
-            data: {
-              currentBanner: progresso.banner,
-              pagesRead: progresso.paginas,
-              pullsRead: progresso.pulls,
-            },
-          })
-          .catch(() => {});
-      },
-      new Map(
-        maisNovos.flatMap((linha) =>
-          linha._max.recordId === null
-            ? []
-            : [[linha.bannerType, linha._max.recordId] as const],
+      // A API devolve o histórico inteiro a cada consulta; os ids são estáveis
+      // (veja wuwa-historico.ts), então o skipDuplicates abaixo ignora o que já existe
+      const resultado = await buscarHistoricoDoWuwa(
+        parametros,
+        fuso,
+        aoProgredir,
+      );
+      if (!resultado.ok) return await falhar(sessao.id, resultado.erro);
+      pulls = resultado.pulls;
+    } else {
+      const parametros = lerLinkDoHistorico(link, jogo);
+      if (!parametros) return await falhar(sessao.id, "link-invalido");
+
+      await prisma.gachaImportSession.update({
+        where: { id: sessao.id },
+        data: { status: "FETCHING" },
+      });
+
+      // Os ids dos desejos crescem com o tempo: só precisa baixar o que for mais novo
+      // que o maior id já CONFIRMADO pelo jogo em cada banner (um banner que passou a
+      // ser lido depois ainda precisa do histórico antigo). Desejos vindos de arquivo
+      // não contam, para a importação direta poder confirmá-los.
+      const maisNovos = await prisma.gachaPull.groupBy({
+        by: ["bannerType"],
+        where: { accountId: conta.id, verified: true },
+        _max: { recordId: true },
+      });
+
+      const resultado = await buscarHistorico(
+        jogo,
+        parametros,
+        aoProgredir,
+        new Map(
+          maisNovos.flatMap((linha) =>
+            linha._max.recordId === null
+              ? []
+              : [[linha.bannerType, linha._max.recordId] as const],
+          ),
         ),
-      ),
-    );
+      );
 
-    if (!resultado.ok) return await falhar(sessao.id, resultado.erro);
-    if (resultado.conta.uid !== conta.uid) {
-      return await falhar(sessao.id, "uid-diferente");
+      if (!resultado.ok) return await falhar(sessao.id, resultado.erro);
+      if (resultado.conta.uid !== conta.uid) {
+        return await falhar(sessao.id, "uid-diferente");
+      }
+      pulls = resultado.conta.pulls;
     }
 
     await prisma.gachaImportSession.update({
       where: { id: sessao.id },
-      data: { status: "SAVING", pullsRead: resultado.conta.pulls.length },
+      data: { status: "SAVING", pullsRead: pulls.length },
     });
 
     const antes = await prisma.gachaPull.count({
@@ -237,7 +286,6 @@ export async function executarImportacao(
 
     // Um desejo que já existia vindo de arquivo é trocado pelo que o jogo informa,
     // já confirmado. skipDuplicates + @@unique([accountId, recordId]): não duplica.
-    const pulls = resultado.conta.pulls;
     for (let inicio = 0; inicio < pulls.length; inicio += TAMANHO_DO_LOTE) {
       const lote = pulls.slice(inicio, inicio + TAMANHO_DO_LOTE);
       await prisma.$transaction([
@@ -266,8 +314,10 @@ export async function executarImportacao(
       ]);
     }
 
-    // Roda mesmo sem desejo novo: assim conserta contas que já estavam em dobro
-    const copiasApagadas = await apagarCopiasDoPaimon(conta.id);
+    // Roda mesmo sem desejo novo: assim conserta contas que já estavam em dobro.
+    // O Wuthering Waves não tem importação por arquivo, então não há cópias a apagar.
+    const copiasApagadas =
+      jogo === "WUWA" ? 0 : await apagarCopiasDoPaimon(conta.id);
 
     const total = await prisma.gachaPull.count({
       where: { accountId: conta.id },

@@ -1,7 +1,7 @@
 // Leitura do catálogo de itens gacha (tabela gacha_items).
 // É a única parte dos cálculos que fala com o banco.
 
-import type { ItemPadrao } from "./gacha-regras";
+import { ITENS_PADRAO_FIXOS, type ItemPadrao } from "./gacha-regras";
 import { prisma } from "./prisma";
 
 type Jogo = "GENSHIN" | "HSR" | "ZZZ" | "WUWA" | "ENDFIELD";
@@ -24,7 +24,7 @@ export async function buscarItensPadrao(jogo: Jogo): Promise<ItemPadrao[]> {
     select: { nameKey: true, itemType: true, standardSince: true },
   });
 
-  return itens.flatMap((item) =>
+  const doBanco = itens.flatMap((item) =>
     item.standardSince
       ? [
           {
@@ -35,4 +35,16 @@ export async function buscarItensPadrao(jogo: Jogo): Promise<ItemPadrao[]> {
         ]
       : [],
   );
+
+  // Jogos sem catálogo no banco usam a lista fixa; o que vier do banco manda
+  const fixos = (
+    ITENS_PADRAO_FIXOS[jogo as keyof typeof ITENS_PADRAO_FIXOS] ?? []
+  ).filter(
+    (fixo) =>
+      !doBanco.some(
+        (item) =>
+          item.nameKey === fixo.nameKey && item.itemType === fixo.itemType,
+      ),
+  );
+  return [...doBanco, ...fixos];
 }

@@ -16,6 +16,10 @@ import {
   type ResultadoDoCinco,
   type ResumoDoBanner,
 } from "@/lib/gacha-estatisticas";
+import {
+  BANNERS_DE_ARMA_WUWA,
+  chaveDoBannerWuwa,
+} from "@/lib/gacha-banners-wuwa";
 import { buscarIconesDoCatalogo } from "@/lib/gacha-icones";
 import { prisma } from "@/lib/prisma";
 
@@ -89,6 +93,7 @@ export async function DetalhesGachaGenshin({
 }) {
   const ehHsr = jogo === "HSR";
   const ehZzz = jogo === "ZZZ";
+  const ehWuwa = jogo === "WUWA";
   const [t, locale] = await Promise.all([
     getTranslations("GachaEstatisticas"),
     getLocale(),
@@ -144,6 +149,10 @@ export async function DetalhesGachaGenshin({
   }
 
   function nomeDoBanner({ tipo, bannerType }: ResumoDoBanner): string {
+    if (ehWuwa) {
+      const chave = chaveDoBannerWuwa(bannerType);
+      return chave ? t(chave) : t("bannerPadrao");
+    }
     const nome = nomeDoTipo(tipo);
     return REGRAS_POR_JOGO[jogo][bannerType]?.colaboracao
       ? `${nome} · ${t("colaboracao")}`
@@ -212,7 +221,9 @@ export async function DetalhesGachaGenshin({
     ? t("colecaoZzz")
     : ehHsr
       ? t("colecaoHsr")
-      : t("colecao");
+      : ehWuwa
+        ? t("colecaoWuwa")
+        : t("colecao");
 
   const nomeDoBannerPorTipo = new Map(
     e.porBanner.map((b) => [b.bannerType, nomeDoBanner(b)]),
@@ -221,14 +232,18 @@ export async function DetalhesGachaGenshin({
   const tipoDoItemPorBanner = new Map(
     e.porBanner.map((b) => [
       b.bannerType,
-      b.tipo === "arma" ? "Weapon" : "Character",
+      b.tipo === "arma" || (ehWuwa && BANNERS_DE_ARMA_WUWA.has(b.bannerType))
+        ? "Weapon"
+        : "Character",
     ]),
   );
 
   return (
     <div className="flex flex-col gap-8">
       {!historicoCompleto && (
-        <p className="text-xs text-texto-suave">{t("avisoParcial")}</p>
+        <p className="text-xs text-texto-suave">
+          {t(ehWuwa ? "avisoParcialWuwa" : "avisoParcial")}
+        </p>
       )}
       {ehZzz && (
         <p className="text-xs text-texto-suave">{t("avisoRanksZzz")}</p>
@@ -248,7 +263,13 @@ export async function DetalhesGachaGenshin({
               n: numero.format(quatro),
               p: porcento(quatro, total),
             })}
-            ajuda={ehZzz ? t("ajudaQuatroZzz") : t("ajudaQuatro")}
+            ajuda={
+              ehZzz
+                ? t("ajudaQuatroZzz")
+                : ehWuwa
+                  ? t("ajudaQuatroWuwa")
+                  : t("ajudaQuatro")
+            }
           />
           <CartaoDeNumero
             rotulo={t("cincoRotulo")}
@@ -261,7 +282,9 @@ export async function DetalhesGachaGenshin({
                 ? t("ajudaCincoHsr")
                 : ehZzz
                   ? t("ajudaCincoZzz")
-                  : t("ajudaCinco")
+                  : ehWuwa
+                    ? t("ajudaCincoWuwa")
+                    : t("ajudaCinco")
             }
           />
         </div>
@@ -270,8 +293,11 @@ export async function DetalhesGachaGenshin({
       <div className="grid gap-4 lg:grid-cols-2">
         {e.porBanner.map((banner) => {
           const temPity = banner.tipo !== "iniciante";
+          // Só tem 50/50 quando as regras do banner definem uma chance de destaque
+          // (no banner de arma do Wuthering Waves o destaque é sempre garantido)
           const disputa =
-            banner.tipo === "personagem" || banner.tipo === "arma";
+            (banner.tipo === "personagem" || banner.tipo === "arma") &&
+            REGRAS_POR_JOGO[jogo][banner.bannerType]?.chanceDoDestaque != null;
           const chance =
             banner.chanceDoDestaqueAgora === null
               ? null
@@ -338,6 +364,7 @@ export async function DetalhesGachaGenshin({
                   )}
                   {!ehHsr &&
                     !ehZzz &&
+                    !ehWuwa &&
                     banner.tipo === "personagem" &&
                     banner.garantidoAgora === false && (
                       <p className="text-xs text-texto-suave">
@@ -473,7 +500,9 @@ export async function DetalhesGachaGenshin({
             ? t("ajudaColecaoZzz")
             : ehHsr
               ? t("ajudaColecaoHsr")
-              : t("ajudaColecao")}
+              : ehWuwa
+                ? t("ajudaColecaoWuwa")
+                : t("ajudaColecao")}
         </p>
 
         {maisConstelacoes && (
@@ -483,7 +512,9 @@ export async function DetalhesGachaGenshin({
                 ? "maisMindscapes"
                 : ehHsr
                   ? "maisEidolons"
-                  : "maisConstelacoes",
+                  : ehWuwa
+                    ? "maisCadeias"
+                    : "maisConstelacoes",
               {
                 nome: maisConstelacoes.nome ?? maisConstelacoes.itemId,
                 n: Math.min(maisConstelacoes.extras, 6),
@@ -498,7 +529,9 @@ export async function DetalhesGachaGenshin({
                 ? "maisFases"
                 : ehHsr
                   ? "maisSobreposicoes"
-                  : "maisRefinamentos",
+                  : ehWuwa
+                    ? "maisRanks"
+                    : "maisRefinamentos",
               {
                 nome: maisRefinamentos.nome ?? maisRefinamentos.itemId,
                 n: Math.min(maisRefinamentos.copias, 5),
@@ -530,7 +563,7 @@ export async function DetalhesGachaGenshin({
               // ZZZ: Mindscape (M) e fase da W-Engine (P)
               const rotulo =
                 item.tipoDoItem === "Character"
-                  ? `${ehZzz ? "M" : ehHsr ? "E" : "C"}${Math.min(item.extras, 6)}`
+                  ? `${ehZzz ? "M" : ehHsr ? "E" : ehWuwa ? "S" : "C"}${Math.min(item.extras, 6)}`
                   : `${ehZzz ? "P" : ehHsr ? "S" : "R"}${Math.min(item.copias, 5)}`;
               const nomeDoItem = item.nome ?? item.itemId;
               return (

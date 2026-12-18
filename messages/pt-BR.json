@@ -700,6 +700,21 @@
     "avisoFalha": "Algo deu errado. Tente de novo em instantes.",
     "importarPasso1Hsr": "Abra o Honkai: Star Rail, entre em Warp > Histórico e espere carregar. O jogo pode ficar aberto.",
     "importarPasso1Zzz": "Abra o Zenless Zone Zero, entre em Busca de Sinal > Histórico e espere carregar. O jogo pode ficar aberto.",
+    "importarPasso1Wuwa": "Abra o Wuthering Waves, entre em Convocação > Histórico e espere a lista carregar. O jogo pode ficar aberto.",
+    "importarErroChaveExpiradaWuwa": "O link do histórico venceu. Abra o histórico de Convocações no jogo de novo e gere um comando novo.",
+    "importarErroIndisponivelWuwa": "Não consegui falar com a Kuro Games agora. Tente de novo em alguns minutos com um comando novo.",
+    "importarErroRespostaInvalidaWuwa": "A Kuro Games respondeu algo inesperado. Tente de novo com um comando novo.",
+    "importarErroServidor": "Defina o servidor da conta (America, Europe, Asia, HMT ou SEA) no cartão do jogo e gere um comando novo.",
+    "wuwaTrackerTitulo": "Ou traga do WuWa Tracker",
+    "wuwaTrackerAjuda": "Em wuwatracker.com, abra Configurações, vá em Dados e exporte os seus desejos (arquivo .json). Ele guarda o histórico antigo, que o jogo já não informa. Entram só os desejos de fora do período que já está salvo aqui.",
+    "wuwaTrackerEscolher": "Escolher arquivo JSON",
+    "wuwaTrackerEnviando": "Importando…",
+    "wuwaTrackerConcluido": "{novos} convocações importadas e {cobertos} que já estavam salvas.",
+    "wuwaTrackerErroArquivo": "Esse arquivo não é o JSON do WuWa Tracker.",
+    "wuwaTrackerErroGrande": "O histórico é grande demais para enviar de uma vez.",
+    "wuwaTrackerErroUid": "O UID do arquivo não é o desta conta. Confira o UID no WuWa Tracker.",
+    "wuwaTrackerErroHorarios": "Os horários do arquivo não batem com o que já está salvo desta conta, então nada foi importado. Importe de novo pelo comando do jogo e tente outra vez.",
+    "wuwaTrackerErroGeral": "Não foi possível importar. Tente de novo.",
     "importarModalTitulo": "Importando seu histórico",
     "importarEtapaComando": "Executar o comando no PowerShell",
     "importarEtapaBaixar": "Baixar o histórico do jogo",
@@ -795,7 +810,21 @@
     "ajudaColecaoZzz": "Agentes repetidos sobem de Mindscape (de M1 a M6) e W-Engines repetidas sobem de fase (de P2 a P5). Só contam ranks S e A vindos dos sinais importados.",
     "maisMindscapes": "Mais Mindscapes: {nome} (M{n})",
     "maisFases": "Mais fases: {nome} (P{n})",
-    "totalWEngines": "{n} W-Engines diferentes (rank S e A)"
+    "totalWEngines": "{n} W-Engines diferentes (rank S e A)",
+    "bannerWuwa1": "Convocação de Ressonante em destaque",
+    "bannerWuwa2": "Convocação de arma em destaque",
+    "bannerWuwa3": "Convocação padrão de Ressonante",
+    "bannerWuwa4": "Convocação padrão de arma",
+    "bannerWuwa5": "Convocação de iniciante",
+    "bannerWuwa6": "Escolha do iniciante",
+    "bannerWuwa7": "Convocação especial",
+    "avisoParcialWuwa": "O jogo só informa o histórico recente de convocações (cerca de 6 meses). Os números abaixo cobrem o que foi importado, e o primeiro pity do histórico pode estar incompleto.",
+    "ajudaQuatroWuwa": "A chance base de um 4★ é 6% por convocação, e há um 4★ (ou 5★) garantido a cada 10 convocações.",
+    "ajudaCincoWuwa": "A chance base de um 5★ é 0,8% por convocação. Ela sobe perto do pity máximo (80), por isso a média real é maior. No banner de arma o 5★ é sempre o destaque.",
+    "colecaoWuwa": "Cadeias de ressonância e ranks de arma",
+    "ajudaColecaoWuwa": "Ressonantes repetidos sobem a cadeia de ressonância (de S1 a S6) e armas repetidas sobem de rank (de R2 a R5). Só contam 4★ e 5★ vindos das convocações importadas.",
+    "maisCadeias": "Maior cadeia: {nome} (S{n})",
+    "maisRanks": "Maior rank de arma: {nome} (R{n})"
   },
   "PerfilGacha": {
     "verBanners": "Ver banners",
@@ -874,14 +903,6 @@
     "historicoPrivado": "O histórico deste jogo está privado, então visitantes não veem este card.",
     "privacidadeCard": "Card de destaque",
     "tipos": {
-      "JOGO_GENSHIN": {
-        "titulo": "Genshin Impact",
-        "descricao": "Pity atual, 50/50 e desejos por 5★ do banner de personagem."
-      },
-      "JOGO_HSR": {
-        "titulo": "Honkai: Star Rail",
-        "descricao": "Pity atual e saltos por 5★ do banner de personagem."
-      },
       "DESEJOS_GERAL": {
         "titulo": "Total de desejos",
         "descricao": "Todos os seus desejos, somando os jogos com histórico.",
@@ -899,9 +920,12 @@
     "exigeJogo": "Conecte o {jogo} para fixar este card.",
     "pity": "pity",
     "cinquenta": "50/50",
+    "descricaoDeJogo": "Pity atual e média por 5★ do banner de personagem.",
     "media": {
-      "GENSHIN": "desejos por 5★",
-      "HSR": "saltos por 5★"
+      "desejos": "desejos por 5★",
+      "saltos": "saltos por 5★",
+      "sinais": "sinais por rank S",
+      "convocacoes": "convocações por 5★"
     },
     "ajudaOrdem": "Arraste pelos pontinhos para mudar a ordem.",
     "arrastar": "Mudar a ordem de {nome}"
@@ -1193,7 +1217,7 @@
       },
       "gacha": {
         "titulo": "Gacha",
-        "regra": "Do histórico de desejos importado. As de sorte só contam desejos importados direto do jogo (não de arquivo)."
+        "regra": "Do histórico de desejos importado, direto do jogo ou de outras plataformas."
       }
     },
     "nivel": {
@@ -1250,11 +1274,11 @@
       },
       "sortudo": {
         "nome": "Sortudo",
-        "regra": "Um 5★ com menos de 10 desejos desde o anterior. Só importação direta do jogo."
+        "regra": "Um 5★ com menos de 10 desejos desde o anterior."
       },
       "persistente": {
         "nome": "Persistente",
-        "regra": "Um 5★ só depois de 80 desejos ou mais. Só importação direta do jogo."
+        "regra": "Um 5★ só depois de 80 desejos ou mais."
       }
     },
     "mostrarNoPerfil": "Mostrar no perfil",

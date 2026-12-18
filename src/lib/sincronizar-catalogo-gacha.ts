@@ -490,3 +490,133 @@ export async function sincronizarCatalogoHsr(
 
   return { novos: inseridos, atualizados, semIcone };
 }
+
+// Wuthering Waves: Ressonantes, armas, nomes, raridades e imagens vêm da API pública
+// do encore.moe. Os ids deles são os mesmos que o histórico de Convocações usa
+// (resourceId), então ficam em itemId. O iconPath é o endereço COMPLETO da imagem
+// (o IconeDoItem aceita endereço completo ou caminho do CDN da Enka).
+const API_WUWA = "https://api.encore.moe/en/";
+const HOST_DAS_IMAGENS_WUWA = "https://api-v2.encore.moe/";
+
+type RessonanteWuwa = {
+  Id: number;
+  Name: string;
+  QualityId: number;
+  RoleHeadIcon?: string;
+};
+type ArmaWuwa = { Id: number; Name: string; QualityId: number; Icon?: string };
+
+async function lerJsonWuwa<T>(nome: string): Promise<T> {
+  const resposta = await fetch(API_WUWA + nome, {
+    signal: AbortSignal.timeout(20_000),
+    cache: "no-store",
+  });
+  if (!resposta.ok) throw new Error(`${nome}: HTTP ${resposta.status}`);
+  return (await resposta.json()) as T;
+}
+
+// Só aceita imagem do host esperado (o endereço vem de fora)
+function iconeWuwa(endereco: string | undefined): string | null {
+  return endereco && endereco.startsWith(HOST_DAS_IMAGENS_WUWA)
+    ? endereco
+    : null;
+}
+
+export async function sincronizarCatalogoWuwa(
+  refazer = false,
+): Promise<ResultadoDaSincronia> {
+  const [ressonantes, armas] = await Promise.all([
+    lerJsonWuwa<{ roleList?: RessonanteWuwa[] }>("character"),
+    lerJsonWuwa<{ weapons?: ArmaWuwa[] }>("weapon"),
+  ]);
+  if (!ressonantes.roleList || !armas.weapons) {
+    throw new Error("encore.moe: formato inesperado");
+  }
+
+  const candidatos = new Map<
+    string,
+    {
+      nameKey: string;
+      name: string;
+      itemId: string;
+      itemType: "Character" | "Weapon";
+      rarity: number;
+      iconPath: string | null;
+    }
+  >();
+  function adicionar(c: {
+    name: string;
+    id: number;
+    itemType: "Character" | "Weapon";
+    rarity: number;
+    icone: string | undefined;
+  }) {
+    const nameKey = chaveDoNome(c.name);
+    // Itens de 1★ e 2★ não saem em Convocações
+    if (!nameKey || c.rarity < 3 || candidatos.has(nameKey)) return;
+    candidatos.set(nameKey, {
+      nameKey,
+      name: c.name,
+      itemId: String(c.id),
+      itemType: c.itemType,
+      rarity: c.rarity,
+      iconPath: iconeWuwa(c.icone),
+    });
+  }
+  for (const r of ressonantes.roleList) {
+    adicionar({
+      name: r.Name,
+      id: r.Id,
+      itemType: "Character",
+      rarity: r.QualityId,
+      icone: r.RoleHeadIcon,
+    });
+  }
+  for (const a of armas.weapons) {
+    adicionar({
+      name: a.Name,
+      id: a.Id,
+      itemType: "Weapon",
+      rarity: a.QualityId,
+      icone: a.Icon,
+    });
+  }
+
+  const existentes = await prisma.gachaItem.findMany({
+    where: { game: "WUWA" },
+    select: { nameKey: true, iconPath: true },
+  });
+  const iconePorChave = new Map(existentes.map((i) => [i.nameKey, i.iconPath]));
+
+  const novos: {
+    game: "WUWA";
+    nameKey: string;
+    name: string;
+    itemId: string;
+    itemType: string;
+    rarity: number;
+    iconPath: string | null;
+  }[] = [];
+  const semIcone: string[] = [];
+  let atualizados = 0;
+
+  for (const c of candidatos.values()) {
+    if (!c.iconPath) semIcone.push(c.name);
+    if (iconePorChave.has(c.nameKey)) {
+      if (!refazer && iconePorChave.get(c.nameKey)) continue;
+      // Só o ícone e o id do jogo: o resto do catálogo fica como está
+      await prisma.gachaItem.updateMany({
+        where: { game: "WUWA", nameKey: c.nameKey },
+        data: { iconPath: c.iconPath, itemId: c.itemId },
+      });
+      atualizados += 1;
+    } else {
+      novos.push({ game: "WUWA", ...c });
+    }
+  }
+
+  if (novos.length > 0) {
+    await prisma.gachaItem.createMany({ data: novos, skipDuplicates: true });
+  }
+  return { novos: novos.length, atualizados, semIcone };
+}

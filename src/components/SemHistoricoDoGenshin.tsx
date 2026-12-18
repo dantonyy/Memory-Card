@@ -1,5 +1,6 @@
 "use client";
 
+import type { JogoComHistorico } from "@/lib/gacha-regras";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
@@ -16,7 +17,7 @@ export function SemHistoricoDoGenshin({
   // Nome para mostrar na tela (ex.: "Honkai: Star Rail")
   jogo: string;
   // Qual importador abrir
-  codigoDoJogo?: "GENSHIN" | "HSR" | "ZZZ";
+  codigoDoJogo?: JogoComHistorico;
 }) {
   const t = useTranslations("GuiasEstatisticas");
   const dialogo = useRef<HTMLDialogElement>(null);

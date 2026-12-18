@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.igdb.com" },
       // Ícones de personagens e armas do gacha (dados públicos da Enka.Network)
       { protocol: "https", hostname: "enka.network" },
+      // Ícones do Wuthering Waves (dados públicos do encore.moe)
+      { protocol: "https", hostname: "api-v2.encore.moe" },
     ],
   },
   turbopack: {

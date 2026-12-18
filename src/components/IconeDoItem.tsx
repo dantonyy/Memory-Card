@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-// Os ícones vêm da Enka.Network; no banco guardamos só o caminho
+// Os ícones vêm da Enka.Network (no banco, só o caminho); os do Wuthering Waves vêm do
+// encore.moe, e aí o banco guarda o endereço completo
 const CDN_DE_ICONES = "https://enka.network";
 
 // Classes completas (o Tailwind só enxerga texto escrito por inteiro)
@@ -39,7 +40,11 @@ export function IconeDoItem({
     >
       {iconPath ? (
         <Image
-          src={`${CDN_DE_ICONES}${iconPath}`}
+          src={
+            iconPath.startsWith("https://")
+              ? iconPath
+              : `${CDN_DE_ICONES}${iconPath}`
+          }
           alt=""
           fill
           sizes={medidas.pixels}

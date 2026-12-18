@@ -5,6 +5,7 @@ import { DetalhesGachaGenshin } from "@/components/DetalhesGachaGenshin";
 import { Link } from "@/i18n/navigation";
 import { definirPrivacidadeDoHistorico } from "@/lib/acoes-privacidade-gacha";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
+import { lerJogoComHistorico } from "@/lib/gacha-regras";
 import { buscarAcessoAoPerfil } from "@/lib/acesso-ao-perfil";
 import { prisma } from "@/lib/prisma";
 import { obterSessao } from "@/lib/sessao";
@@ -15,15 +16,8 @@ export async function EstatisticasGacha({
   params: Promise<{ usuario: string; jogo: string }>;
 }) {
   const { usuario, jogo } = await params;
-  // Por enquanto só o Genshin, o HSR e o ZZZ têm importador e cálculos
-  const codigoDoJogo =
-    jogo === "genshin"
-      ? "GENSHIN"
-      : jogo === "hsr"
-        ? "HSR"
-        : jogo === "zzz"
-          ? "ZZZ"
-          : null;
+  // O endereço é o código do jogo em minúsculas (genshin, hsr, zzz, wuwa...)
+  const codigoDoJogo = lerJogoComHistorico(jogo.toUpperCase());
   if (!codigoDoJogo) notFound();
 
   const [t, sessao] = await Promise.all([

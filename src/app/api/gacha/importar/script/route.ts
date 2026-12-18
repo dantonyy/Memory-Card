@@ -1,5 +1,5 @@
 // Entrega o script do PowerShell que a pessoa executa colando o comando do site
-// (?jogo=GENSHIN, ?jogo=HSR ou ?jogo=ZZZ; só muda o trecho que procura o link no computador).
+// (?jogo=GENSHIN, ?jogo=HSR, ?jogo=ZZZ ou ?jogo=WUWA; só muda o trecho que procura o link no computador).
 // O script roda só na memória (irm + scriptblock) e nunca mostra o link nem a chave.
 // Escrito sem crases e sem "${" para caber dentro de um template do TypeScript.
 
@@ -21,13 +21,14 @@ function Finalizar {
 
 function Explicar($codigoDoErro) {
   switch ($codigoDoErro) {
-    'chave-expirada'  { 'A chave do jogo venceu (ela dura 24 horas). Abra __ONDE__ no jogo e gere um comando novo no site.' }
-    'chave-invalida'  { 'A HoYoverse não aceitou a chave. Abra __ONDE__ no jogo de novo e gere um comando novo no site.' }
-    'limite'          { 'A HoYoverse limitou as consultas. Espere alguns minutos e gere um comando novo no site.' }
-    'indisponivel'    { 'Não consegui falar com a HoYoverse agora. Tente de novo em alguns minutos com um comando novo.' }
-    'resposta-invalida' { 'A HoYoverse respondeu algo inesperado. Tente de novo com um comando novo.' }
+    'chave-expirada'  { 'A chave do jogo venceu__DURACAO__. Abra __ONDE__ no jogo e gere um comando novo no site.' }
+    'chave-invalida'  { 'A __EMPRESA__ não aceitou a chave. Abra __ONDE__ no jogo de novo e gere um comando novo no site.' }
+    'limite'          { 'A __EMPRESA__ limitou as consultas. Espere alguns minutos e gere um comando novo no site.' }
+    'indisponivel'    { 'Não consegui falar com a __EMPRESA__ agora. Tente de novo em alguns minutos com um comando novo.' }
+    'resposta-invalida' { 'A __EMPRESA__ respondeu algo inesperado. Tente de novo com um comando novo.' }
     'sem-pulls'       { 'Não encontrei nenhum desejo no histórico dessa conta.' }
     'link-invalido'   { 'O link encontrado no jogo não parece ser do histórico de desejos de __JOGO_NOME__ (servidor global).' }
+    'servidor-desconhecido' { 'Defina o servidor da conta (America, Europe, Asia, HMT ou SEA) no cartão do jogo no Memory Card e tente de novo.' }
     'uid-diferente'   { 'O UID do jogo aberto é diferente do UID da conta escolhida no Memory Card. Escolha a conta certa no site.' }
     default           { 'Algo deu errado do nosso lado. Gere um comando novo no site e tente de novo.' }
   }
@@ -252,21 +253,118 @@ if (-not $link) {
 }
 `;
 
+const BUSCA_WUWA = String.raw`# 1) Procura o jogo e o link do histórico no registro dele (o Client.log é codificado)
+if (-not ('MemoryCardKuro' -as [type])) {
+  Add-Type -TypeDefinition @"
+public static class MemoryCardKuro {
+  public static string Decodificar(byte[] b) {
+    var c = new char[b.Length];
+    for (int i = 0; i < b.Length; i++) { c[i] = (char)(((b[i] & 1) != 0) ? (b[i] ^ 0xA5) : (b[i] ^ 0xEF)); }
+    return new string(c);
+  }
+}
+"@
+}
+
+$pastas = New-Object System.Collections.Generic.List[string]
+# a) Programas que o Windows já viu rodar (guarda o caminho do executável do jogo)
+try {
+  $mui = Get-ItemProperty -Path 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache' -ErrorAction Stop
+  foreach ($propriedade in $mui.PSObject.Properties) {
+    if ($propriedade.Name -match '(?i)^(.*?)\\Client\\Binaries\\Win64\\Client-Win64-Shipping\.exe') {
+      [void]$pastas.Add($Matches[1])
+    }
+  }
+} catch {}
+# b) Não achou: procura uma pasta com "wuthering" no nome nos discos
+if ($pastas.Count -eq 0) {
+  $bases = @($env:LOCALAPPDATA, $env:ProgramFiles, [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'))
+  $bases += (Get-PSDrive -PSProvider FileSystem | ForEach-Object { $_.Root })
+  foreach ($base in $bases) {
+    if (-not $base -or -not (Test-Path -LiteralPath $base)) { continue }
+    $achadas = Get-ChildItem -LiteralPath $base -Directory -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -match 'wuthering' }
+    foreach ($achada in $achadas) { [void]$pastas.Add($achada.FullName) }
+  }
+}
+
+$registros = @()
+foreach ($pasta in ($pastas | Select-Object -Unique)) {
+  foreach ($raiz in @($pasta, (Join-Path $pasta 'Wuthering Waves Game'))) {
+    $arquivo = Join-Path $raiz 'Client\Saved\Logs\Client.log'
+    if (Test-Path -LiteralPath $arquivo) { $registros += Get-Item -LiteralPath $arquivo }
+  }
+}
+$registros = @($registros | Sort-Object LastWriteTime -Descending)
+if ($registros.Count -eq 0) {
+  Dizer 'Não encontrei o Wuthering Waves (servidor global) neste computador.' 'Red'
+  Finalizar
+  return
+}
+
+$padrao = [regex]'https://aki-gm-resources(-oversea)?\.aki-game\.(net|com)/aki/gacha/index\.html#/record[^"\s]*'
+$link = $null
+foreach ($registro in $registros) {
+  $bytes = $null
+  try {
+    $fluxo = [IO.File]::Open($registro.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+    try {
+      $bytes = New-Object byte[] $fluxo.Length
+      $lido = 0
+      while ($lido -lt $bytes.Length) {
+        $n = $fluxo.Read($bytes, $lido, $bytes.Length - $lido)
+        if ($n -le 0) { break }
+        $lido += $n
+      }
+    } finally {
+      $fluxo.Dispose()
+    }
+  } catch {
+    continue
+  }
+  $achados = $padrao.Matches([MemoryCardKuro]::Decodificar($bytes))
+  if ($achados.Count -eq 0) { $achados = $padrao.Matches([Text.Encoding]::GetEncoding(28591).GetString($bytes)) }
+  if ($achados.Count -gt 0) {
+    $link = $achados[$achados.Count - 1].Value
+    break
+  }
+}
+if (-not $link) {
+  Dizer 'Não achei o link do histórico.' 'Yellow'
+  Dizer 'Abra o Wuthering Waves, entre em __ONDE__, espere a lista carregar e rode o comando de novo.' 'Yellow'
+  Finalizar
+  return
+}
+`;
+
 const JOGOS = {
   GENSHIN: {
     nome: "Genshin Impact",
+    empresa: "HoYoverse",
+    duracao: " (ela dura 24 horas)",
     onde: "Desejos > Histórico",
     busca: BUSCA_GENSHIN,
   },
   HSR: {
     nome: "Honkai: Star Rail",
+    empresa: "HoYoverse",
+    duracao: " (ela dura 24 horas)",
     onde: "Warp > Histórico",
     busca: BUSCA_HSR,
   },
   ZZZ: {
     nome: "Zenless Zone Zero",
+    empresa: "HoYoverse",
+    duracao: " (ela dura 24 horas)",
     onde: "Busca de Sinal > Histórico",
     busca: BUSCA_ZZZ,
+  },
+  WUWA: {
+    nome: "Wuthering Waves",
+    empresa: "Kuro Games",
+    duracao: "",
+    onde: "Convocação > Histórico",
+    busca: BUSCA_WUWA,
   },
 } as const;
 
@@ -274,13 +372,22 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   // Só os jogos da lista: qualquer outro valor vira Genshin
   const pedido = url.searchParams.get("jogo");
-  const jogo = pedido === "HSR" ? "HSR" : pedido === "ZZZ" ? "ZZZ" : "GENSHIN";
+  const jogo =
+    pedido === "HSR"
+      ? "HSR"
+      : pedido === "ZZZ"
+        ? "ZZZ"
+        : pedido === "WUWA"
+          ? "WUWA"
+          : "GENSHIN";
   const config = JOGOS[jogo];
 
   // Função no replace: um texto com "$" seria interpretado como padrão de troca
   const script = SCRIPT.replace("__BUSCA__", () => config.busca)
     .replaceAll("__JOGO_NOME__", config.nome)
     .replaceAll("__ONDE__", config.onde)
+    .replaceAll("__EMPRESA__", config.empresa)
+    .replaceAll("__DURACAO__", config.duracao)
     .replace("__SERVIDOR__", url.origin);
 
   return new Response(script, {

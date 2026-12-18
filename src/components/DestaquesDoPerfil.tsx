@@ -4,6 +4,8 @@ import {
   JOGO_DO_DESTAQUE,
   lerTipoDeDestaque,
   TIPOS_DE_DESTAQUE,
+  UNIDADE_DO_JOGO,
+  type TipoDeDestaque,
   type TipoDeJogo,
   type TipoGeral,
 } from "@/lib/destaques";
@@ -17,6 +19,7 @@ import {
   carregarDadosGacha,
   resumirCinquenta,
 } from "@/lib/gacha-resumo-genshin";
+import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { prisma } from "@/lib/prisma";
 import { AdicionarDestaques } from "./AdicionarDestaques";
 
@@ -53,6 +56,15 @@ export async function DestaquesDoPerfil({
     }),
     buscarContasComHistorico(pessoaId),
   ]);
+  // Título e descrição de cada card: os de jogo usam o nome próprio do jogo
+  const tituloDoTipo = (tipo: TipoDeDestaque) =>
+    destaqueEhGeral(tipo)
+      ? t(`tipos.${tipo}.titulo`)
+      : NOME_DO_JOGO[JOGO_DO_DESTAQUE[tipo]];
+  const descricaoDoTipo = (tipo: TipoDeDestaque) =>
+    destaqueEhGeral(tipo)
+      ? t(`tipos.${tipo}.descricao`)
+      : t("descricaoDeJogo");
   const contaDoJogo = (jogo: JogoComHistorico) =>
     contas.find((c) => c.game === jogo);
 
@@ -121,7 +133,7 @@ export async function DestaquesDoPerfil({
           cor: "text-primaria",
         },
         // O 50/50 do Honkai depende do banner padrão, que ainda não cadastramos
-        ...(jogo === "GENSHIN"
+        ...(jogo !== "HSR"
           ? [
               {
                 rotulo: t("cinquenta"),
@@ -131,7 +143,7 @@ export async function DestaquesDoPerfil({
             ]
           : []),
         {
-          rotulo: t(`media.${jogo}`),
+          rotulo: t(`media.${UNIDADE_DO_JOGO[jogo]}`),
           valor: sorte
             ? format.number(sorte.media, { maximumFractionDigits: 1 })
             : "—",
@@ -139,7 +151,7 @@ export async function DestaquesDoPerfil({
         },
       ];
 
-      return { tipo, aviso, titulo: t(`tipos.${tipo}.titulo`), numeros };
+      return { tipo, aviso, titulo: tituloDoTipo(tipo), numeros };
     }),
   );
 
@@ -148,7 +160,7 @@ export async function DestaquesDoPerfil({
   const gerais = cardsGerais.map(({ tipo, aviso }) => ({
     tipo,
     aviso,
-    titulo: t(`tipos.${tipo}.titulo`),
+    titulo: tituloDoTipo(tipo),
     rotulo: t(`tipos.${tipo}.rotulo`),
     valor: !geral
       ? "—"
@@ -171,8 +183,8 @@ export async function DestaquesDoPerfil({
       const linha = linhas.find((l) => l.tipo === tipo);
       return {
         tipo,
-        titulo: t(`tipos.${tipo}.titulo`),
-        descricao: t(`tipos.${tipo}.descricao`),
+        titulo: tituloDoTipo(tipo),
+        descricao: descricaoDoTipo(tipo),
         ativo: linha !== undefined,
         publico: linha?.publico ?? true,
         disponivel: destaqueEhGeral(tipo)
@@ -180,7 +192,7 @@ export async function DestaquesDoPerfil({
           : contaDoJogo(JOGO_DO_DESTAQUE[tipo]) !== undefined,
         exigencia: destaqueEhGeral(tipo)
           ? t("exigeHistorico")
-          : t("exigeJogo", { jogo: t(`tipos.${tipo}.titulo`) }),
+          : t("exigeJogo", { jogo: tituloDoTipo(tipo) }),
       };
     });
 

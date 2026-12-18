@@ -64,7 +64,9 @@ export async function ContasDeJogos() {
                 atualizavel={conta.source === "ENKA"}
               />
 
-              {(conta.game === "GENSHIN" || conta.game === "HSR") && (
+              {(conta.game === "GENSHIN" ||
+                conta.game === "HSR" ||
+                conta.game === "WUWA") && (
                 <ImportadorDeHistorico accountId={conta.id} jogo={conta.game} />
               )}
             </li>

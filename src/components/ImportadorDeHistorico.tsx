@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ImportarDoPaimon } from "./ImportarDoPaimon";
 import { ImportarDoStarRailStation } from "./ImportarDoStarRailStation";
+import { ImportarDoWuwaTracker } from "./ImportarDoWuwaTracker";
 
 type StatusDaImportacao =
   | "WAITING"
@@ -43,7 +44,7 @@ export function ImportadorDeHistorico({
 }: {
   accountId: number;
   // Qual jogo importar (muda o script e o passo 1 do passo a passo)
-  jogo?: "GENSHIN" | "HSR" | "ZZZ";
+  jogo?: "GENSHIN" | "HSR" | "ZZZ" | "WUWA";
   // Já começa com o passo a passo aberto (usado dentro de uma janela)
   iniciarAberto?: boolean;
   // Chamado quando a pessoa fecha o painel
@@ -204,15 +205,29 @@ export function ImportadorDeHistorico({
   function textoDoErro(codigo: string | null): string {
     switch (codigo) {
       case "chave-expirada":
-        return t("importarErroChaveExpirada");
+        return t(
+          jogo === "WUWA"
+            ? "importarErroChaveExpiradaWuwa"
+            : "importarErroChaveExpirada",
+        );
       case "chave-invalida":
         return t("importarErroChaveInvalida");
       case "limite":
         return t("importarErroLimiteHoyo");
       case "indisponivel":
-        return t("importarErroIndisponivel");
+        return t(
+          jogo === "WUWA"
+            ? "importarErroIndisponivelWuwa"
+            : "importarErroIndisponivel",
+        );
       case "resposta-invalida":
-        return t("importarErroRespostaInvalida");
+        return t(
+          jogo === "WUWA"
+            ? "importarErroRespostaInvalidaWuwa"
+            : "importarErroRespostaInvalida",
+        );
+      case "servidor-desconhecido":
+        return t("importarErroServidor");
       case "sem-pulls":
         return t("importarErroSemPulls");
       case "link-invalido":
@@ -275,7 +290,9 @@ export function ImportadorDeHistorico({
               ? "importarPasso1Hsr"
               : jogo === "ZZZ"
                 ? "importarPasso1Zzz"
-                : "importarPasso1",
+                : jogo === "WUWA"
+                  ? "importarPasso1Wuwa"
+                  : "importarPasso1",
           )}
         </li>
         <li>{t("importarPasso2")}</li>
@@ -317,6 +334,9 @@ export function ImportadorDeHistorico({
       )}
       {jogo === "HSR" && !sessao && (
         <ImportarDoStarRailStation accountId={accountId} />
+      )}
+      {jogo === "WUWA" && !sessao && (
+        <ImportarDoWuwaTracker accountId={accountId} />
       )}
 
       {sessao && (

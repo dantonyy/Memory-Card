@@ -123,8 +123,8 @@ async function doSite(userId: string): Promise<Conquista[]> {
   ];
 }
 
-// Sorte e azar, olhando só o que veio direto do jogo. Um 5★ só vale se todos os
-// desejos desde o 5★ anterior também vieram de lá.
+// Sorte e azar, olhando todos os desejos importados (direto do jogo ou de arquivo).
+// O primeiro 5★ de cada banner não vale para "sorte": o histórico pode estar cortado.
 async function sorteNoGacha(contas: number[]) {
   const pulls = await prisma.gachaPull.findMany({
     where: { accountId: { in: contas } },
@@ -133,14 +133,13 @@ async function sorteNoGacha(contas: number[]) {
       accountId: true,
       bannerType: true,
       rarity: true,
-      verified: true,
     },
   });
 
   // Cada banner de cada conta tem o seu próprio pity
   const contadores = new Map<
     string,
-    { pity: number; limpo: boolean; jaTeveCinco: boolean }
+    { pity: number; jaTeveCinco: boolean }
   >();
   let sortudo = false;
   let persistente = false;
@@ -149,19 +148,16 @@ async function sorteNoGacha(contas: number[]) {
     const chave = `${pull.accountId}:${pull.bannerType}`;
     const atual = contadores.get(chave) ?? {
       pity: 0,
-      limpo: true,
       jaTeveCinco: false,
     };
     atual.pity++;
-    atual.limpo &&= pull.verified;
 
     if (pull.rarity === 5) {
       // No primeiro 5★ o histórico pode estar cortado: o pity real pode ser maior,
-      // então ele não vale para "sorte"
-      if (atual.limpo && atual.jaTeveCinco && atual.pity < 10) sortudo = true;
-      if (atual.limpo && atual.pity >= 80) persistente = true;
+      // então ele não vale para "sorte" (para "persistente" vale: só pode ser maior)
+      if (atual.jaTeveCinco && atual.pity < 10) sortudo = true;
+      if (atual.pity >= 80) persistente = true;
       atual.pity = 0;
-      atual.limpo = true;
       atual.jaTeveCinco = true;
     }
     contadores.set(chave, atual);

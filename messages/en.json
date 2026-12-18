@@ -700,6 +700,21 @@
     "avisoFalha": "Something went wrong. Please try again in a moment.",
     "importarPasso1Hsr": "Open Honkai: Star Rail, go to Warp > History, and wait for it to load. The game can stay open.",
     "importarPasso1Zzz": "Open Zenless Zone Zero, go to Signal Search > History, and wait for it to load. The game can stay open.",
+    "importarPasso1Wuwa": "Open Wuthering Waves, go to Convene > History, and wait for the list to load. The game can stay open.",
+    "importarErroChaveExpiradaWuwa": "The history link has expired. Open the Convene history in the game again and generate a new command.",
+    "importarErroIndisponivelWuwa": "Could not reach Kuro Games right now. Try again in a few minutes with a new command.",
+    "importarErroRespostaInvalidaWuwa": "Kuro Games replied with something unexpected. Try again with a new command.",
+    "importarErroServidor": "Set the account's server (America, Europe, Asia, HMT or SEA) on the game card and generate a new command.",
+    "wuwaTrackerTitulo": "Or bring it from WuWa Tracker",
+    "wuwaTrackerAjuda": "On wuwatracker.com, open Settings, go to Data and export your pulls (a .json file). It keeps the old history that the game no longer reports. Only pulls outside the period already saved here are imported.",
+    "wuwaTrackerEscolher": "Choose JSON file",
+    "wuwaTrackerEnviando": "Importing…",
+    "wuwaTrackerConcluido": "{novos} Convenes imported and {cobertos} that were already saved.",
+    "wuwaTrackerErroArquivo": "This file is not a WuWa Tracker JSON.",
+    "wuwaTrackerErroGrande": "The history is too large to send at once.",
+    "wuwaTrackerErroUid": "The UID in the file is not this account's. Check the UID on WuWa Tracker.",
+    "wuwaTrackerErroHorarios": "The times in the file do not match what is already saved for this account, so nothing was imported. Import again with the game command and try once more.",
+    "wuwaTrackerErroGeral": "Could not import. Try again.",
     "importarModalTitulo": "Importing your history",
     "importarEtapaComando": "Run the command in PowerShell",
     "importarEtapaBaixar": "Download the game history",
@@ -795,7 +810,21 @@
     "ajudaColecaoZzz": "Duplicate agents raise their Mindscape (M1 to M6) and duplicate W-Engines raise their phase (P2 to P5). Only S-Rank and A-Rank signals from the imported history count.",
     "maisMindscapes": "Most Mindscapes: {nome} (M{n})",
     "maisFases": "Most phases: {nome} (P{n})",
-    "totalWEngines": "{n} different W-Engines (S-Rank and A-Rank)"
+    "totalWEngines": "{n} different W-Engines (S-Rank and A-Rank)",
+    "bannerWuwa1": "Featured Resonator Convene",
+    "bannerWuwa2": "Featured Weapon Convene",
+    "bannerWuwa3": "Standard Resonator Convene",
+    "bannerWuwa4": "Standard Weapon Convene",
+    "bannerWuwa5": "Beginner Convene",
+    "bannerWuwa6": "Beginner's Choice Convene",
+    "bannerWuwa7": "Special Convene",
+    "avisoParcialWuwa": "The game only reports the recent Convene history (about 6 months). The numbers below cover what was imported, and the first pity of the history may be incomplete.",
+    "ajudaQuatroWuwa": "The base chance of a 4★ is 6% per Convene, and a 4★ (or 5★) is guaranteed every 10 Convenes.",
+    "ajudaCincoWuwa": "The base chance of a 5★ is 0.8% per Convene. It rises near the maximum pity (80), so the real average is higher. In the weapon banner the 5★ is always the featured one.",
+    "colecaoWuwa": "Resonance chains and weapon ranks",
+    "ajudaColecaoWuwa": "Duplicate Resonators raise the resonance chain (S1 to S6) and duplicate weapons raise the rank (R2 to R5). Only 4★ and 5★ from the imported Convenes count.",
+    "maisCadeias": "Highest chain: {nome} (S{n})",
+    "maisRanks": "Highest weapon rank: {nome} (R{n})"
   },
   "PerfilGacha": {
     "verBanners": "See banners",
@@ -874,14 +903,6 @@
     "historicoPrivado": "This game's history is private, so visitors don't see this card.",
     "privacidadeCard": "Highlight card",
     "tipos": {
-      "JOGO_GENSHIN": {
-        "titulo": "Genshin Impact",
-        "descricao": "Current pity, 50/50 and pulls per 5★ on the character banner."
-      },
-      "JOGO_HSR": {
-        "titulo": "Honkai: Star Rail",
-        "descricao": "Current pity and warps per 5★ on the character banner."
-      },
       "DESEJOS_GERAL": {
         "titulo": "Total pulls",
         "descricao": "All your pulls, adding up every game with a history.",
@@ -899,9 +920,12 @@
     "exigeJogo": "Connect {jogo} to pin this card.",
     "pity": "pity",
     "cinquenta": "50/50",
+    "descricaoDeJogo": "Current pity and average per 5★ on the character banner.",
     "media": {
-      "GENSHIN": "pulls per 5★",
-      "HSR": "warps per 5★"
+      "desejos": "pulls per 5★",
+      "saltos": "warps per 5★",
+      "sinais": "signals per S-Rank",
+      "convocacoes": "Convenes per 5★"
     },
     "ajudaOrdem": "Drag by the dots to change the order.",
     "arrastar": "Reorder {nome}"
@@ -1193,7 +1217,7 @@
       },
       "gacha": {
         "titulo": "Gacha",
-        "regra": "From your imported wish history. Luck badges only count wishes imported directly from the game (not from files)."
+        "regra": "From your imported wish history, directly from the game or from other platforms."
       }
     },
     "nivel": {
@@ -1250,11 +1274,11 @@
       },
       "sortudo": {
         "nome": "Lucky",
-        "regra": "A 5★ fewer than 10 wishes after the previous one. Direct game import only."
+        "regra": "A 5★ fewer than 10 wishes after the previous one."
       },
       "persistente": {
         "nome": "Persistent",
-        "regra": "A 5★ only after 80 wishes or more. Direct game import only."
+        "regra": "A 5★ only after 80 wishes or more."
       }
     },
     "mostrarNoPerfil": "Show on profile",

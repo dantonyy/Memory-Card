@@ -1,9 +1,9 @@
 import { carregarDadosGacha } from "./gacha-resumo-genshin";
-import type { JogoComHistorico } from "./gacha-regras";
+import { JOGOS_COM_HISTORICO, type JogoComHistorico } from "./gacha-regras";
 import { prisma } from "./prisma";
 
-// Jogos que entram nos números gerais de gacha
-export const JOGOS_COM_HISTORICO: JogoComHistorico[] = ["GENSHIN", "HSR"];
+// Jogos que entram nos números gerais de gacha: a lista única fica em gacha-regras.ts
+export { JOGOS_COM_HISTORICO };
 
 export type ContaComHistorico = {
   id: number;

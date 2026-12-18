@@ -13,6 +13,7 @@ import {
 import {
   sincronizarCatalogoGenshin,
   sincronizarCatalogoHsr,
+  sincronizarCatalogoWuwa,
   sincronizarCatalogoZzz,
   type ResultadoDaSincronia,
 } from "@/lib/sincronizar-catalogo-gacha";
@@ -22,10 +23,17 @@ import { sincronizarBannersHsr } from "@/lib/sincronizar-banners-hsr";
 // Toda Server Action pode ser chamada direto pelo navegador, então cada uma
 // confere a permissão por conta própria, mesmo que o botão só apareça na /admin.
 export async function atualizarCatalogoGacha(
-  jogo: "GENSHIN" | "HSR" | "ZZZ",
+  jogo: "GENSHIN" | "HSR" | "ZZZ" | "WUWA",
 ): Promise<{ ok: true; resultado: ResultadoDaSincronia } | { ok: false }> {
   if (!(await ehAdmin())) return { ok: false };
-  if (jogo !== "GENSHIN" && jogo !== "HSR" && jogo !== "ZZZ") return { ok: false };
+  if (
+    jogo !== "GENSHIN" &&
+    jogo !== "HSR" &&
+    jogo !== "ZZZ" &&
+    jogo !== "WUWA"
+  ) {
+    return { ok: false };
+  }
 
   try {
     // O mesmo botão traz os banners, antes do catálogo que os usa
@@ -37,7 +45,9 @@ export async function atualizarCatalogoGacha(
         ? await sincronizarCatalogoGenshin()
         : jogo === "ZZZ"
           ? await sincronizarCatalogoZzz()
-          : await sincronizarCatalogoHsr();
+          : jogo === "WUWA"
+            ? await sincronizarCatalogoWuwa()
+            : await sincronizarCatalogoHsr();
     return { ok: true, resultado };
   } catch (erro) {
     console.error("Falha ao atualizar o catálogo", jogo, erro);
