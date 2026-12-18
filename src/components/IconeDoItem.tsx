@@ -13,6 +13,7 @@ const COR_DA_RARIDADE: Record<number, string> = {
 const TAMANHOS = {
   pequeno: { caixa: "h-11 w-11", pixels: "44px" },
   medio: { caixa: "h-14 w-14", pixels: "56px" },
+  grande: { caixa: "h-20 w-20", pixels: "80px" },
 } as const;
 
 export function IconeDoItem({

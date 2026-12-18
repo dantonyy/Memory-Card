@@ -56,17 +56,22 @@ function empacotar(itens: ItemDaLinha[]) {
 
 export function LinhaDoTempoDeBanners({
   itens,
+  jogoInicial,
   inicioDaEscala,
   rotulos,
   locale,
 }: {
   itens: ItemDaLinha[];
+  // Jogo já escolhido quando a página abre com ?jogo=
+  jogoInicial?: string;
   // Meia-noite (UTC) do primeiro dia mostrado
   inicioDaEscala: number;
   rotulos: Rotulos;
   locale: string;
 }) {
-  const [jogo, setJogo] = useState<string>("TODOS");
+  const [jogo, setJogo] = useState<string>(
+    jogoInicial && JOGOS.some((j) => j.id === jogoInicial) ? jogoInicial : "TODOS",
+  );
   // A hora atual só existe no navegador: começa vazia para não divergir do servidor
   const [agora, setAgora] = useState<number | null>(null);
   const rolagem = useRef<HTMLDivElement>(null);
@@ -124,10 +129,11 @@ export function LinhaDoTempoDeBanners({
         ? Math.ceil((item.fim - agora) / DIA)
         : null;
     const passou = agora !== null && item.fim <= agora;
+    const periodo = `${dataCurta.format(item.inicio)} – ${dataCurta.format(item.fim)}`;
     return (
       <li
         key={item.id}
-        title={`${item.titulo} · ${item.subtitulo} · ${dataCurta.format(item.inicio)} – ${dataCurta.format(item.fim)}`}
+        title={[item.titulo, item.subtitulo, periodo].filter(Boolean).join(" · ")}
         className={`absolute overflow-clip rounded-xl border ${config?.cor ?? "border-borda bg-cartao-2"} ${passou ? "opacity-55" : ""}`}
         style={{
           left: px(item.inicio),
@@ -152,7 +158,7 @@ export function LinhaDoTempoDeBanners({
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-sm font-bold">{item.titulo}</span>
             <span className="truncate text-[11px] text-texto-suave">
-              {item.subtitulo}
+              {[item.subtitulo, periodo].filter(Boolean).join(" · ")}
               {restam !== null && ` · ${rotulos.restam.replace("{n}", String(restam))}`}
             </span>
           </span>

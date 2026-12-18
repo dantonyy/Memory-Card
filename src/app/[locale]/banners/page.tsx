@@ -7,7 +7,7 @@ import { TransicaoPagina } from "@/components/TransicaoPagina";
 export default async function BannersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; jogo?: string | string[] }>;
 }) {
   const t = await getTranslations("Banners");
 

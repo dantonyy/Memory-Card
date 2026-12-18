@@ -1669,6 +1669,35 @@
       "canaltech": "The gaming section of Canaltech, a technology portal."
     }
   },
+  "InicioDestaques": {
+    "jogando": "{count, plural, one {# person playing} other {# people playing}}",
+    "nota": "Score {nota}",
+    "aoVivo": "Live now",
+    "seloEmAlta": "Trending · #{n}",
+    "seloMelhor": "Top rated",
+    "verJogo": "See the game",
+    "titulo": "Highlights",
+    "anterior": "Previous",
+    "proximo": "Next",
+    "pausar": "Pause",
+    "continuar": "Play",
+    "irPara": "Go to highlight {n}",
+    "termina": "ends in {dias} d",
+    "verCatalogo": "See the catalog",
+    "banners": {
+      "titulo": "Banners live now",
+      "texto": "What is running right now in the gacha games",
+      "ver": "See all banners"
+    },
+    "emAlta": {
+      "titulo": "Trending now",
+      "texto": "The games people are playing the most"
+    },
+    "bemAvaliados": {
+      "titulo": "Top rated",
+      "texto": "Games with the best scores"
+    }
+  },
   "Banners": {
     "cronica": "Chronicled Wish",
     "armas": "Weapons",
@@ -1679,7 +1708,7 @@
     "jogoSemDados": "No data for this game yet",
     "restam": "{n}d",
     "titulo": "Banners",
-    "subtitulo": "What is live and what has passed in Honkai: Star Rail.",
+    "subtitulo": "What is live, what has passed and what is coming in Honkai: Star Rail and Genshin Impact.",
     "buscar": "Search character or light cone",
     "botaoBuscar": "Search",
     "limpar": "Clear",

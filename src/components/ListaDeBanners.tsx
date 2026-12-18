@@ -43,11 +43,13 @@ const chaveDoItem = (jogo: string, id: string) => `${jogo}:${id}`;
 export async function ListaDeBanners({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; jogo?: string | string[] }>;
 }) {
   // A sessão vem primeiro: só depois de ler o pedido dá para usar a hora atual
   const sessao = await obterSessao();
-  const { q } = await searchParams;
+  const { q, jogo } = await searchParams;
+  // ?jogo=GENSHIN abre a página já filtrada (só valem os jogos que temos)
+  const jogoFiltro = jogo === "HSR" || jogo === "GENSHIN" ? jogo : null;
   const busca = (typeof q === "string" ? q : "").trim().slice(0, 60);
 
   const [t, locale, banners, itens, pulls] = await Promise.all([
@@ -133,14 +135,15 @@ export async function ListaDeBanners({
   const termo = chaveDoNome(busca);
   const fases = [...fasesPorChave.values()].filter(
     (fase) =>
-      termo === "" ||
+      (!jogoFiltro || fase.jogo === jogoFiltro) &&
+      (termo === "" ||
       fase.banners.some((b) =>
         [b.featuredItemId, ...b.featuredFourIds].some((id) =>
           chaveDoNome(itemPorId.get(chaveDoItem(fase.jogo, id))?.name ?? "").includes(
             termo,
           ),
         ),
-      ),
+      )),
   );
 
   const agora = new Date();
@@ -265,7 +268,9 @@ export async function ListaDeBanners({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-lg font-bold">
             {NOME_DO_JOGO[fase.jogo] ?? fase.jogo}
-            {fase.versao ? ` · ${t("versao", { v: fase.versao })}` : ""}
+            {fase.jogo === "GENSHIN" && fase.versao
+              ? ` · ${t("versao", { v: fase.versao })}`
+              : ""}
           </h3>
           <span className="text-xs text-texto-suave">
             {formatar.format(fase.inicio)} – {formatar.format(fase.fim)}
@@ -296,37 +301,53 @@ export async function ListaDeBanners({
   // Escala: começa 45 dias atrás (meia-noite UTC) e vai até o último banner
   const inicioDaEscala =
     Math.floor((agora.getTime() - 45 * 86_400_000) / 86_400_000) * 86_400_000;
-  const itensDaLinha = banners.flatMap((banner) =>
-    banner.startsAt && banner.endsAt && banner.endsAt.getTime() > inicioDaEscala
-      ? [
-          {
-            id: `${banner.game}:${banner.bannerId}`,
-            jogo: banner.game,
-            tipo: TIPOS_ARMA.includes(banner.bannerType)
-              ? ("arma" as const)
-              : TIPOS_CRONICA.includes(banner.bannerType)
-                ? ("cronica" as const)
-                : ("personagem" as const),
-            // Na crônica o destaque é uma lista de itens, então o título é o do banner
-            titulo: TIPOS_CRONICA.includes(banner.bannerType)
-              ? banner.name
-              : (itemPorId.get(chaveDoItem(banner.game, banner.featuredItemId))?.name ??
-                banner.name),
-            subtitulo: `v${banner.version}`,
-            iconPath:
-              itemPorId.get(chaveDoItem(banner.game, banner.featuredItemId))
-                ?.iconPath ?? null,
-            inicio: banner.startsAt.getTime(),
-            fim: banner.endsAt.getTime(),
-          },
-        ]
-      : [],
-  );
+  const itensDaLinha = banners.flatMap((banner) => {
+    if (
+      !banner.startsAt ||
+      !banner.endsAt ||
+      banner.endsAt.getTime() <= inicioDaEscala
+    ) {
+      return [];
+    }
+    const cronica = TIPOS_CRONICA.includes(banner.bannerType);
+    // O banner de arma do Genshin tem dois 5★ em destaque (o segundo fica em
+    // featuredFourIds): cada um ganha a sua barra
+    const destaques =
+      banner.game === "GENSHIN" && banner.bannerType === "302"
+        ? [
+            banner.featuredItemId,
+            ...(banner.featuredFourIds ?? []).filter(
+              (id) => itemPorId.get(chaveDoItem(banner.game, id))?.rarity === 5,
+            ),
+          ]
+        : [banner.featuredItemId];
+    return destaques.map((id) => {
+      const item = itemPorId.get(chaveDoItem(banner.game, id));
+      return {
+        id: `${banner.game}:${banner.bannerId}:${id}`,
+        jogo: banner.game,
+        tipo: TIPOS_ARMA.includes(banner.bannerType)
+          ? ("arma" as const)
+          : cronica
+            ? ("cronica" as const)
+            : ("personagem" as const),
+        // Na crônica o destaque é uma lista de itens, então o título é o do banner
+        titulo: cronica ? banner.name : (item?.name ?? banner.name),
+        // A fonte do Honkai marca a versão errada (4.4 em vez de 4.7), então só o
+        // Genshin mostra versão; o período aparece sempre
+        subtitulo: banner.game === "GENSHIN" && banner.version ? `v${banner.version}` : "",
+        iconPath: item?.iconPath ?? null,
+        inicio: banner.startsAt!.getTime(),
+        fim: banner.endsAt!.getTime(),
+      };
+    });
+  });
 
   return (
     <div className="flex flex-col gap-6">
       <LinhaDoTempoDeBanners
         itens={itensDaLinha}
+        jogoInicial={jogoFiltro ?? undefined}
         inicioDaEscala={inicioDaEscala}
         locale={locale}
         rotulos={{
@@ -345,6 +366,7 @@ export async function ListaDeBanners({
 
       {/* Formulário simples: a busca vai na própria URL (?q=) */}
       <form method="get" role="search" className="flex flex-wrap gap-2">
+        {jogoFiltro && <input type="hidden" name="jogo" value={jogoFiltro} />}
         <input
           type="search"
           name="q"

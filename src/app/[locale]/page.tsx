@@ -2,7 +2,7 @@ import { Suspense, ViewTransition } from "react";
 import { getTranslations } from "next-intl/server";
 import { AtividadeDeAmigos } from "@/components/AtividadeDeAmigos";
 import { ComunidadeNoInicio } from "@/components/ComunidadeNoInicio";
-import { ContinuarJogando } from "@/components/ContinuarJogando";
+import { DestaquesDoInicio } from "@/components/DestaquesDoInicio";
 import { InicioVisitante } from "@/components/InicioVisitante";
 import { Indicados } from "@/components/Indicados";
 import { EmBreve } from "@/components/EmBreve";
@@ -54,7 +54,11 @@ async function Conteudo() {
     return (
       <>
         <InicioVisitante />
-        <div className="mt-8">
+        {/* Lançamentos e comunidade lado a lado; no celular empilham */}
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+          <Bloco altura="h-[320px]">
+            <Lancamentos />
+          </Bloco>
           <Bloco altura="h-[320px]">
             <ComunidadeNoInicio />
           </Bloco>
@@ -76,8 +80,8 @@ async function Conteudo() {
       {/* Computador: feed à esquerda e descobertas à direita. Celular: tudo empilha */}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <Bloco altura="h-[280px]">
-            <ContinuarJogando />
+          <Bloco altura="h-[330px]">
+            <DestaquesDoInicio />
           </Bloco>
 
           <Bloco altura="h-[420px]">

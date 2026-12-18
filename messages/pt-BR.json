@@ -1669,6 +1669,35 @@
       "canaltech": "A seção de jogos do Canaltech, portal de tecnologia."
     }
   },
+  "InicioDestaques": {
+    "jogando": "{count, plural, one {# pessoa jogando} other {# pessoas jogando}}",
+    "nota": "Nota {nota}",
+    "aoVivo": "Ao vivo",
+    "seloEmAlta": "Em alta · nº {n}",
+    "seloMelhor": "Mais bem avaliado",
+    "verJogo": "Ver o jogo",
+    "titulo": "Destaques",
+    "anterior": "Anterior",
+    "proximo": "Próximo",
+    "pausar": "Pausar",
+    "continuar": "Continuar",
+    "irPara": "Ir para o destaque {n}",
+    "termina": "termina em {dias} d",
+    "verCatalogo": "Ver o catálogo",
+    "banners": {
+      "titulo": "Banners no ar",
+      "texto": "O que está rolando agora nos gachas",
+      "ver": "Ver todos os banners"
+    },
+    "emAlta": {
+      "titulo": "Em alta agora",
+      "texto": "Os jogos que mais estão sendo jogados"
+    },
+    "bemAvaliados": {
+      "titulo": "Mais bem avaliados",
+      "texto": "Jogos com as melhores notas"
+    }
+  },
   "Banners": {
     "cronica": "Crônica",
     "armas": "Armas",
@@ -1679,7 +1708,7 @@
     "jogoSemDados": "Ainda sem dados deste jogo",
     "restam": "{n}d",
     "titulo": "Banners",
-    "subtitulo": "O que está no ar e o que já passou no Honkai: Star Rail.",
+    "subtitulo": "O que está no ar, o que já passou e o que vem aí no Honkai: Star Rail e no Genshin Impact.",
     "buscar": "Buscar personagem ou cone de luz",
     "botaoBuscar": "Buscar",
     "limpar": "Limpar",
