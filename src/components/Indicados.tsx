@@ -12,7 +12,7 @@ export async function Indicados() {
   if (indicados.length === 0) return null;
 
   return (
-    <section aria-labelledby="indicados-titulo" className="rounded-cartao bg-cartao p-3.5">
+    <section aria-labelledby="indicados-titulo" className="rounded-cartao bg-cartao p-4 shadow-suave">
       <h2 id="indicados-titulo" className="font-display text-lg font-bold">
         {t("indicados")}
       </h2>

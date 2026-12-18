@@ -77,7 +77,7 @@ export async function NovidadesNoInicio() {
       className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="novidades-titulo" className="font-display text-xl font-bold">
+        <h2 id="novidades-titulo" className="font-display text-lg font-bold">
           {t("titulo")}
         </h2>
         <p className="text-xs font-bold text-primaria-clara">

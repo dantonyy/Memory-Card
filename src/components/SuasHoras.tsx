@@ -15,7 +15,10 @@ export async function SuasHoras() {
   const horas = sessao ? await buscarHorasPorGenero(sessao.user.id) : null;
 
   return (
-    <section aria-labelledby="horas-titulo">
+    <section
+      aria-labelledby="horas-titulo"
+      className="rounded-cartao bg-cartao p-4 shadow-suave"
+    >
       <h2 id="horas-titulo" className="font-display text-lg font-bold">
         {t("suasHoras")}
       </h2>
@@ -23,11 +26,9 @@ export async function SuasHoras() {
       {horas && horas.generos.length > 0 ? (
         <Rosca horas={horas} />
       ) : (
-        <div className="mt-3 rounded-cartao bg-cartao p-5 shadow-suave">
-          <p className="text-sm text-texto-suave">
-            {sessao ? t("horasVazio") : t("horasEntrar")}
-          </p>
-        </div>
+        <p className="mt-3 text-sm text-texto-suave">
+          {sessao ? t("horasVazio") : t("horasEntrar")}
+        </p>
       )}
     </section>
   );
@@ -51,14 +52,14 @@ export async function SuasHoras() {
     );
 
     return (
-      <div className="mt-3 flex items-center gap-5 rounded-cartao bg-cartao p-5 shadow-suave">
+      <div className="mt-3 flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="relative size-32 shrink-0 rounded-full"
+          className="relative size-28 shrink-0 rounded-full"
           style={{ background: `conic-gradient(${fatias.css.join(", ")})` }}
         >
-          <div className="absolute inset-4 flex flex-col items-center justify-center rounded-full bg-cartao">
-            <span className="font-display text-2xl leading-none">
+          <div className="absolute inset-3.5 flex flex-col items-center justify-center rounded-full bg-cartao">
+            <span className="font-display text-xl leading-none">
               {t("totalHoras", { horas: horas.totalHoras })}
             </span>
             <span className="text-[11px] font-semibold text-texto-suave">

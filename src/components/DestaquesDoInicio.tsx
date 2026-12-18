@@ -53,7 +53,7 @@ function Podio({
   const capa = capaDe(primeiro);
 
   return (
-    <div className="relative isolate flex min-h-[300px] flex-col overflow-hidden md:flex-row md:items-stretch">
+    <div className="relative isolate flex min-h-[260px] flex-col overflow-hidden pb-12 md:flex-row md:items-stretch">
       {capa && (
         <Image
           src={capa}
@@ -68,17 +68,17 @@ function Podio({
         className="absolute inset-0 -z-10 bg-gradient-to-r from-cartao via-cartao/60 to-cartao/30"
       />
 
-      <div className="flex flex-1 items-center gap-5 p-5 md:gap-7 md:p-8">
+      <div className="flex flex-1 items-center gap-5 p-5 md:gap-7 md:p-6">
         <Link
           href={`/jogos/${primeiro.slug}`}
-          className="relative block aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-cartao-2 shadow-suave ring-1 ring-white/10 sm:w-36 md:w-44"
+          className="relative block aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-cartao-2 shadow-suave ring-1 ring-white/10 sm:w-32 md:w-36"
         >
           {capa && (
             <Image
               src={capa}
               alt={primeiro.title}
               fill
-              sizes="(min-width: 768px) 176px, 144px"
+              sizes="144px"
               className="object-cover"
             />
           )}
@@ -110,14 +110,14 @@ function Podio({
       </div>
 
       {outros.length > 0 && (
-        <ol className="grid grid-cols-2 gap-3 px-5 pb-5 md:flex md:w-64 md:shrink-0 md:flex-col md:justify-center md:border-l md:border-borda/60 md:px-5 md:pb-0">
+        <ol className="grid grid-cols-2 gap-3 px-5 pb-5 md:m-5 md:ml-0 md:flex md:w-80 md:shrink-0 md:flex-col md:justify-center md:gap-2 md:rounded-2xl md:bg-black/20 md:p-3">
           {outros.map((jogo, indice) => {
             const miniatura = capaDe(jogo);
             return (
               <li key={jogo.id}>
                 <Link
                   href={`/jogos/${jogo.slug}`}
-                  className="flex items-center gap-3 rounded-xl bg-black/20 p-2 hover:bg-black/30"
+                  className="flex items-center gap-3 rounded-xl bg-black/20 p-2 hover:bg-black/30 md:bg-transparent md:hover:bg-white/10"
                 >
                   <span className="relative block aspect-[3/4] w-12 shrink-0 overflow-hidden rounded-lg bg-cartao-2 md:w-14">
                     {miniatura && (
@@ -134,7 +134,7 @@ function Podio({
                     <span className="font-display text-sm font-bold text-primaria-clara">
                       {indice + 2}º
                     </span>
-                    <span className="truncate text-sm font-bold">{jogo.title}</span>
+                    <span className="truncate text-sm font-bold md:text-base">{jogo.title}</span>
                     {jogo.detalhe && (
                       <span className="truncate text-xs text-texto-suave">
                         {jogo.detalhe}
@@ -202,7 +202,7 @@ export async function DestaquesDoInicio() {
     slides.push({
       id: "banners",
       conteudo: (
-        <div className="relative isolate min-h-[300px] overflow-hidden p-5 md:p-8">
+        <div className="relative isolate min-h-[260px] overflow-hidden p-5 pb-14 md:p-6 md:pb-14">
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-gradient-to-br from-primaria/25 via-cartao to-cartao"
@@ -221,7 +221,7 @@ export async function DestaquesDoInicio() {
             </Link>
           </div>
 
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 flex flex-col gap-3 md:flex-row">
             {jogos.map((jogo) => {
               const lista = banners.filter((b) => b.game === jogo);
               const fim = Math.min(...lista.map((b) => b.endsAt?.getTime() ?? Infinity));
@@ -230,7 +230,13 @@ export async function DestaquesDoInicio() {
               return (
                 <div
                   key={jogo}
-                  className={`flex flex-col gap-3 rounded-2xl border bg-gradient-to-br to-cartao-2/60 p-4 ${gacha?.borda ?? "border-borda"} ${gacha?.brilho ?? "from-cartao-2"}`}
+                  // Largura proporcional ao número de personagens (só no computador)
+                  style={
+                    {
+                      "--f": `${lista.length} 1 ${lista.length * 5.75 + 2}rem`,
+                    } as React.CSSProperties
+                  }
+                  className={`flex min-w-0 flex-col gap-3 rounded-2xl border bg-gradient-to-br to-cartao-2/60 p-4 md:[flex:var(--f)] ${gacha?.borda ?? "border-borda"} ${gacha?.brilho ?? "from-cartao-2"}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Link

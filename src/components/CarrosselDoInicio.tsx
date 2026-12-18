@@ -49,21 +49,23 @@ export function CarrosselDoInicio({
 
   if (total === 0) return null;
 
+  // Controles por cima do slide (vidro fosco que segue o tema), sem rodapé separado
   const botao =
-    "flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg font-bold hover:bg-cartao-2";
+    "flex size-11 items-center justify-center rounded-full bg-cartao/70 text-lg font-bold text-texto backdrop-blur-sm hover:bg-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaria-clara";
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={rotulos.titulo}
-      className="flex flex-col overflow-hidden rounded-cartao bg-cartao shadow-suave"
+      className="relative overflow-hidden rounded-cartao bg-cartao shadow-suave"
       onMouseEnter={() => setSobre(true)}
       onMouseLeave={() => setSobre(false)}
       onFocusCapture={() => setSobre(true)}
       onBlurCapture={() => setSobre(false)}
     >
       {/* Todos os slides ficam empilhados na mesma célula: a altura é a do maior, então
-          a página não pula, e a troca é uma transição suave de opacidade */}
+          a página não pula. Cada slide estica até preencher a célula inteira (nada de
+          faixa vazia embaixo) e a troca é uma transição suave de opacidade */}
       <div className="grid">
         {slides.map((slide, i) => {
           const ativo = i === atual;
@@ -75,7 +77,7 @@ export function CarrosselDoInicio({
               aria-label={`${i + 1} / ${total}`}
               aria-hidden={!ativo}
               inert={!ativo}
-              className={`col-start-1 row-start-1 transition-[opacity,visibility] duration-1000 ease-in-out motion-reduce:transition-none ${
+              className={`col-start-1 row-start-1 flex *:min-w-0 *:flex-1 transition-[opacity,visibility] duration-1000 ease-in-out motion-reduce:transition-none ${
                 ativo ? "visible opacity-100" : "invisible opacity-0"
               }`}
             >
@@ -86,8 +88,32 @@ export function CarrosselDoInicio({
       </div>
 
       {total > 1 && (
-        <div className="flex items-center justify-between gap-2 border-t border-borda/60 px-2">
-          <div className="flex items-center">
+        <>
+          {/* Bolinhas embaixo, no centro */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center">
+            <div className="pointer-events-auto flex items-center">
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  className="flex min-h-11 min-w-8 items-center justify-center focus-visible:outline-2 focus-visible:outline-primaria-clara"
+                  aria-label={rotulos.irPara.replace("{n}", String(i + 1))}
+                  aria-current={i === atual}
+                  onClick={() => setAtual(i)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 rounded-full transition-all ${
+                      i === atual ? "w-6 bg-primaria" : "w-2 bg-texto/35"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Setas e pausa no canto de baixo */}
+          <div className="absolute right-3 bottom-1 flex items-center gap-1.5">
             <button
               type="button"
               className={botao}
@@ -104,38 +130,17 @@ export function CarrosselDoInicio({
             >
               ›
             </button>
+            <button
+              type="button"
+              className={`${botao} text-xs`}
+              aria-pressed={pausado}
+              aria-label={pausado ? rotulos.continuar : rotulos.pausar}
+              onClick={() => setPausado((p) => !p)}
+            >
+              {pausado ? "▶" : "❚❚"}
+            </button>
           </div>
-
-          <div className="flex items-center">
-            {slides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                className="flex min-h-11 min-w-8 items-center justify-center"
-                aria-label={rotulos.irPara.replace("{n}", String(i + 1))}
-                aria-current={i === atual}
-                onClick={() => setAtual(i)}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 rounded-full transition-all ${
-                    i === atual ? "w-6 bg-primaria" : "w-2 bg-borda"
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className={botao}
-            aria-pressed={pausado}
-            aria-label={pausado ? rotulos.continuar : rotulos.pausar}
-            onClick={() => setPausado((p) => !p)}
-          >
-            {pausado ? "▶" : "❚❚"}
-          </button>
-        </div>
+        </>
       )}
     </section>
   );
