@@ -5,8 +5,10 @@ import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 
-const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
+import { Botao } from "./ui/Botao";
+import { classeCampo as campoBase } from "./ui/estilos";
+
+const classeCampo = `${campoBase} w-full`;
 
 export function FormularioCriarConta() {
   const t = useTranslations("CriarConta");
@@ -40,7 +42,7 @@ export function FormularioCriarConta() {
 
   return (
     <form onSubmit={aoEnviar} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("nome")}
         <input
           name="nome"
@@ -51,7 +53,7 @@ export function FormularioCriarConta() {
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("usuario")}
         <input
           name="usuario"
@@ -68,7 +70,7 @@ export function FormularioCriarConta() {
         </span>
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("email")}
         <input
           name="email"
@@ -79,7 +81,7 @@ export function FormularioCriarConta() {
         />
       </label>
 
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("senha")}
         <input
           name="senha"
@@ -95,22 +97,18 @@ export function FormularioCriarConta() {
       </label>
 
       {erro && (
-        <p role="alert" className="text-sm text-destaque">
+        <p role="alert" className="text-sm text-perigo">
           {erro}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={enviando}
-        className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
-      >
+      <Botao type="submit" variante="primario" disabled={enviando} className="w-full">
         {enviando ? t("enviando") : t("botao")}
-      </button>
+      </Botao>
 
       <Link
         href="/entrar"
-        className="text-center text-sm font-semibold text-primaria-clara"
+        className="text-center text-[13px] font-semibold text-primaria-clara hover:underline"
       >
         {t("jaTenhoConta")}
       </Link>

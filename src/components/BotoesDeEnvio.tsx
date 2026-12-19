@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apagarEnvio, apoiarEnvio } from "@/lib/acoes-envios";
+import { classesDoBotao } from "./ui/Botao";
 
 export function BotaoApoiar({
   id,
@@ -31,9 +32,10 @@ export function BotaoApoiar({
           if (!resposta.ok) toast.error(t("erro"));
         })
       }
-      className={`h-9 rounded-full px-4 text-xs font-bold ${
-        apoiei ? "bg-primaria text-sobre-primaria" : "bg-cartao-2 text-texto"
-      }`}
+      className={classesDoBotao({
+        variante: apoiei ? "primario" : "secundario",
+        tamanho: "compacto",
+      })}
     >
       {t(apoiei ? "apoiado" : "apoiar", { total })}
     </button>
@@ -55,7 +57,7 @@ export function ApagarEnvio({ id }: { id: number }) {
           if (!resposta.ok) toast.error(t("erro"));
         });
       }}
-      className="h-9 rounded-full bg-cartao-2 px-4 text-xs font-semibold disabled:opacity-50"
+      className={classesDoBotao({ tamanho: "compacto" })}
     >
       {t("apagar")}
     </button>

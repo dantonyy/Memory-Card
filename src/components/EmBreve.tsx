@@ -21,7 +21,7 @@ export async function EmBreve() {
   return (
     <section
       aria-labelledby="em-breve-titulo"
-      className="rounded-cartao bg-cartao p-3.5"
+      className="vidro rounded-[20px] border border-luz p-3.5"
     >
       <div className="flex items-baseline justify-between">
         <h2 id="em-breve-titulo" className="font-display text-lg font-bold">

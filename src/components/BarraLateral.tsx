@@ -32,7 +32,7 @@ export function BarraLateral() {
   return (
     <nav
       aria-label={t("principal")}
-      className="fixed top-1/2 left-[max(1.25rem,calc((100vw-1400px)/2-7.25rem))] z-40 hidden max-h-[calc(100dvh-2rem)] w-24 -translate-y-1/2 flex-col items-center rounded-[32px] border border-luz bg-cartao/80 py-4 shadow-[0_24px_50px_-16px_rgba(0,0,0,.85)] backdrop-blur-xl md:flex"
+      className="fixed top-1/2 left-[max(1.25rem,calc((100vw-1400px)/2-7.25rem))] z-40 hidden max-h-[calc(100dvh-2rem)] w-24 -translate-y-1/2 flex-col items-center rounded-[32px] border border-luz bg-fundo/80 py-4 shadow-[0_24px_50px_-16px_rgba(0,0,0,.85)] backdrop-blur-2xl md:flex"
     >
       {/* Se a janela for baixa, só a lista rola; Publicar e o perfil ficam sempre à vista */}
       <ul className="flex min-h-0 w-full flex-col items-center gap-1.5 overflow-y-auto px-3 py-1 [scrollbar-width:none]">
@@ -53,7 +53,7 @@ export function BarraLateral() {
                 className={`flex w-[72px] flex-col items-center gap-1 rounded-[18px] border pt-2.5 pb-2 text-[11px] transition-colors ${
                   ativo
                     ? "border-primaria-clara/60 bg-linear-to-b from-primaria/55 to-primaria/20 font-bold text-texto shadow-[0_0_16px_color-mix(in_srgb,var(--primaria)_55%,transparent)]"
-                    : "border-transparent font-semibold text-texto-suave hover:bg-cartao-2 hover:text-texto"
+                    : "border-transparent font-semibold text-texto-suave hover:bg-white/[.08] hover:text-texto"
                 }`}
               >
                 <IconePixel nome={item.icone} tamanho={22} />

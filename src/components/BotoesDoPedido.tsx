@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { responderPedido } from "@/lib/acoes-pedidos";
+import { classesDoBotao } from "./ui/Botao";
 
 // Aceitar ou recusar um pedido para seguir
 export function BotoesDoPedido({
@@ -40,7 +41,7 @@ export function BotoesDoPedido({
         type="button"
         onClick={() => responder(true)}
         disabled={pendente}
-        className="min-h-11 rounded-full bg-primaria px-4 text-sm font-semibold text-sobre-primaria disabled:opacity-60"
+        className={classesDoBotao({ variante: "primario", tamanho: "compacto" })}
       >
         {t("aceitar")}
       </button>
@@ -48,7 +49,7 @@ export function BotoesDoPedido({
         type="button"
         onClick={() => responder(false)}
         disabled={pendente}
-        className="min-h-11 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto disabled:opacity-60"
+        className={classesDoBotao({ tamanho: "compacto" })}
       >
         {t("recusar")}
       </button>

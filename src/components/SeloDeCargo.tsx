@@ -46,7 +46,7 @@ export function SeloDeCargo({
   if (comTexto) {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full bg-cartao-2 px-3 py-1 text-xs font-bold ${cor}`}
+        className={`inline-flex items-center gap-1 rounded-full bg-white/[.08] px-3 py-1 text-xs font-bold ${cor}`}
       >
         {icone}
         {nome}

@@ -82,7 +82,7 @@ Botão de ação é **controle**, não pílula.
   lavado.
 - Foco visível em tudo que clica; contagem de caracteres perto do campo, não solta.
 
-### Peças base (a criar)
+### Peças base
 
 `Botao` (primário, secundário, fantasma; `classesDoBotao` para links), `Chip` (filtros e abas;
 escolhido = pílula clara, nunca rosa), `Selecao` e as classes de `ui/estilos.ts`
@@ -446,6 +446,47 @@ Cada status tem a sua cara, só com cores do tema:
   "Não feche esta página"; Esc e botões ficam bloqueados nesse trecho. Fim: resultado e, se
   falhou, "Gerar novo comando".
 - Motivo: a mensagem de espera e o contador eram discretos demais e a tela parecia travada.
+
+## Adaptação das telas ao Aurora (2026-12-18)
+
+Todas as telas foram migradas da Fogueira para o Aurora, uma por vez, seguindo o canvas
+"GAMEmora: direção visual". Padrões usados em qualquer tela nova:
+
+- **Cartão de vidro:** `vidro rounded-[20px] border border-luz p-4 md:p-5`. Linhas dentro de
+  cartão: `rounded-2xl border border-white/[.07] bg-white/[.04]`. Item escolhido:
+  `border-primaria-clara/70 bg-primaria/15`.
+- **Título de página:** `font-display text-4xl leading-[1.05] tracking-tight md:text-[40px]`
+  com subtítulo `text-sm text-texto-suave`. Título de seção: `font-display text-xl`.
+  Rótulo pequeno: `text-[11px] font-bold tracking-[.14em] uppercase text-texto-suave`.
+- **Botões** sempre por `Botao` ou `classesDoBotao` (`primario` rosa, `secundario`, `fantasma`;
+  tamanho `normal` ou `compacto`). **Campos** por `classeCampo` (`ui/estilos`). Nada de
+  `rounded-full bg-primaria` solto.
+- **Chips e abas:** ativo `bg-texto text-fundo`; inativo `vidro border border-luz
+  text-texto-suave`; altura `h-11` no celular e `md:h-9`.
+- **Janelas (`<dialog>`):** `rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl
+  backdrop:bg-black/60`. **Menus e popovers:** `rounded-2xl border border-luz bg-fundo/95
+  backdrop-blur-2xl`.
+- **Interruptor:** 46×26, ligado com degradê violeta, desligado `bg-white/[.14]`.
+- **Avisos (toast):** fundo `#1B1832`; sucesso com borda verde-água, erro com borda vermelha,
+  informação com borda violeta.
+- **Erro** é sempre `text-perigo`. `text-destaque` e `text-rose-*` foram aposentados.
+- Rosa só na ação principal da área; violeta é identidade e seleção; âmbar só nota.
+
+Telas migradas: Início, Jogos, Jogo, Perfil (com Gacha), Biblioteca, Configurações (inclui
+Conexões), Registrar, Tema (gênero e plataforma), Entrar, Criar conta, Esqueci e Redefinir
+senha, Admin (abas em `AbasDoAdmin`, cabeçalho em `CabecalhoDoAdmin`), Moderação
+(`CabecalhoDaModeracao`), Fale conosco, janelas e estados vazios, e as páginas **404**
+(`not-found.tsx`) e **erro** (`error.tsx`) do idioma. URL desconhecida cai em
+`[...rest]/page.tsx`, que chama `notFound()`.
+
+Ficou de fora, de propósito, para uma próxima rodada: botão "+" do herói no Início, botões
+Entrar/Criar conta na lateral do visitante, gaveta de Filtros no celular, Configurações
+"Sessões" e "Zona de risco", mais interruptores de Privacidade, "Respondendo a" no detalhe
+da postagem, status em linha no Registrar e o carrossel da página de Tema.
+
+Arquivos antigos sem uso (podem ser apagados): `LinkDoTopo`, `MenuLateral`, `BuscaDaBarra`,
+`NovidadesNoInicio`, `Indicados`, `AtividadeDeAmigos`, `ListaDaBiblioteca` e a página
+`/u/[usuario]/gacha/[jogo]`.
 
 ## Temas futuros
 

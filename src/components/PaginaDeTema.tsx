@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { classesDoBotao } from "./ui/Botao";
 import { ehModerador } from "@/lib/admin";
 import { buscarPostagens, filtroDeVisibilidade } from "@/lib/buscar-postagens";
 import {
@@ -93,60 +94,63 @@ export async function PaginaDeTema({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2 rounded-cartao bg-cartao p-4 md:p-6">
-        <p className="text-xs font-bold text-primaria-clara">{t(tipo)}</p>
-        <h1 className="font-display text-3xl font-bold wrap-break-word">
-          {nome}
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-texto-suave">
-          {t(`descricao.${tipo}.${slug}`)}
-        </p>
+    <div className="flex flex-col gap-[18px]">
+      <header className="vidro flex flex-col gap-5 rounded-[26px] border border-luz p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6">
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">
+            {t(tipo)}
+          </p>
+          <h1 className="mt-1.5 mb-2 font-display text-4xl leading-none tracking-tight wrap-break-word md:text-[52px]">
+            {nome}
+          </h1>
+          <p className="max-w-[620px] text-[15px] leading-relaxed text-[#D8D3F2]">
+            {t(`descricao.${tipo}.${slug}`)}
+          </p>
+        </div>
+        <dl className="flex shrink-0 gap-3.5">
+          {[
+            { rotulo: t("publicacoes"), valor: semana.length },
+            { rotulo: t("pessoas"), valor: pessoas },
+          ].map((item) => (
+            <div
+              key={item.rotulo}
+              className="flex flex-col-reverse rounded-2xl bg-white/5 px-[18px] py-3.5 text-center"
+            >
+              <dt className="text-[11px] text-texto-suave">{item.rotulo}</dt>
+              <dd className="font-display text-[26px] leading-none">
+                {item.valor}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </header>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <aside className="flex min-w-0 flex-col gap-4 lg:order-last">
-          <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4">
-            <h2 className="font-display text-lg font-bold">{t("semana")}</h2>
-            <dl className="grid grid-cols-2 gap-2">
-              {[
-                { rotulo: t("publicacoes"), valor: semana.length },
-                { rotulo: t("pessoas"), valor: pessoas },
-              ].map((item) => (
-                <div
-                  key={item.rotulo}
-                  className="flex flex-col-reverse rounded-xl bg-cartao-2 px-3 py-2"
-                >
-                  <dt className="text-xs text-texto-suave">{item.rotulo}</dt>
-                  <dd className="font-display text-2xl font-bold">
-                    {item.valor}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            {comentados.length > 0 && (
-              <div className="flex flex-col gap-1">
-                <h3 className="text-sm font-bold">{t("maisComentados")}</h3>
-                <ul>
-                  {comentados.map(([jogo, dados]) => (
-                    <li key={jogo}>
-                      <Link
-                        href={`/jogos/${jogo}`}
-                        className="flex min-h-9 items-center justify-between gap-3 text-sm hover:underline"
-                      >
-                        <span className="truncate">{dados.titulo}</span>
-                        <span className="text-texto-suave">{dados.total}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
+          {comentados.length > 0 && (
+            <section className="vidro flex flex-col gap-2 rounded-[20px] border border-luz p-4 md:p-5">
+              <h2 className="font-display text-xl">{t("maisComentados")}</h2>
+              <ul>
+                {comentados.map(([jogo, dados]) => (
+                  <li key={jogo}>
+                    <Link
+                      href={`/jogos/${jogo}`}
+                      className="flex min-h-9 items-center justify-between gap-3 text-sm font-semibold hover:text-primaria-clara"
+                    >
+                      <span className="truncate">{dados.titulo}</span>
+                      <span className="rounded-full bg-white/[.08] px-2 py-0.5 text-xs font-bold text-texto-suave">
+                        {dados.total}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {catalogo.jogos.length > 0 && (
-            <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4">
-              <h2 className="font-display text-lg font-bold">
+            <section className="vidro flex flex-col gap-3 rounded-[20px] border border-luz p-4 md:p-5">
+              <h2 className="font-display text-xl">
                 {t("jogos", { total: catalogo.total })}
               </h2>
               <ul className="grid grid-cols-3 gap-2">
@@ -158,7 +162,7 @@ export async function PaginaDeTema({
               </ul>
               <Link
                 href={montarUrl(filtros)}
-                className="flex min-h-11 items-center justify-center rounded-full bg-cartao-2 text-sm font-bold"
+                className={classesDoBotao({ variante: "secundario" })}
               >
                 {t("verMais")}
               </Link>
@@ -170,7 +174,7 @@ export async function PaginaDeTema({
           aria-label={tComunidade("discussao")}
           className="flex min-w-0 flex-col gap-3"
         >
-          <h2 className="font-display text-xl font-bold">
+          <h2 className="font-display text-xl">
             {tComunidade("discussao")}
           </h2>
           {sessao ? (
@@ -184,7 +188,7 @@ export async function PaginaDeTema({
               {tComunidade("entrarParaPublicar")}{" "}
               <Link
                 href="/entrar"
-                className="font-semibold text-primaria-clara underline"
+                className="font-semibold text-primaria-clara hover:underline"
               >
                 {tComunidade("entrar")}
               </Link>

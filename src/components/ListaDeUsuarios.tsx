@@ -8,6 +8,8 @@ import { AcoesDoUsuario } from "./AcoesDoUsuario";
 import { Avatar } from "./Avatar";
 import { SeloDeCargo } from "./SeloDeCargo";
 import { arroba } from "@/lib/arroba";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export async function ListaDeUsuarios({
   searchParams,
@@ -68,7 +70,7 @@ export async function ListaDeUsuarios({
 
   return (
     <>
-      <section className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
+      <section className="flex flex-col gap-4 vidro rounded-[20px] border border-luz p-4 md:p-6">
         <form method="get" className="flex flex-col gap-2 sm:flex-row">
           <input
             type="search"
@@ -76,17 +78,14 @@ export async function ListaDeUsuarios({
             defaultValue={busca}
             aria-label={t("buscar")}
             placeholder={t("buscarDica")}
-            className="min-h-11 w-full min-w-0 rounded-full border border-borda bg-cartao-2 px-5 text-sm text-texto"
+            className={`${classeCampo} w-full min-w-0`}
           />
-          <button
-            type="submit"
-            className="min-h-11 shrink-0 rounded-full bg-cartao-2 px-5 text-sm font-semibold"
-          >
+          <Botao type="submit" className="shrink-0">
             {t("buscar")}
-          </button>
+          </Botao>
         </form>
 
-        <h2 className="font-display text-lg font-bold">
+        <h2 className="font-display text-xl">
           {t("contas", { total })}
         </h2>
 
@@ -99,7 +98,7 @@ export async function ListaDeUsuarios({
             return (
               <li
                 key={pessoa.id}
-                className="flex flex-col gap-3 rounded-2xl bg-cartao-2 p-4"
+                className="flex flex-col gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
               >
                 <div className="flex items-center gap-3">
                   <Avatar
@@ -112,7 +111,7 @@ export async function ListaDeUsuarios({
                       <span className="truncate">{pessoa.name}</span>
                       <SeloDeCargo papel={pessoa.papel} />
                       {pessoa.blockedAt && (
-                        <span className="rounded-full bg-primaria px-2 text-xs font-bold text-sobre-primaria">
+                        <span className="rounded-full border border-primaria-clara/30 bg-primaria/20 px-2 text-xs font-bold text-primaria-clara">
                           {t("bloqueada")}
                         </span>
                       )}
@@ -159,12 +158,12 @@ export async function ListaDeUsuarios({
         </ul>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
-        <h2 className="font-display text-lg font-bold">{t("registro")}</h2>
+      <section className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-6">
+        <h2 className="font-display text-xl">{t("registro")}</h2>
         {registros.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("semRegistro")}</p>
         ) : (
-          <ul className="divide-y divide-borda">
+          <ul className="divide-y divide-white/10">
             {registros.map((item) => (
               <li key={item.id} className="py-2 text-sm">
                 <p>

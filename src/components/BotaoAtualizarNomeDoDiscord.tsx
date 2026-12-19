@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { classesDoBotao } from "./ui/Botao";
 import { atualizarNomeDoDiscord } from "@/lib/acoes-discord";
 
 export function BotaoAtualizarNomeDoDiscord({ temNome }: { temNome: boolean }) {
@@ -29,7 +30,7 @@ export function BotaoAtualizarNomeDoDiscord({ temNome }: { temNome: boolean }) {
         type="button"
         onClick={aoClicar}
         disabled={pendente}
-        className="flex h-10 items-center rounded-full bg-cartao-2 px-5 text-sm font-semibold text-texto disabled:opacity-60"
+        className={classesDoBotao({ tamanho: "compacto" })}
       >
         {pendente
           ? t("discordNomeBuscando")
@@ -39,7 +40,7 @@ export function BotaoAtualizarNomeDoDiscord({ temNome }: { temNome: boolean }) {
       </button>
 
       {erro && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-perigo">
           {t("discordNomeErro")}
         </p>
       )}

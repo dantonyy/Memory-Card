@@ -28,7 +28,7 @@ export async function DetalhesDaAtividade({
         </p>
       )}
       {comentario && (
-        <p className="rounded-xl bg-cartao-2 px-3 py-2 text-sm break-words whitespace-pre-line text-texto">
+        <p className="rounded-xl bg-white/[.06] px-3 py-2 text-sm break-words whitespace-pre-line text-texto">
           {comentario}
         </p>
       )}

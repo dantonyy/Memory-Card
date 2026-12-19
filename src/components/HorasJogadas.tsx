@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { definirHoras } from "@/lib/acoes-biblioteca";
 import { IconeDoServico } from "./IconeDoServico";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export function HorasJogadas({
   gameId,
@@ -95,7 +97,7 @@ export function HorasJogadas({
               setMostrarSalvo(false);
               setErro(null);
             }}
-            className="h-10 w-28 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria"
+            className={`${classeCampo} w-28 font-semibold`}
           />
           <span className="text-sm font-semibold text-texto-suave">h</span>
         </div>
@@ -116,7 +118,7 @@ export function HorasJogadas({
         <button
           type="submit"
           disabled={!alterado || salvando}
-          className="h-10 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-50"
+          className={classesDoBotao({ variante: "primario", tamanho: "compacto" })}
         >
           {t("horasSalvar")}
         </button>
@@ -130,7 +132,7 @@ export function HorasJogadas({
 
       {/* Total confirmado pela Steam: fica visível mesmo depois de editar à mão */}
       {minutosVerificados > 0 ? (
-        <div className="flex items-center gap-3 rounded-xl border border-borda bg-cartao-2 px-4 py-3">
+        <div className="flex items-center gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-4 py-3">
           <IconeDoServico servico="steam" altura={24} />
           <span className="min-w-0 flex-1 text-sm font-semibold">
             {t("horasVerificadas")}
@@ -150,7 +152,7 @@ export function HorasJogadas({
       )}
 
       {erro && (
-        <p role="alert" className="text-sm font-semibold text-destaque">
+        <p role="alert" className="text-sm font-semibold text-perigo">
           {erro}
         </p>
       )}

@@ -43,8 +43,10 @@ export async function AdminDeEnvios({
             key={nome}
             href={`/admin/envios?andamento=${nome}`}
             aria-current={andamento === nome ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-bold ${
-              andamento === nome ? "bg-primaria text-sobre-primaria" : "bg-cartao"
+            className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold md:h-9 ${
+              andamento === nome
+                ? "border border-transparent bg-texto text-fundo"
+                : "vidro border border-luz text-texto-suave hover:text-texto"
             }`}
           >
             {t(`andamento.${nome}`)}
@@ -53,7 +55,7 @@ export async function AdminDeEnvios({
       </nav>
 
       {envios.length === 0 && (
-        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-5 text-sm text-texto-suave">
           {t("semEnvios")}
         </p>
       )}
@@ -68,7 +70,7 @@ export async function AdminDeEnvios({
         {envios.map((envio) => (
           <li
             key={envio.id}
-            className="flex flex-col gap-3 rounded-cartao bg-cartao p-4"
+            className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4"
           >
             <p className="flex flex-wrap gap-x-2 text-xs text-texto-suave">
               <span className="font-bold text-primaria-clara">

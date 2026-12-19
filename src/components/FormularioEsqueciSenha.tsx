@@ -6,8 +6,10 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@/i18n/navigation";
 
-const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-fundo px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none";
+import { Botao } from "./ui/Botao";
+import { classeCampo as campoBase } from "./ui/estilos";
+
+const classeCampo = `${campoBase} w-full`;
 
 export function FormularioEsqueciSenha() {
   const t = useTranslations("EsqueciSenha");
@@ -44,12 +46,12 @@ export function FormularioEsqueciSenha() {
       <p className="text-sm text-texto-suave">{t("explicacao")}</p>
 
       {enviado ? (
-        <p role="status" className="rounded-xl bg-cartao-2 p-4 text-sm">
+        <p role="status" className="rounded-2xl border border-white/[.07] bg-white/[.04] p-4 text-sm">
           {t("enviado")}
         </p>
       ) : (
         <form onSubmit={aoEnviar} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
             {t("email")}
             <input
               name="email"
@@ -60,19 +62,15 @@ export function FormularioEsqueciSenha() {
             />
           </label>
 
-          <button
-            type="submit"
-            disabled={enviando}
-            className="h-12 rounded-full bg-primaria font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
-          >
+          <Botao type="submit" variante="primario" disabled={enviando} className="w-full">
             {enviando ? t("enviando") : t("botao")}
-          </button>
+          </Botao>
         </form>
       )}
 
       <Link
         href="/entrar"
-        className="text-center text-sm font-semibold text-primaria-clara"
+        className="text-center text-[13px] font-semibold text-primaria-clara hover:underline"
       >
         {t("voltar")}
       </Link>

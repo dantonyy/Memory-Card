@@ -82,12 +82,12 @@ export async function VisibilidadeDasConexoes() {
   return (
     <section
       aria-labelledby="visibilidade-titulo"
-      className="flex flex-col gap-3"
+      className="vidro rounded-[20px] border border-luz p-4 md:p-5 flex flex-col gap-3"
     >
       <div className="flex flex-col gap-1">
         <h2
           id="visibilidade-titulo"
-          className="font-display text-xl font-semibold"
+          className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase"
         >
           {t("visibilidadeTitulo")}
         </h2>

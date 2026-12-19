@@ -48,7 +48,7 @@ function Linha({ item }: { item: ItemDaLista }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-cartao-2 px-2 py-2 ${
+      className={`flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-white/[.07] bg-white/[.04] px-2 py-2 ${
         isDragging ? "relative z-10 shadow-suave ring-2 ring-primaria" : ""
       }`}
     >
@@ -77,7 +77,7 @@ function Linha({ item }: { item: ItemDaLista }) {
         </svg>
       </button>
 
-      <span className="min-w-0 flex-1 basis-40 text-sm font-semibold">
+      <span className="min-w-0 flex-1 basis-40 text-sm font-bold">
         {item.rotulo}
       </span>
 

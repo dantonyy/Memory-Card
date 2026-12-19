@@ -36,7 +36,7 @@ export function Denunciar({
     >
       {(fechar) => (
         <>
-          <p className="px-2 py-1 text-xs text-texto-suave">
+          <p className="px-2 py-1 text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">
             {t("denunciarMotivo")}
           </p>
           {MOTIVOS.map((motivo) => (
@@ -45,7 +45,7 @@ export function Denunciar({
               type="button"
               disabled={enviando}
               onClick={() => enviar(motivo, fechar)}
-              className="min-h-10 rounded-xl px-2 text-left text-sm font-semibold hover:bg-cartao-2 disabled:opacity-60"
+              className="min-h-10 rounded-xl px-2 text-left text-sm font-semibold hover:bg-white/[.08] disabled:opacity-60"
             >
               {t(`motivo.${motivo}`)}
             </button>

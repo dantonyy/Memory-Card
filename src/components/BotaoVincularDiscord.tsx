@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { classesDoBotao } from "./ui/Botao";
 import { authClient } from "@/lib/auth-client";
 import { IconeDoServico } from "./IconeDoServico";
 
@@ -33,7 +34,7 @@ export function BotaoVincularDiscord() {
         type="button"
         onClick={vincular}
         disabled={carregando}
-        className="flex h-10 w-fit items-center gap-2 rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
+        className={classesDoBotao({ variante: "primario", tamanho: "compacto", className: "w-fit" })}
       >
         <IconeDoServico servico="discord" altura={18} branco />
         {carregando ? t("conectando") : t("vincularDiscord")}

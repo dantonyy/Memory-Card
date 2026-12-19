@@ -50,17 +50,17 @@ export async function NumerosAdmin() {
       <MostrarNumerosNaInicial visivel={visivel} />
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-bold">{t("agora")}</h2>
+        <h2 className="font-display text-xl">{t("agora")}</h2>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {NUMEROS.map((chave) => (
             <div
               key={chave}
-              className="flex min-w-0 flex-col-reverse gap-1 rounded-2xl bg-cartao p-4"
+              className="vidro flex min-w-0 flex-col-reverse gap-1 rounded-[18px] border border-luz p-4"
             >
               <dt className="text-xs text-texto-suave">
                 {t(`numero.${chave}`)}
               </dt>
-              <dd className="font-display text-2xl font-bold text-primaria-clara">
+              <dd className="font-display text-[26px] leading-none">
                 {format.number(agora[chave])}
               </dd>
             </div>
@@ -68,9 +68,9 @@ export async function NumerosAdmin() {
         </dl>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
+      <section className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-6">
         <div className="flex flex-col gap-1">
-          <h2 className="font-display text-lg font-bold">{t("historico")}</h2>
+          <h2 className="font-display text-xl">{t("historico")}</h2>
           <p className="text-sm text-texto-suave">{t("historicoAjuda")}</p>
         </div>
         {/* No celular a tabela rola de lado */}
@@ -88,7 +88,7 @@ export async function NumerosAdmin() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-borda">
+            <tbody className="divide-y divide-white/10">
               {fotos.map((foto) => (
                 <tr key={foto.dia.toISOString()}>
                   <th scope="row" className="py-2 text-left font-normal">

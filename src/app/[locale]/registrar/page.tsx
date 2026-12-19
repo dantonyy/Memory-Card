@@ -7,9 +7,11 @@ export default async function RegistrarPage() {
 
   return (
     <TransicaoPagina>
-      <main className="pagina mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <main className="pagina mx-auto flex w-full max-w-2xl flex-col gap-[18px]">
         <div className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-bold">{t("titulo")}</h1>
+          <h1 className="font-display text-4xl leading-[1.05] tracking-tight md:text-[40px]">
+            {t("titulo")}
+          </h1>
           <p className="text-sm text-texto-suave">{t("explicacao")}</p>
         </div>
         <BuscaParaRegistrar />

@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apagarNovidade } from "@/lib/acoes-novidades";
+import { classesDoBotao } from "./ui/Botao";
 
 export function ApagarNovidade({ id }: { id: number }) {
   const t = useTranslations("Novidades");
@@ -20,7 +21,7 @@ export function ApagarNovidade({ id }: { id: number }) {
           if (!resposta.ok) toast.error(t("erro"));
         });
       }}
-      className="h-9 shrink-0 rounded-full bg-cartao-2 px-4 text-xs font-semibold disabled:opacity-50"
+      className={classesDoBotao({ tamanho: "compacto", className: "shrink-0" })}
     >
       {t("apagar")}
     </button>

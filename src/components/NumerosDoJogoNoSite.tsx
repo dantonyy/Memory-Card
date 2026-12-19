@@ -35,7 +35,7 @@ export async function NumerosDoJogoNoSite({ gameId }: { gameId: number }) {
   return (
     <section
       aria-labelledby="numeros-site-titulo"
-      className="rounded-cartao bg-cartao/85 p-4 backdrop-blur-md md:p-6"
+      className="vidro rounded-[20px] border border-luz p-4 md:p-5"
     >
       <h2 id="numeros-site-titulo" className="font-display text-lg font-bold">
         {t("titulo")}
@@ -44,7 +44,7 @@ export async function NumerosDoJogoNoSite({ gameId }: { gameId: number }) {
         {numeros.map((numero) => (
           <li
             key={numero.chave}
-            className="flex flex-col gap-1 rounded-xl bg-cartao-2 p-3"
+            className="flex flex-col gap-1 rounded-2xl border border-white/[.07] bg-white/[.04] p-3"
           >
             <span className="font-display text-xl leading-none">
               {numero.texto}

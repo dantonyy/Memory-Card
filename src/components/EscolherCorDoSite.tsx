@@ -53,7 +53,7 @@ export function EscolherCorDoSite() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-semibold">{t("corDoSite")}</span>
+        <span className="text-sm font-bold">{t("corDoSite")}</span>
         <p className="text-xs text-texto-suave">{t("corDoSiteAjuda")}</p>
       </div>
 
@@ -70,16 +70,18 @@ export function EscolherCorDoSite() {
               type="button"
               onClick={() => escolher(cor)}
               aria-pressed={ativa}
-              className={`flex min-h-11 flex-col items-center gap-2 rounded-xl border p-3 text-xs font-semibold ${
+              className={`flex min-h-11 flex-col gap-2 rounded-2xl border p-3 text-left text-[13px] font-semibold ${
                 ativa
-                  ? "border-primaria bg-primaria/15 text-texto"
-                  : "border-borda bg-cartao text-texto-suave"
+                  ? "border-primaria-clara/70 bg-primaria/15 text-texto"
+                  : "border-white/10 bg-white/[.04] text-texto-suave hover:bg-white/[.07]"
               }`}
             >
               <span
                 aria-hidden="true"
-                className="size-8 rounded-full ring-2 ring-borda"
-                style={{ backgroundColor: AMOSTRA_DA_COR[cor] }}
+                className="h-16 w-full rounded-[10px]"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, ${AMOSTRA_DA_COR[cor]}, color-mix(in srgb, ${AMOSTRA_DA_COR[cor]} 35%, black))`,
+                }}
               />
               {nomes[cor]}
             </button>

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { apagarPostagem, apagarResposta } from "@/lib/acoes-postagens";
 import { MenuPequeno } from "./MenuPequeno";
+import { classesDoBotao } from "./ui/Botao";
 
 // Lixeira de uma publicação (ou de uma resposta). Pede confirmação: não dá para desfazer
 export function ApagarPostagem({
@@ -40,7 +41,7 @@ export function ApagarPostagem({
             type="button"
             onClick={apagar}
             disabled={apagando}
-            className="min-h-10 rounded-full bg-primaria px-4 text-sm font-bold text-sobre-primaria disabled:opacity-60"
+            className={classesDoBotao({ variante: "primario", tamanho: "compacto" })}
           >
             {t("apagarConfirmar")}
           </button>
@@ -48,7 +49,7 @@ export function ApagarPostagem({
             type="button"
             onClick={fechar}
             disabled={apagando}
-            className="min-h-10 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
+            className={classesDoBotao({ tamanho: "compacto" })}
           >
             {t("cancelar")}
           </button>

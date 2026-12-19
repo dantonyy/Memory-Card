@@ -8,6 +8,8 @@ import { Avatar } from "./Avatar";
 import { SeloDeCargo } from "./SeloDeCargo";
 import { SeletorDePapel } from "./SeletorDePapel";
 import { arroba } from "@/lib/arroba";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export async function ListaDeCargos({
   searchParams,
@@ -49,7 +51,7 @@ export async function ListaDeCargos({
   });
 
   return (
-    <section className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6">
+    <section className="flex flex-col gap-4 vidro rounded-[20px] border border-luz p-4 md:p-6">
       {/* Formulário comum: a busca vai para a URL (?busca=...) */}
       <form method="get" className="flex flex-col gap-2 sm:flex-row">
         <input
@@ -58,24 +60,21 @@ export async function ListaDeCargos({
           defaultValue={busca}
           aria-label={t("buscar")}
           placeholder={t("buscarDica")}
-          className="min-h-11 w-full min-w-0 rounded-full border border-borda bg-cartao-2 px-5 text-sm text-texto"
+          className={`${classeCampo} w-full min-w-0`}
         />
-        <button
-          type="submit"
-          className="min-h-11 shrink-0 rounded-full bg-cartao-2 px-5 text-sm font-semibold"
-        >
+        <Botao type="submit" className="shrink-0">
           {t("buscar")}
-        </button>
+        </Botao>
       </form>
 
-      <h2 className="font-display text-lg font-bold">
+      <h2 className="font-display text-xl">
         {busca ? t("resultados") : t("comCargo")}
       </h2>
 
       {pessoas.length === 0 ? (
         <p className="text-sm text-texto-suave">{t("ninguem")}</p>
       ) : (
-        <ul className="divide-y divide-borda rounded-2xl bg-cartao-2">
+        <ul className="divide-y divide-white/10 rounded-2xl border border-white/[.07] bg-white/[.04]">
           {pessoas.map((pessoa) => (
             <li
               key={pessoa.id}

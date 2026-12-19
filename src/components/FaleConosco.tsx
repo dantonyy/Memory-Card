@@ -25,7 +25,7 @@ export async function FaleConosco({
     return (
       <p className="text-sm text-texto-suave">
         {t("entrarParaUsar")}{" "}
-        <Link href="/entrar" className="font-semibold underline">
+        <Link href="/entrar" className="font-semibold text-primaria-clara hover:underline">
           {t("entrar")}
         </Link>
       </p>
@@ -57,14 +57,16 @@ export async function FaleConosco({
 
   return (
     <div className="flex flex-col gap-4">
-      <nav className="flex gap-2 overflow-x-auto">
+      <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {ABAS.map((nome) => (
           <Link
             key={nome}
             href={`/fale-conosco?aba=${nome}`}
             aria-current={aba === nome ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center rounded-full px-5 text-sm font-bold ${
-              aba === nome ? "bg-primaria text-sobre-primaria" : "bg-cartao"
+            className={`inline-flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold md:h-9 ${
+              aba === nome
+                ? "border border-transparent bg-texto text-fundo shadow-[0_0_18px_color-mix(in_srgb,var(--texto)_35%,transparent)]"
+                : "vidro border border-luz text-texto-suave hover:text-texto"
             }`}
           >
             {t(`aba.${nome}`)}
@@ -76,7 +78,7 @@ export async function FaleConosco({
       {aba === "denuncias" && <MinhasDenuncias />}
 
       {(aba === "meus" || aba === "mural") && envios.length === 0 && (
-        <p className="rounded-cartao bg-cartao p-5 text-sm text-texto-suave">
+        <p className="vidro rounded-[20px] border border-luz p-5 text-sm text-texto-suave">
           {t(aba === "meus" ? "semMeus" : "semMural")}
         </p>
       )}
@@ -86,8 +88,8 @@ export async function FaleConosco({
           {envios.map((envio) => (
             <li
               key={envio.id}
-              className={`flex flex-col gap-2 rounded-cartao bg-cartao p-4 ${
-                envio.status === "DONE" ? "border-2 border-nota" : ""
+              className={`flex flex-col gap-2 vidro rounded-[20px] border border-luz p-4 md:p-5 ${
+                envio.status === "DONE" ? "!border-nota/70" : ""
               }`}
             >
               {envio.status === "DONE" && (
@@ -132,7 +134,7 @@ export async function FaleConosco({
                 {envio.body}
               </p>
               {envio.reply && (
-                <div className="rounded-xl bg-cartao-2 p-3">
+                <div className="rounded-2xl border border-white/[.07] bg-white/[.04] p-3">
                   <p className="text-xs font-bold">{t("resposta")}</p>
                   <p className="text-sm break-words whitespace-pre-wrap">
                     {envio.reply}

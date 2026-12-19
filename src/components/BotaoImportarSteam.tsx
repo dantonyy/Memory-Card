@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { classesDoBotao } from "./ui/Botao";
 import { useRouter } from "@/i18n/navigation";
 import { importarSteam } from "@/lib/acoes-conexoes";
 
@@ -66,7 +67,7 @@ export function BotaoImportarSteam() {
       type="button"
       onClick={importar}
       disabled={importando}
-      className="h-10 w-fit rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave disabled:opacity-60"
+      className={classesDoBotao({ variante: "primario", tamanho: "compacto", className: "w-fit" })}
     >
       {importando ? t("importando") : t("importar")}
     </button>

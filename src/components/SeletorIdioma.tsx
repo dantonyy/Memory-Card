@@ -32,7 +32,7 @@ export function SeletorIdioma() {
       <select
         value={locale}
         onChange={(evento) => trocar(evento.target.value)}
-        className="h-10 rounded-full bg-cartao px-3 text-sm font-semibold text-texto shadow-suave"
+        className="vidro h-10 rounded-full border border-luz px-3 text-sm font-semibold text-texto"
       >
         {routing.locales.map((codigo) => (
           <option key={codigo} value={codigo}>

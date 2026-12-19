@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { marcarNovidadeVista } from "@/lib/acoes-novidades";
 import { AutorDaNovidade, type Autor } from "./AutorDaNovidade";
 import { IdeiasDaVersao, type Ideia } from "./IdeiasDaVersao";
+import { classesDoBotao } from "./ui/Botao";
 
 export function JanelaDeNovidades({
   id,
@@ -44,14 +45,16 @@ export function JanelaDeNovidades({
       // Tecla Esc
       onCancel={concluir}
       aria-labelledby="janela-de-novidades-titulo"
-      className="m-auto w-[min(92vw,28rem)] rounded-cartao bg-cartao p-0 text-texto shadow-suave backdrop:bg-black/60"
+      className="m-auto w-[min(92vw,28rem)] rounded-[24px] border border-luz bg-fundo/90 p-0 text-texto shadow-suave backdrop-blur-2xl backdrop:bg-black/60"
     >
-      <div className="flex flex-col gap-4 p-5">
+      <div className="flex flex-col gap-4 p-6">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-bold text-primaria-clara">{etiqueta}</p>
+          <p className="text-[11px] font-bold tracking-[.14em] text-primaria-clara uppercase">
+            {etiqueta}
+          </p>
           <h2
             id="janela-de-novidades-titulo"
-            className="font-display text-xl font-bold"
+            className="font-display text-2xl"
           >
             {titulo}
           </h2>
@@ -69,7 +72,7 @@ export function JanelaDeNovidades({
         <button
           type="button"
           onClick={concluir}
-          className="min-h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria"
+          className={classesDoBotao({ variante: "primario" })}
         >
           {textoFechar}
         </button>

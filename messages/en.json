@@ -225,7 +225,8 @@
     "botao": "Create account",
     "enviando": "Creating...",
     "jaTenhoConta": "I already have an account",
-    "erroGenerico": "Could not create the account. Please try again."
+    "erroGenerico": "Could not create the account. Please try again.",
+    "subtitulo": "Takes a minute"
   },
   "Entrar": {
     "titulo": "Sign in",
@@ -236,7 +237,8 @@
     "criarConta": "Create an account",
     "erroCredenciais": "Incorrect email, username or password.",
     "esqueciSenha": "Forgot my password",
-    "bloqueada": "This account is blocked. Contact the administrators."
+    "bloqueada": "This account is blocked. Contact the administrators.",
+    "subtitulo": "Welcome back"
   },
   "Social": {
     "discord": "Continue with Discord",
@@ -1164,7 +1166,11 @@
     "rotuloBusca": "Which game?",
     "dica": "Type at least 2 letters.",
     "buscando": "Searching…",
-    "nenhum": "No games found."
+    "nenhum": "No games found.",
+    "registrar": "Log",
+    "muitosJogos": "Lots of games to log?",
+    "muitosJogosAjuda": "Import your Steam library and playtime in one go.",
+    "importarSteam": "Import from Steam"
   },
   "Admin": {
     "titulo": "Administration",
@@ -1236,7 +1242,9 @@
     "bannersAjuda": "Publish imported banners and add upcoming ones by hand.",
     "gerenciarBanners": "Manage banners",
     "atualizarTudo": "Update everything",
-    "naFila": "Waiting..."
+    "naFila": "Waiting...",
+    "painel": "Dashboard",
+    "subtitulo": "Only for people with a role"
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1563,7 +1571,8 @@
       "SIGNED_OUT": "{admin} signed the account out",
       "BLOCKED": "{admin} blocked the account",
       "UNBLOCKED": "{admin} unblocked the account"
-    }
+    },
+    "subtitulo": "Reports and decisions"
   },
   "Usuarios": {
     "buscar": "Search",
@@ -1938,5 +1947,15 @@
     "publicadoMsg": "Published!",
     "despublicadoMsg": "Banner taken down.",
     "apagadoMsg": "Banner deleted."
+  },
+  "NaoEncontrada": {
+    "texto": "This page fell off the map.",
+    "voltar": "Back to home"
+  },
+  "Erro": {
+    "titulo": "Something went wrong",
+    "texto": "We could not load this page. Try again.",
+    "tentar": "Try again",
+    "inicio": "Back to home"
   }
 }

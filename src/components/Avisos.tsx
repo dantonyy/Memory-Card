@@ -14,12 +14,13 @@ export function Avisos() {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-xl !border !border-borda !bg-cartao !px-5 !py-4 !text-base !text-texto !shadow-suave",
-          success: "!border-nota/70 !shadow-[0_0_24px_rgba(94,234,212,0.25)]",
-          error: "!border-rose-400/70 !shadow-[0_0_24px_rgba(251,113,133,0.25)]",
+            "!rounded-[14px] !border !border-luz !bg-[#1B1832] !px-4 !py-3 !text-sm !text-texto !shadow-[0_16px_40px_-12px_rgba(0,0,0,.7)]",
+          success: "!border-[#2FD3A0]",
+          error: "!border-[rgba(255,90,110,.6)]",
+          info: "!border-primaria-clara",
           title: "!font-semibold",
           description: "!text-texto-suave",
-          closeButton: "!border-borda !bg-cartao !text-texto",
+          closeButton: "!border-luz !bg-[#1B1832] !text-texto",
         },
       }}
     />

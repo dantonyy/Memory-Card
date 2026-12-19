@@ -206,7 +206,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
 
   const classeDoItem = (indice: number) =>
     `flex items-center gap-3 rounded-2xl px-3 py-2 text-sm ${
-      indice === ativoValido ? "bg-cartao-2" : "hover:bg-cartao-2"
+      indice >= 0 && indice === ativoValido ? "bg-white/[.08]" : "hover:bg-white/[.08]"
     }`;
 
   const titulo =
@@ -256,7 +256,7 @@ export function CampoBusca({ destinos }: { destinos: Destino[] }) {
           id={idLista}
           role="listbox"
           aria-label={t("busca")}
-          className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-cartao border border-luz bg-cartao p-2 shadow-suave md:w-[28rem]"
+          className="absolute top-full left-0 z-50 mt-2 max-h-[70vh] w-full overflow-y-auto rounded-2xl border border-luz bg-fundo/95 backdrop-blur-2xl p-2 shadow-suave md:w-[28rem]"
         >
           <div role="group" aria-label={tBusca("jogos")}>
             <p aria-hidden="true" className={titulo}>

@@ -54,7 +54,7 @@ export function CadeadoDePrivacidade({
         className={`flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${
           publico
             ? "border-menta/50 bg-menta/15 text-menta"
-            : "border-destaque/50 bg-destaque/15 text-destaque"
+            : "border-perigo/50 bg-perigo/15 text-perigo"
         }`}
       >
         {/* Cadeado: aberto quando público, fechado quando privado */}
@@ -96,7 +96,7 @@ export function CadeadoDePrivacidade({
       </button>
 
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {t("erro")}
         </p>
       )}

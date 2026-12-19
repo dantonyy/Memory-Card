@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 import { IconeDoServico } from "./IconeDoServico";
+import { classesDoBotao } from "./ui/Botao";
 
 export function BotaoDiscord() {
   const t = useTranslations("Social");
@@ -20,9 +21,9 @@ export function BotaoDiscord() {
     <button
       type="button"
       onClick={entrar}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-borda bg-cartao-2 font-semibold text-texto"
+      className={classesDoBotao({ className: "w-full" })}
     >
-      <IconeDoServico servico="discord" altura={22} />
+      <IconeDoServico servico="discord" altura={20} />
       {t("discord")}
     </button>
   );

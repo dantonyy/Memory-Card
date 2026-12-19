@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
+import { classesDoBotao } from "./ui/Botao";
 
 export function ModalDeConexoes({
   rotuloDoBotao,
@@ -38,7 +39,7 @@ export function ModalDeConexoes({
         onClick={(evento) => {
           if (evento.target === evento.currentTarget) dialogo.current?.close();
         }}
-        className="m-auto w-[min(92vw,26rem)] rounded-cartao bg-cartao p-0 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,26rem)] rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl p-0 text-texto shadow-suave backdrop:bg-black/60"
       >
         <div className="flex flex-col gap-4 p-5">
           <div className="flex items-center justify-between gap-3">
@@ -46,7 +47,7 @@ export function ModalDeConexoes({
             <button
               type="button"
               onClick={() => dialogo.current?.close()}
-              className="h-10 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
+              className={classesDoBotao({ tamanho: "compacto" })}
             >
               {textoFechar}
             </button>

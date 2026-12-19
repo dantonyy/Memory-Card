@@ -9,6 +9,7 @@ import {
   reordenarDestaques,
 } from "@/lib/acoes-destaques";
 import { CadeadoDePrivacidade } from "./CadeadoDePrivacidade";
+import { classesDoBotao } from "./ui/Botao";
 
 export type OpcaoDeDestaque = {
   tipo: string;
@@ -129,7 +130,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
         onClick={() => dialogo.current?.showModal()}
         title={t("adicionar")}
         aria-label={t("adicionar")}
-        className="flex min-h-[72px] min-w-[72px] flex-1 items-center justify-center rounded-2xl border border-dashed border-borda text-primaria-clara"
+        className="flex min-h-[72px] min-w-[72px] flex-1 items-center justify-center rounded-2xl border border-dashed border-white/20 text-primaria-clara"
       >
         <svg
           width="22"
@@ -159,7 +160,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
             dialogo.current?.close();
           }
         }}
-        className="m-auto w-[min(92vw,28rem)] rounded-cartao bg-cartao p-5 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,28rem)] rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl p-6 text-texto shadow-suave backdrop:bg-black/60"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -167,7 +168,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
             <button
               type="button"
               onClick={() => dialogo.current?.close()}
-              className="min-h-11 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
+              className={classesDoBotao({ tamanho: "compacto" })}
             >
               {t("fechar")}
             </button>
@@ -186,7 +187,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
                   if (item) itens.current.set(opcao.tipo, item);
                   else itens.current.delete(opcao.tipo);
                 }}
-                className={`flex min-h-14 items-center gap-2 rounded-xl bg-cartao-2 px-3 py-2 ${
+                className={`flex min-h-14 items-center gap-2 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2 ${
                   arrastando === opcao.tipo ? "ring-2 ring-primaria" : ""
                 }`}
               >
@@ -247,11 +248,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
                   type="button"
                   onClick={() => alternar(opcao)}
                   disabled={pendente || (!opcao.disponivel && !opcao.ativo)}
-                  className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold disabled:opacity-60 ${
-                    opcao.ativo
-                      ? "border border-borda text-texto"
-                      : "bg-primaria text-sobre-primaria"
-                  }`}
+                  className={classesDoBotao({ variante: opcao.ativo ? "secundario" : "primario", tamanho: "compacto", className: "shrink-0" })}
                 >
                   {opcao.ativo ? t("desafixar") : t("fixar")}
                 </button>
@@ -260,7 +257,7 @@ export function AdicionarDestaques({ opcoes }: { opcoes: OpcaoDeDestaque[] }) {
           </ul>
 
           {erro && (
-            <p role="alert" className="text-xs font-semibold text-destaque">
+            <p role="alert" className="text-xs font-semibold text-perigo">
               {t("erro")}
             </p>
           )}

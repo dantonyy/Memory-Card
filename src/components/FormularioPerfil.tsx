@@ -46,7 +46,9 @@ export function FormularioPerfil() {
     };
   }, [logado]);
 
-  if (isPending) {
+  // Só mostra o esqueleto na 1ª carga: se a sessão for revalidada em segundo plano
+  // (ex.: ao voltar para a aba), o formulário não pode sumir e remontar piscando
+  if (isPending && !sessao) {
     return (
       <div
         aria-hidden="true"
@@ -118,7 +120,7 @@ export function FormularioPerfil() {
           type="text"
           required
           defaultValue={sessao.user.name}
-          autoComplete="name"
+          autoComplete="off"
           className={classeCampo}
         />
       </label>
@@ -132,7 +134,7 @@ export function FormularioPerfil() {
           maxLength={20}
           pattern="[A-Za-z0-9_.]+"
           defaultValue={usuarioAtual}
-          autoComplete="username"
+          autoComplete="off"
           className={classeCampo}
         />
         <span className="text-xs font-normal text-texto-suave">

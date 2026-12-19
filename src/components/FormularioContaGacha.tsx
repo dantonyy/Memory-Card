@@ -8,9 +8,10 @@ import { salvarContaManual, vincularContaEnka } from "@/lib/acoes-gacha";
 import { ehJogoEnka, type JogoGacha } from "@/lib/gacha";
 import { NOME_DO_JOGO } from "@/lib/gacha-nomes";
 import { useTextoDoErroGacha } from "./useTextoDoErroGacha";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
-const classeDoCampo =
-  "mt-1 h-11 w-full rounded-full bg-cartao-2 px-4 text-[15px] font-medium text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria";
+const classeDoCampo = `mt-1 w-full ${classeCampo}`;
 const classeDoRotulo =
   "text-xs font-bold tracking-wide text-texto-suave uppercase";
 
@@ -78,9 +79,9 @@ export function FormularioContaGacha({
   return (
     <details
       open={abertoDeInicio || undefined}
-      className="rounded-cartao bg-cartao p-4 shadow-suave"
+      className="rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
     >
-      <summary className="cursor-pointer font-display text-lg font-bold">
+      <summary className="cursor-pointer font-display text-lg">
         {t("vincularTitulo")}
       </summary>
 
@@ -95,7 +96,7 @@ export function FormularioContaGacha({
             {jogos.map((opcao) => (
               <label
                 key={opcao}
-                className="cursor-pointer rounded-full bg-cartao-2 px-4 py-2 text-sm font-semibold has-checked:bg-primaria has-checked:text-sobre-primaria has-focus-visible:ring-2 has-focus-visible:ring-primaria"
+                className="vidro cursor-pointer rounded-full border border-luz px-[15px] py-2 text-[13px] font-semibold has-checked:border-transparent has-checked:bg-texto has-checked:text-fundo has-focus-visible:ring-2 has-focus-visible:ring-primaria"
               >
                 <input
                   type="radio"
@@ -162,7 +163,7 @@ export function FormularioContaGacha({
         <button
           type="submit"
           disabled={pendente}
-          className="h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-sobre-primaria disabled:opacity-60"
+          className={classesDoBotao({ variante: "primario", className: "self-start" })}
         >
           {pendente
             ? t("aguarde")

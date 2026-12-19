@@ -26,7 +26,7 @@ export function SeloDeAmizade({ tipo }: { tipo: "amigos" | "segueVoce" }) {
   }
 
   return (
-    <span className="inline-flex items-center rounded-full bg-cartao-2 px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
+    <span className="inline-flex items-center rounded-full bg-white/[.08] px-2.5 py-0.5 text-xs font-semibold text-texto-suave">
       {t("seloSegueVoce")}
     </span>
   );

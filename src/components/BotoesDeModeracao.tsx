@@ -5,13 +5,13 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { moderar } from "@/lib/acoes-moderacao";
 import { TAMANHO_DA_MENSAGEM } from "@/lib/denuncias";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 type Decisao = "OCULTAR" | "MANTER" | "RESTAURAR";
 
-const principal =
-  "min-h-10 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60";
-const secundario =
-  "min-h-10 rounded-full bg-cartao-2 px-5 text-sm font-semibold disabled:opacity-60";
+const principal = classesDoBotao({ variante: "primario", tamanho: "compacto" });
+const secundario = classesDoBotao({ tamanho: "compacto" });
 
 function Mensagem({
   rotulo,
@@ -30,7 +30,7 @@ function Mensagem({
         onChange={(evento) => mudar(evento.target.value)}
         maxLength={TAMANHO_DA_MENSAGEM}
         rows={2}
-        className="w-full resize-y rounded-xl border border-borda bg-fundo px-3 py-2 text-sm font-normal text-texto"
+        className={`${classeCampo} h-auto w-full resize-y py-2 font-normal`}
       />
     </label>
   );
@@ -93,7 +93,7 @@ export function BotoesDeModeracao({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-borda pt-3">
+    <div className="flex flex-col gap-3 border-t border-white/10 pt-3">
       {decisao !== "RESTAURAR" && (
         <Mensagem
           rotulo={t("mensagemDenunciante")}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { classesDoBotao } from "./ui/Botao";
 import { salvarAtividade } from "@/lib/acoes-biblioteca";
 import {
   COMECOS_DE_FRASE,
@@ -15,7 +16,7 @@ import {
 } from "@/lib/sentimentos";
 
 const classeCampo =
-  "rounded-xl border border-borda bg-fundo px-3 text-sm text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria";
+  "rounded-controle border border-luz bg-vidro px-3 text-sm text-texto outline-none placeholder:text-texto-suave focus-visible:border-primaria focus-visible:ring-2 focus-visible:ring-primaria/30";
 
 export function JanelaDeCompartilhar() {
   const [pedido, setPedido] = useState<PedidoDeCompartilhar | null>(null);
@@ -101,7 +102,7 @@ function Formulario({
       ref={janela}
       onClose={fechar}
       aria-labelledby="compartilhar-titulo"
-      className="m-auto max-h-[90dvh] w-[min(92vw,24rem)] overflow-y-auto rounded-cartao border border-borda bg-cartao p-5 text-texto backdrop:bg-black/60"
+      className="m-auto max-h-[90dvh] w-[min(92vw,24rem)] overflow-y-auto rounded-[24px] border border-luz bg-fundo/90 p-6 text-texto shadow-suave backdrop-blur-2xl backdrop:bg-black/60"
     >
       <form
         onSubmit={(evento) => {
@@ -111,7 +112,7 @@ function Formulario({
         className="flex flex-col gap-3"
       >
         <div>
-          <h2 id="compartilhar-titulo" className="font-display text-lg font-bold">
+          <h2 id="compartilhar-titulo" className="font-display text-xl">
             {t(pode ? "titulo" : "tituloData")}
           </h2>
           <p className="text-sm text-texto-suave">
@@ -168,7 +169,9 @@ function Formulario({
                 // Tocar de novo desmarca: o emoji é opcional
                 onClick={() => setEmoji(emoji === valor ? "" : valor)}
                 className={`h-11 rounded-xl border text-xl ${
-                  emoji === valor ? "border-primaria bg-primaria" : "border-borda"
+                  emoji === valor
+                    ? "border-primaria-clara/70 bg-primaria/25"
+                    : "border-white/10 bg-white/[.04] hover:bg-white/[.07]"
                 }`}
               >
                 {valor}
@@ -189,7 +192,7 @@ function Formulario({
         )}
 
         {erro && (
-          <p role="alert" className="text-sm font-semibold text-destaque">
+          <p role="alert" className="text-sm font-semibold text-perigo">
             {tJogo("erroSalvar")}
           </p>
         )}
@@ -198,7 +201,7 @@ function Formulario({
           <button
             type="submit"
             disabled={enviando}
-            className="min-h-11 flex-1 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60"
+            className={classesDoBotao({ variante: "primario", className: "flex-1" })}
           >
             {t(pode ? "compartilhar" : "salvar")}
           </button>
@@ -206,7 +209,7 @@ function Formulario({
             type="button"
             onClick={() => enviar(false)}
             disabled={enviando}
-            className="min-h-11 rounded-full bg-cartao-2 px-5 text-sm font-semibold"
+            className={classesDoBotao({ variante: "secundario" })}
           >
             {t(pode ? "soSalvar" : "agoraNao")}
           </button>

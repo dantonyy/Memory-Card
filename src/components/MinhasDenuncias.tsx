@@ -14,7 +14,7 @@ export async function MinhasDenuncias() {
   ]);
   if (!sessao) {
     return (
-      <Link href="/entrar" className="font-semibold underline">
+      <Link href="/entrar" className="font-semibold text-primaria-clara hover:underline">
         {t("entrar")}
       </Link>
     );
@@ -88,15 +88,15 @@ export async function MinhasDenuncias() {
       timeZone: "America/Sao_Paulo",
     });
   const mensagem = (texto: string) => (
-    <p className="rounded-xl bg-cartao px-3 py-2 text-sm break-words whitespace-pre-line">
+    <p className="rounded-xl bg-white/[.06] px-3 py-2 text-sm break-words whitespace-pre-line">
       <strong>{t("moderacaoDisse")}</strong> {texto}
     </p>
   );
 
   return (
     <>
-      <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
-        <h2 className="font-display text-lg font-bold">{t("minhas")}</h2>
+      <section className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-5">
+        <h2 className="font-display text-xl">{t("minhas")}</h2>
         {minhas.length === 0 && (
           <p className="text-sm text-texto-suave">{t("semMinhas")}</p>
         )}
@@ -114,22 +114,22 @@ export async function MinhasDenuncias() {
           return (
             <article
               key={item.id}
-              className="flex flex-col gap-2 rounded-2xl bg-cartao-2 p-4"
+              className="flex flex-col gap-2 rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
             >
-              <p className="self-start rounded-full bg-cartao px-3 py-1 text-xs font-bold text-primaria-clara">
+              <p className="self-start rounded-full border border-primaria-clara/30 bg-primaria/20 px-3 py-1 text-xs font-bold text-primaria-clara">
                 {t(`situacao.${item.outcome ?? "PENDENTE"}`)}
               </p>
               <p className="text-sm font-semibold">
                 {t(emResposta ? "respostaDe" : "publicacaoDe")}{" "}
                 {autor?.username ? (
-                  <Link href={`/u/${autor.username}`} className="underline">
+                  <Link href={`/u/${autor.username}`} className="hover:underline">
                     {arroba(autor)}
                   </Link>
                 ) : (
                   (autor ? arroba(autor) : t("contaRemovida"))
                 )}
               </p>
-              <blockquote className="border-l-2 border-borda pl-3 text-sm break-words whitespace-pre-line">
+              <blockquote className="border-l-2 border-white/10 pl-3 text-sm break-words whitespace-pre-line">
                 {item.excerpt ?? conteudo?.text ?? ""}
               </blockquote>
               <p className="text-xs text-texto-suave">
@@ -138,7 +138,7 @@ export async function MinhasDenuncias() {
               {noAr && (
                 <Link
                   href={`/comunidade/${item.postId}`}
-                  className="self-start text-sm font-semibold text-primaria-clara underline"
+                  className="self-start text-sm font-semibold text-primaria-clara hover:underline"
                 >
                   {t("verPublicacao")}
                 </Link>
@@ -150,14 +150,14 @@ export async function MinhasDenuncias() {
       </section>
 
       {sobreMim.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6">
-          <h2 className="font-display text-lg font-bold">{t("sobreMim")}</h2>
+        <section className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-5">
+          <h2 className="font-display text-xl">{t("sobreMim")}</h2>
           {sobreMim.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col gap-2 rounded-2xl bg-cartao-2 p-4"
+              className="flex flex-col gap-2 rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
             >
-              <p className="self-start rounded-full bg-cartao px-3 py-1 text-xs font-bold text-primaria-clara">
+              <p className="self-start rounded-full border border-primaria-clara/30 bg-primaria/20 px-3 py-1 text-xs font-bold text-primaria-clara">
                 {t(`aviso.${item.type}`)}
               </p>
               <p className="text-sm break-words">{item.excerpt}</p>

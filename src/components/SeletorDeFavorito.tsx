@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { definirFavorito } from "@/lib/acoes-favoritos";
+import { classeCampo } from "./ui/estilos";
 
 type JogoEncontrado = {
   id: number;
@@ -132,7 +133,7 @@ export function SeletorDeFavorito({
 
       {/* Erro de quem removeu com a janela fechada */}
       {erro && !aberto && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {erro}
         </p>
       )}
@@ -145,7 +146,7 @@ export function SeletorDeFavorito({
           // Clique no fundo escurecido fecha a janela
           if (evento.target === evento.currentTarget) fechar();
         }}
-        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl border border-luz bg-cartao p-4 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-[24px] border border-luz bg-fundo/90 p-5 text-texto shadow-suave backdrop-blur-2xl backdrop:bg-black/60"
       >
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">{rotulo}</h2>
@@ -153,7 +154,7 @@ export function SeletorDeFavorito({
             type="button"
             onClick={fechar}
             aria-label={t("favoritoFechar")}
-            className="h-9 w-9 shrink-0 rounded-full bg-cartao-2 text-lg font-bold"
+            className="h-9 w-9 shrink-0 rounded-full border border-luz bg-white/[.06] text-lg font-bold"
           >
             <span aria-hidden="true">×</span>
           </button>
@@ -167,11 +168,11 @@ export function SeletorDeFavorito({
           aria-label={t("favoritoBuscar")}
           autoComplete="off"
           autoFocus
-          className="mt-3 h-11 w-full rounded-full bg-cartao-2 px-4 text-[15px] font-medium text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria"
+          className={`${classeCampo} mt-3 w-full`}
         />
 
         {erro && aberto && (
-          <p role="alert" className="mt-2 text-sm font-semibold text-destaque">
+          <p role="alert" className="mt-2 text-sm font-semibold text-perigo">
             {erro}
           </p>
         )}
@@ -185,7 +186,7 @@ export function SeletorDeFavorito({
                     type="button"
                     onClick={() => escolher(jogo.id)}
                     disabled={pendente}
-                    className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left text-sm hover:bg-cartao-2 focus-visible:bg-cartao-2 disabled:opacity-60"
+                    className="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left text-sm hover:bg-white/[.08] focus-visible:bg-white/[.08] disabled:opacity-60"
                   >
                     {jogo.coverImageId ? (
                       <Image

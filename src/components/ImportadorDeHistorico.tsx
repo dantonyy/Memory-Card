@@ -323,7 +323,7 @@ export function ImportadorDeHistorico({
       )}
 
       {erroDeCriacao && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {erroDeCriacao}
         </p>
       )}
@@ -437,7 +437,7 @@ export function ImportadorDeHistorico({
               <p
                 role="status"
                 aria-live="polite"
-                className={`text-base font-semibold ${deuErro ? "text-destaque" : ""}`}
+                className={`text-base font-semibold ${deuErro ? "text-perigo" : ""}`}
               >
                 {textoDeStatus}
               </p>

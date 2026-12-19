@@ -16,11 +16,11 @@ export function EstadoVazio({
   acao?: { href: string; rotulo: string };
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-cartao border border-dashed border-borda bg-cartao/70 px-6 py-10 text-center">
-      <span className="flex size-14 items-center justify-center rounded-full bg-cartao-2 text-primaria-clara">
+    <div className="flex flex-col items-center gap-2 vidro rounded-[20px] border border-dashed border-luz px-6 py-10 text-center">
+      <span className="flex size-14 items-center justify-center rounded-full bg-primaria/20 text-primaria-clara">
         <IconePixel nome={icone} tamanho={26} />
       </span>
-      <p className="mt-1 font-display text-lg font-bold">{titulo}</p>
+      <p className="mt-1 font-display text-xl">{titulo}</p>
       {texto && <p className="max-w-sm text-sm text-texto-suave">{texto}</p>}
       {acao && (
         <Link

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { definirPapel } from "@/lib/acoes-admin";
 import type { Papel } from "./SeloDeCargo";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export function SeletorDePapel({
   pessoaId,
@@ -41,23 +43,22 @@ export function SeletorDePapel({
         value={escolhido}
         onChange={(evento) => setEscolhido(evento.target.value as Papel)}
         disabled={pendente}
-        className="min-h-11 rounded-full border border-borda bg-cartao px-4 text-sm font-semibold text-texto"
+        className={`${classeCampo} font-semibold`}
       >
         <option value="USUARIO">{tCargos("USUARIO")}</option>
         <option value="MODERADOR">{tCargos("MODERADOR")}</option>
         <option value="ADMIN">{tCargos("ADMIN")}</option>
       </select>
       {/* Só grava ao clicar em Salvar, para não mudar um cargo sem querer */}
-      <button
-        type="button"
+      <Botao
+        variante="primario"
         onClick={salvar}
         disabled={pendente || escolhido === papel}
-        className="min-h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60"
       >
         {pendente ? t("salvando") : t("salvar")}
-      </button>
+      </Botao>
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {t("erroCargo")}
         </p>
       )}

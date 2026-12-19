@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   buscarArtesDoJogo,
@@ -120,12 +122,12 @@ export function EscolherCapaDoPerfil() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-lg font-bold">{t("titulo")}</h2>
+        <h2 className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">{t("titulo")}</h2>
         <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold text-texto-suave">
+        <h4 className="text-xs font-semibold text-texto-suave">
           {t("gradientes")}
         </h4>
         <div
@@ -142,15 +144,15 @@ export function EscolherCapaDoPerfil() {
                 onClick={() => escolher(`grad:${chave}`, null)}
                 disabled={pendente || !carregou}
                 aria-pressed={ativa}
-                className={`flex min-h-11 flex-col gap-2 rounded-xl border p-2 text-xs font-semibold disabled:opacity-60 ${
+                className={`flex min-h-11 flex-col gap-2 rounded-2xl border p-2 text-xs font-semibold disabled:opacity-60 ${
                   ativa
-                    ? "border-primaria bg-primaria/15 text-texto"
-                    : "border-borda bg-cartao text-texto-suave"
+                    ? "border-primaria-clara/70 bg-primaria/15 text-texto"
+                    : "border-white/10 bg-white/[.04] text-texto-suave hover:bg-white/[.07]"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="h-10 w-full rounded-lg"
+                  className="h-10 w-full rounded-[10px]"
                   style={{ background: FUNDO_DOS_GRADIENTES[chave] }}
                 />
                 {nomes[chave]}
@@ -161,7 +163,7 @@ export function EscolherCapaDoPerfil() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <h4 className="text-sm font-semibold text-texto-suave">{t("arte")}</h4>
+        <h4 className="text-xs font-semibold text-texto-suave">{t("arte")}</h4>
 
         {jogoAtual && capaAtiva.startsWith("jogo:") && (
           <p className="text-xs text-texto">
@@ -191,7 +193,7 @@ export function EscolherCapaDoPerfil() {
           placeholder={t("buscar")}
           aria-label={t("buscar")}
           maxLength={80}
-          className="min-h-11 rounded-xl border border-borda bg-fundo px-4 text-sm text-texto placeholder:text-texto-suave"
+          className={classeCampo}
         />
 
         {resultados !== null && resultados.length === 0 && (
@@ -211,7 +213,7 @@ export function EscolherCapaDoPerfil() {
                     aria-pressed={ativa}
                     title={jogo.title}
                     className={`block w-full overflow-hidden rounded-lg border-2 disabled:opacity-40 ${
-                      ativa ? "border-primaria" : "border-transparent"
+                      ativa ? "border-primaria-clara" : "border-transparent"
                     }`}
                   >
                     {jogo.coverImageId ? (
@@ -235,22 +237,22 @@ export function EscolherCapaDoPerfil() {
       </div>
 
       {jogoAberto && (
-        <div className="flex flex-col gap-3 rounded-xl border border-borda bg-cartao p-3">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] p-3.5">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-sm font-semibold">
               {t("artesDe", { titulo: jogoAberto.title })}
             </h4>
-            <button
-              type="button"
+            <Botao
+              variante="fantasma"
+              tamanho="compacto"
               onClick={() => {
                 jogoDasArtes.current = 0;
                 setJogoAberto(null);
                 setArtes(null);
               }}
-              className="min-h-11 px-2 text-xs font-semibold text-texto-suave"
             >
               {t("fechar")}
-            </button>
+            </Botao>
           </div>
 
           {artes === null && (
@@ -276,7 +278,7 @@ export function EscolherCapaDoPerfil() {
                         aria-pressed={ativa}
                         title={arte.tipo === "arte" ? t("tipoArte") : t("tipoPrint")}
                         className={`block w-full overflow-hidden rounded-lg border-2 disabled:opacity-60 ${
-                          ativa ? "border-primaria" : "border-transparent"
+                          ativa ? "border-primaria-clara" : "border-transparent"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,10 +302,10 @@ export function EscolherCapaDoPerfil() {
               onClick={() => escolher(`jogo:${jogoAberto.id}`, jogoAberto)}
               disabled={pendente}
               aria-pressed={capaAtiva === `jogo:${jogoAberto.id}`}
-              className={`min-h-11 rounded-xl border px-4 text-xs font-semibold disabled:opacity-60 ${
+              className={`min-h-11 self-start rounded-full px-[15px] text-[13px] font-semibold disabled:opacity-60 md:min-h-[34px] ${
                 capaAtiva === `jogo:${jogoAberto.id}`
-                  ? "border-primaria bg-primaria/15 text-texto"
-                  : "border-borda text-texto-suave"
+                  ? "bg-texto text-fundo"
+                  : "vidro border border-luz text-texto"
               }`}
             >
               {t("usarCapa")}
@@ -313,7 +315,7 @@ export function EscolherCapaDoPerfil() {
       )}
 
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {t("erro")}
         </p>
       )}

@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { atualizarContaEnka, removerContaGacha } from "@/lib/acoes-gacha";
 import { useTextoDoErroGacha } from "./useTextoDoErroGacha";
+import { classesDoBotao } from "./ui/Botao";
 
-const classeDoBotao =
-  "h-10 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto disabled:opacity-60";
+const classeDoBotao = classesDoBotao({ tamanho: "compacto" });
 
 export function BotoesDaContaGacha({
   id,
@@ -76,7 +76,7 @@ export function BotoesDaContaGacha({
             type="button"
             onClick={remover}
             disabled={pendente}
-            className={`${classeDoBotao} text-destaque`}
+            className={`${classeDoBotao} text-perigo`}
           >
             {pendente ? t("aguarde") : t("confirmarRemover")}
           </button>

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { removerDaBiblioteca } from "@/lib/acoes-biblioteca";
+import { classesDoBotao } from "./ui/Botao";
 
 export function RemoverDaBiblioteca({ gameId }: { gameId: number }) {
   const t = useTranslations("Jogo");
@@ -40,14 +41,14 @@ export function RemoverDaBiblioteca({ gameId }: { gameId: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-borda p-3">
+    <div className="flex flex-col gap-2 rounded-2xl border border-white/[.07] bg-white/[.04] p-3">
       <p className="text-sm text-texto">{t("removerAviso")}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={remover}
           disabled={removendo}
-          className="min-h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60"
+          className={classesDoBotao({ variante: "primario" })}
         >
           {t("removerConfirmar")}
         </button>
@@ -55,7 +56,7 @@ export function RemoverDaBiblioteca({ gameId }: { gameId: number }) {
           type="button"
           onClick={() => setConfirmando(false)}
           disabled={removendo}
-          className="min-h-11 rounded-full bg-cartao-2 px-5 text-sm font-semibold text-texto"
+          className={classesDoBotao()}
         >
           {t("cancelar")}
         </button>

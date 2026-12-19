@@ -9,9 +9,10 @@ import {
   TAMANHO_DA_VERSAO,
   TAMANHO_DO_TITULO,
 } from "@/lib/novidades";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
-const CAMPO =
-  "w-full min-w-0 rounded-xl border border-borda bg-cartao-2 px-4 text-sm text-texto";
+const CAMPO = `${classeCampo} w-full min-w-0`;
 
 export function FormularioDeNovidade() {
   const t = useTranslations("Novidades");
@@ -40,9 +41,9 @@ export function FormularioDeNovidade() {
   return (
     <form
       onSubmit={publicar}
-      className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 md:p-6"
+      className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-6"
     >
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("campoVersao")}
         <input
           value={versao}
@@ -52,32 +53,32 @@ export function FormularioDeNovidade() {
           className={`${CAMPO} min-h-11 md:max-w-40`}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("campoTitulo")}
         <input
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
           maxLength={TAMANHO_DO_TITULO}
-          className={`${CAMPO} min-h-11`}
+          className={`${CAMPO}`}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t("campoTexto")}
         <textarea
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           maxLength={TAMANHO_DAS_NOVIDADES}
           rows={6}
-          className={`${CAMPO} py-3`}
+          className={`${CAMPO} h-auto py-3`}
         />
       </label>
-      <button
+      <Botao variante="primario"
         type="submit"
         disabled={!completo || enviando}
-        className="min-h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-sobre-primaria disabled:opacity-50"
+        className="self-start"
       >
         {t("publicar")}
-      </button>
+      </Botao>
     </form>
   );
 }

@@ -10,6 +10,8 @@ import {
   TAMANHO_DA_VERSAO_DO_ENVIO,
   type Andamento,
 } from "@/lib/envios";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export function RespostaDoEnvio({
   id,
@@ -49,14 +51,14 @@ export function RespostaDoEnvio({
         rows={2}
         aria-label={t("resposta")}
         placeholder={t(publico ? "respostaPublica" : "respostaPrivada")}
-        className="w-full rounded-xl border border-borda bg-cartao-2 px-4 py-3 text-sm text-texto"
+        className={`${classeCampo} h-auto w-full py-3`}
       />
       <div className="flex flex-wrap items-center gap-2">
         <select
           value={andamento}
           onChange={(e) => setAndamento(e.target.value as Andamento)}
           aria-label={t("campoAndamento")}
-          className="h-11 rounded-full border border-borda bg-cartao-2 px-4 text-sm text-texto"
+          className={classeCampo}
         >
           {ANDAMENTOS.map((opcao) => (
             <option key={opcao} value={opcao}>
@@ -72,28 +74,25 @@ export function RespostaDoEnvio({
             list="versoes-publicadas"
             aria-label={t("campoVersao")}
             placeholder={t("campoVersao")}
-            className="h-11 w-44 rounded-full border border-borda bg-cartao-2 px-4 text-sm text-texto"
+            className={`${classeCampo} w-44`}
           />
         )}
-        <button
-          type="button"
+        <Botao
+          variante="primario"
           disabled={salvando}
           onClick={() =>
             executar(() => responderEnvio(id, andamento, resposta, versao))
           }
-          className="h-11 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-50"
         >
           {t("salvar")}
-        </button>
+        </Botao>
         {publico && (
-          <button
-            type="button"
+          <Botao
             disabled={salvando}
             onClick={() => executar(() => definirNoMural(id, oculto))}
-            className="h-11 rounded-full bg-cartao-2 px-5 text-sm font-semibold disabled:opacity-50"
           >
             {t(oculto ? "voltarAoMural" : "tirarDoMural")}
-          </button>
+          </Botao>
         )}
       </div>
     </div>

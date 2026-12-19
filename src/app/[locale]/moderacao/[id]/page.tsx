@@ -14,7 +14,7 @@ export default async function HistoricoPage({
 
   return (
     <TransicaoPagina>
-      <main className="pagina flex flex-col gap-6">
+      <main className="pagina flex flex-col gap-[18px]">
         <div className="flex flex-col gap-1">
           <Link
             href="/moderacao"
@@ -22,7 +22,9 @@ export default async function HistoricoPage({
           >
             {t("voltar")}
           </Link>
-          <h1 className="font-display text-2xl font-bold">{t("historico")}</h1>
+          <h1 className="font-display text-4xl leading-[1.05] tracking-tight md:text-[40px]">
+            {t("historico")}
+          </h1>
         </div>
         <Suspense fallback={<Carregando />}>
           <HistoricoDaPessoa params={params} />

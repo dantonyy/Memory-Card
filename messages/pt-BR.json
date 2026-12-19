@@ -225,7 +225,8 @@
     "botao": "Criar conta",
     "enviando": "Criando...",
     "jaTenhoConta": "Já tenho conta",
-    "erroGenerico": "Não foi possível criar a conta. Tente de novo."
+    "erroGenerico": "Não foi possível criar a conta. Tente de novo.",
+    "subtitulo": "Leva um minuto"
   },
   "Entrar": {
     "titulo": "Entrar",
@@ -236,7 +237,8 @@
     "criarConta": "Criar uma conta",
     "erroCredenciais": "E-mail, usuário ou senha incorretos.",
     "esqueciSenha": "Esqueci minha senha",
-    "bloqueada": "Esta conta está bloqueada. Fale com a administração."
+    "bloqueada": "Esta conta está bloqueada. Fale com a administração.",
+    "subtitulo": "Bem-vindo de volta"
   },
   "Social": {
     "discord": "Continuar com Discord",
@@ -1164,7 +1166,11 @@
     "rotuloBusca": "Qual jogo?",
     "dica": "Digite pelo menos 2 letras.",
     "buscando": "Buscando…",
-    "nenhum": "Nenhum jogo encontrado."
+    "nenhum": "Nenhum jogo encontrado.",
+    "registrar": "Registrar",
+    "muitosJogos": "Tem muitos jogos para registrar?",
+    "muitosJogosAjuda": "Importe a biblioteca e as horas da Steam de uma vez.",
+    "importarSteam": "Importar da Steam"
   },
   "Admin": {
     "titulo": "Administração",
@@ -1236,7 +1242,9 @@
     "bannersAjuda": "Publique os banners importados e cadastre os próximos na mão.",
     "gerenciarBanners": "Gerenciar banners",
     "atualizarTudo": "Atualizar tudo",
-    "naFila": "Na fila..."
+    "naFila": "Na fila...",
+    "painel": "Painel",
+    "subtitulo": "Só para quem tem cargo"
   },
   "Cargos": {
     "ADMIN": "Admin",
@@ -1563,7 +1571,8 @@
       "SIGNED_OUT": "{admin} desconectou a conta",
       "BLOCKED": "{admin} bloqueou a conta",
       "UNBLOCKED": "{admin} desbloqueou a conta"
-    }
+    },
+    "subtitulo": "Denúncias e decisões"
   },
   "Usuarios": {
     "buscar": "Buscar",
@@ -1938,5 +1947,15 @@
     "publicadoMsg": "Publicado!",
     "despublicadoMsg": "Banner tirado do ar.",
     "apagadoMsg": "Banner apagado."
+  },
+  "NaoEncontrada": {
+    "texto": "Essa página saiu do mapa.",
+    "voltar": "Voltar ao início"
+  },
+  "Erro": {
+    "titulo": "Algo deu errado",
+    "texto": "Não deu para carregar esta página. Tente de novo.",
+    "tentar": "Tentar de novo",
+    "inicio": "Voltar ao início"
   }
 }

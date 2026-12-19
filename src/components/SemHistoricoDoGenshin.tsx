@@ -4,6 +4,7 @@ import type { JogoComHistorico } from "@/lib/gacha-regras";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImportadorDeHistorico } from "./ImportadorDeHistorico";
+import { Botao } from "./ui/Botao";
 
 // Painel de Estatísticas do jogo quando a conta já está conectada, mas o histórico
 // ainda não foi importado. Em vez de uma tela em branco, explica e abre o importador
@@ -31,21 +32,17 @@ export function SemHistoricoDoGenshin({
   }, [aberto]);
 
   return (
-    <div className="flex flex-col items-start gap-4 rounded-cartao bg-cartao p-4 shadow-suave md:p-6">
+    <div className="flex flex-col items-start gap-4 vidro rounded-[20px] border border-luz p-4 md:p-6">
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-xl font-bold">
+        <h3 className="font-display text-xl">
           {t("semHistoricoTitulo", { jogo })}
         </h3>
         <p className="text-sm text-texto-suave">{t("semHistoricoTexto")}</p>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setAberto(true)}
-        className="h-11 rounded-full bg-primaria px-6 text-sm font-semibold text-sobre-primaria shadow-suave"
-      >
+      <Botao variante="primario" onClick={() => setAberto(true)}>
         {t("semHistoricoBotao")}
-      </button>
+      </Botao>
 
       <dialog
         ref={dialogo}
@@ -54,21 +51,17 @@ export function SemHistoricoDoGenshin({
           // Clique no fundo escuro fecha a janela
           if (evento.target === evento.currentTarget) setAberto(false);
         }}
-        className="m-auto max-h-[90vh] w-[min(92vw,34rem)] overflow-y-auto rounded-cartao bg-cartao p-5 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto max-h-[90vh] w-[min(92vw,34rem)] overflow-y-auto rounded-[24px] border border-luz bg-fundo/90 p-6 text-texto shadow-suave backdrop-blur-2xl backdrop:bg-black/60"
       >
         {aberto && (
           <div className="flex flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="font-display text-xl font-bold">
+              <h2 className="font-display text-xl">
                 {t("semHistoricoTitulo", { jogo })}
               </h2>
-              <button
-                type="button"
-                onClick={() => setAberto(false)}
-                className="min-h-11 shrink-0 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
-              >
+              <Botao onClick={() => setAberto(false)} className="shrink-0">
                 {t("fechar")}
-              </button>
+              </Botao>
             </div>
 
             <ImportadorDeHistorico

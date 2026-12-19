@@ -10,12 +10,12 @@ export default async function EntrarPage() {
 
   return (
     <TransicaoPagina>
-      <CartaoDeAcesso titulo={t("titulo")}>
+      <CartaoDeAcesso titulo={t("titulo")} subtitulo={t("subtitulo")}>
         <BotaoDiscord />
         <div className="flex items-center gap-3 text-sm text-texto-suave">
-          <span className="h-px flex-1 bg-borda" />
+          <span className="h-px flex-1 bg-white/10" />
           {ts("ou")}
-          <span className="h-px flex-1 bg-borda" />
+          <span className="h-px flex-1 bg-white/10" />
         </div>
         <FormularioEntrar />
       </CartaoDeAcesso>

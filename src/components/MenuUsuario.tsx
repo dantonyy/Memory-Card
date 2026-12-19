@@ -7,9 +7,9 @@ import { contarDenunciasPendentes } from "@/lib/acoes-moderacao";
 import { authClient } from "@/lib/auth-client";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Avatar } from "@/components/Avatar";
-import { IconePixel } from "@/components/IconePixel";
 import { SeloDeCargo, type Papel } from "@/components/SeloDeCargo";
 import { SeletorIdioma } from "@/components/SeletorIdioma";
+import { classesDoBotao } from "@/components/ui/Botao";
 import { ToggleTema } from "@/components/ToggleTema";
 
 const itens = [
@@ -136,7 +136,7 @@ export function MenuUsuario({
     return (
       <div
         aria-hidden="true"
-        className="size-10 animate-pulse rounded-xl bg-cartao"
+        className="size-10 animate-pulse rounded-xl bg-white/[.06]"
       />
     );
   }
@@ -145,15 +145,13 @@ export function MenuUsuario({
     return (
       <Link
         href="/entrar"
-        aria-label={naBarra ? t("entrar") : undefined}
-        title={naBarra ? t("entrar") : undefined}
-        className={
-          naBarra
-            ? "flex size-12 items-center justify-center rounded-2xl text-texto-suave hover:bg-cartao-2 hover:text-texto"
-            : "flex h-10 items-center rounded-full bg-primaria px-5 text-sm font-semibold text-sobre-primaria shadow-suave"
-        }
+        className={classesDoBotao({
+          variante: "primario",
+          tamanho: "compacto",
+          className: naBarra ? "w-[72px] px-0" : "",
+        })}
       >
-        {naBarra ? <IconePixel nome="perfil" tamanho={22} /> : t("entrar")}
+        {t("entrar")}
       </Link>
     );
   }
@@ -192,7 +190,7 @@ export function MenuUsuario({
         <div
           role="menu"
           aria-label={t("titulo")}
-          className={`absolute z-50 w-64 rounded-cartao border border-luz bg-cartao p-2 shadow-[0_12px_32px_var(--sombra)] ${
+          className={`absolute z-50 w-64 rounded-2xl border border-luz bg-fundo/95 backdrop-blur-2xl p-2 shadow-[0_12px_32px_var(--sombra)] ${
             naBarra ? "bottom-0 left-full ml-4" : "top-full right-0 mt-3"
           }`}
         >
@@ -212,7 +210,7 @@ export function MenuUsuario({
               href={item.href}
               role="menuitem"
               onClick={() => setAberto(false)}
-              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-white/[.08]"
             >
               <Icone>{item.icone}</Icone>
               {t(item.chave)}
@@ -223,7 +221,7 @@ export function MenuUsuario({
             href="/fale-conosco"
             role="menuitem"
             onClick={() => setAberto(false)}
-            className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+            className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-white/[.08]"
           >
             <Icone>
               <circle cx="12" cy="12" r="9" />
@@ -241,7 +239,7 @@ export function MenuUsuario({
               href="/moderacao"
               role="menuitem"
               onClick={() => setAberto(false)}
-              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-white/[.08]"
             >
               <Icone>
                 <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
@@ -260,7 +258,7 @@ export function MenuUsuario({
               href="/admin"
               role="menuitem"
               onClick={() => setAberto(false)}
-              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-cartao-2"
+              className="flex h-11 items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-texto hover:bg-white/[.08]"
             >
               <Icone>
                 <path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z" />
@@ -298,7 +296,7 @@ export function MenuUsuario({
             type="button"
             role="menuitem"
             onClick={sair}
-            className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-primaria-clara hover:bg-cartao-2"
+            className="flex h-11 w-full items-center gap-2.5 rounded-xl px-2.5 text-[15px] font-semibold text-primaria-clara hover:bg-white/[.08]"
           >
             <Icone>
               <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" />

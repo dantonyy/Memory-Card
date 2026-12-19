@@ -63,7 +63,7 @@ export function EscolherBordaDoAvatar() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="font-display text-lg font-bold">{t("titulo")}</h2>
+        <h2 className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">{t("titulo")}</h2>
         <p className="text-sm text-texto-suave">{t("ajuda")}</p>
       </div>
 
@@ -77,10 +77,10 @@ export function EscolherBordaDoAvatar() {
               onClick={() => escolher(opcao.chave)}
               disabled={pendente}
               aria-pressed={ativa}
-              className={`flex min-h-11 flex-col items-center gap-3 rounded-xl border p-4 text-xs font-semibold disabled:opacity-60 ${
+              className={`flex min-h-11 flex-col items-center gap-3 rounded-2xl border p-4 text-xs font-semibold disabled:opacity-60 ${
                 ativa
-                  ? "border-primaria bg-primaria/15 text-texto"
-                  : "border-borda bg-cartao text-texto-suave"
+                  ? "border-primaria-clara/70 bg-primaria/15 text-texto"
+                  : "border-white/10 bg-white/[.04] text-texto-suave hover:bg-white/[.07]"
               }`}
             >
               <Avatar
@@ -95,7 +95,7 @@ export function EscolherBordaDoAvatar() {
       </div>
 
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {t("erro")}
         </p>
       )}

@@ -11,9 +11,9 @@ import { classeCampo } from "./ui/estilos";
 // Classes completas (o Tailwind só enxerga texto escrito por inteiro)
 const COR_DA_RARIDADE: Record<number, string> = {
   5: "bg-amarelo/15 ring-amarelo",
-  4: "bg-destaque/15 ring-destaque",
+  4: "bg-primaria/15 ring-primaria-clara",
 };
-const COR_PADRAO = "bg-cartao ring-borda";
+const COR_PADRAO = "bg-white/[.06] ring-white/15";
 
 // Botão "Ícones" que abre uma grade com os personagens, armas etc. do jogo.
 // Escolher um ícone coloca o marcador no texto, onde está o cursor.

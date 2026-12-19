@@ -10,6 +10,8 @@ import {
 } from "@/lib/acoes-estatisticas";
 import { lerJogoGacha } from "@/lib/gacha";
 import { FormularioContaGacha } from "./FormularioContaGacha";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 export type JogoDoModal = {
   jogo: string;
@@ -153,7 +155,7 @@ export function AdicionarGuiasDeEstatisticas({
     return (
       <li
         key={item.jogo}
-        className="flex flex-col gap-3 rounded-xl bg-cartao-2 px-3 py-2"
+        className="flex flex-col gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
       >
         <div className="flex min-h-14 items-center justify-between gap-3">
           <span className="flex min-w-0 flex-col">
@@ -170,7 +172,7 @@ export function AdicionarGuiasDeEstatisticas({
               type="button"
               onClick={() => adicionarABiblioteca(item)}
               disabled={pendente}
-              className="min-h-11 shrink-0 rounded-full bg-primaria px-4 text-sm font-semibold text-sobre-primaria disabled:opacity-60"
+              className={classesDoBotao({ variante: "primario", tamanho: "compacto", className: "shrink-0" })}
             >
               {pendente
                 ? t("adicionandoBiblioteca")
@@ -185,7 +187,7 @@ export function AdicionarGuiasDeEstatisticas({
                 )
               }
               aria-expanded={mostrarConta}
-              className="min-h-11 shrink-0 rounded-full bg-primaria px-4 text-sm font-semibold text-sobre-primaria"
+              className={classesDoBotao({ variante: "primario", tamanho: "compacto", className: "shrink-0" })}
             >
               {mostrarConta ? t("fechar") : t("conectarConta")}
             </button>
@@ -194,11 +196,7 @@ export function AdicionarGuiasDeEstatisticas({
               type="button"
               onClick={() => alternar(item)}
               disabled={pendente}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold disabled:opacity-60 ${
-                item.ativo
-                  ? "border border-borda text-texto"
-                  : "bg-primaria text-sobre-primaria"
-              }`}
+              className={classesDoBotao({ variante: item.ativo ? "secundario" : "primario", tamanho: "compacto", className: "shrink-0" })}
             >
               {pendente
                 ? t("salvando")
@@ -221,7 +219,7 @@ export function AdicionarGuiasDeEstatisticas({
       <button
         type="button"
         onClick={() => dialogo.current?.showModal()}
-        className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border border-dashed border-borda px-4 text-sm font-semibold text-primaria-clara"
+        className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border border-dashed border-white/20 px-4 text-sm font-semibold text-primaria-clara"
       >
         <svg
           width="16"
@@ -248,7 +246,7 @@ export function AdicionarGuiasDeEstatisticas({
           // Clique no fundo escuro fecha a janela
           if (evento.target === evento.currentTarget) dialogo.current?.close();
         }}
-        className="m-auto max-h-[90vh] w-[min(92vw,30rem)] overflow-y-auto rounded-cartao bg-cartao p-5 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto max-h-[90vh] w-[min(92vw,30rem)] overflow-y-auto rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl p-6 text-texto shadow-suave backdrop:bg-black/60"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -256,7 +254,7 @@ export function AdicionarGuiasDeEstatisticas({
             <button
               type="button"
               onClick={() => dialogo.current?.close()}
-              className="min-h-11 rounded-full bg-cartao-2 px-4 text-sm font-semibold"
+              className={classesDoBotao({ tamanho: "compacto" })}
             >
               {t("fechar")}
             </button>
@@ -272,7 +270,7 @@ export function AdicionarGuiasDeEstatisticas({
               onChange={(evento) => setTermo(evento.target.value)}
               placeholder={t("buscaPlaceholder")}
               autoComplete="off"
-              className="h-11 w-full rounded-full bg-cartao-2 px-4 text-[15px] text-texto outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria"
+              className={`${classeCampo} w-full`}
             />
           </label>
 
@@ -285,7 +283,7 @@ export function AdicionarGuiasDeEstatisticas({
               {t("buscando")}
             </p>
           ) : busca?.erro ? (
-            <p role="alert" className="text-sm font-semibold text-destaque">
+            <p role="alert" className="text-sm font-semibold text-perigo">
               {t("buscaErro")}
             </p>
           ) : busca && busca.jogos.length === 0 ? (
@@ -300,7 +298,7 @@ export function AdicionarGuiasDeEstatisticas({
                 return (
                   <li
                     key={resultado.id}
-                    className="flex min-h-14 flex-col justify-center gap-0.5 rounded-xl bg-cartao-2 px-3 py-2"
+                    className="flex min-h-14 flex-col justify-center gap-0.5 rounded-2xl border border-white/[.07] bg-white/[.04] px-3 py-2"
                   >
                     <span className="text-sm font-semibold">
                       {resultado.title}

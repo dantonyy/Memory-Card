@@ -9,9 +9,10 @@ import {
   gerarSenhaTemporaria,
   trocarEmail,
 } from "@/lib/acoes-usuarios";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
-const classeBotao =
-  "min-h-11 rounded-full bg-cartao px-4 text-sm font-semibold disabled:opacity-60";
+const classeBotao = classesDoBotao();
 
 type Confirmar = "senha" | "desconectar" | "bloquear" | null;
 
@@ -98,7 +99,7 @@ export function AcoesDoUsuario({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-t border-borda pt-3">
+    <div className="flex flex-col gap-3 border-t border-white/10 pt-3">
       <form onSubmit={salvarEmail} className="flex flex-col gap-2 sm:flex-row">
         <input
           type="email"
@@ -106,7 +107,7 @@ export function AcoesDoUsuario({
           value={novoEmail}
           onChange={(evento) => setNovoEmail(evento.target.value)}
           aria-label={t("email")}
-          className="min-h-11 w-full min-w-0 rounded-full border border-borda bg-fundo px-4 text-sm text-texto"
+          className={`${classeCampo} w-full min-w-0`}
         />
         <button
           type="submit"
@@ -162,7 +163,7 @@ export function AcoesDoUsuario({
       </div>
 
       {senha && (
-        <div className="flex flex-col gap-2 rounded-xl border border-primaria p-3">
+        <div className="flex flex-col gap-2 rounded-2xl border border-primaria-clara/40 bg-primaria/10 p-3">
           <p className="text-xs text-texto-suave">{t("senhaAviso")}</p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="text-lg font-bold break-all select-all">

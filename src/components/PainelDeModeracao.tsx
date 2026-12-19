@@ -101,7 +101,7 @@ export async function PainelDeModeracao() {
   }) => (
     <Link
       href={`/moderacao/${autor.id}`}
-      className="font-bold text-primaria-clara underline"
+      className="font-bold text-primaria-clara hover:underline"
     >
       {arroba(autor)}
     </Link>
@@ -110,11 +110,11 @@ export async function PainelDeModeracao() {
   return (
     <>
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xl font-bold">
+        <h2 className="font-display text-xl">
           {t("pendentes", { total: alvos.size })}
         </h2>
         {alvos.size === 0 && (
-          <p className="rounded-cartao bg-cartao p-4 text-sm text-texto-suave">
+          <p className="vidro rounded-[20px] border border-luz p-4 text-sm text-texto-suave">
             {t("semPendentes")}
           </p>
         )}
@@ -129,7 +129,7 @@ export async function PainelDeModeracao() {
           return (
             <article
               key={chave}
-              className="flex flex-col gap-3 rounded-cartao bg-cartao p-4"
+              className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-5"
             >
               <p className="text-xs text-texto-suave">
                 {t(replyId === null ? "publicacaoDe" : "respostaDe")}{" "}
@@ -140,12 +140,12 @@ export async function PainelDeModeracao() {
               <p className="text-[15px] break-words whitespace-pre-line">
                 {alvo.text}
               </p>
-              <p className="text-sm font-semibold text-primaria-clara">
+              <p className="self-start rounded-full border border-primaria-clara/30 bg-primaria/20 px-3 py-1 text-xs font-bold text-primaria-clara">
                 {t("denuncias", { total: lista.length, motivos })}
               </p>
               <Link
                 href={`/comunidade/${postId}`}
-                className="self-start text-sm font-semibold underline"
+                className="self-start text-sm font-semibold text-primaria-clara hover:underline"
               >
                 {t("verContexto")}
               </Link>
@@ -157,11 +157,11 @@ export async function PainelDeModeracao() {
 
       {ocultos.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl font-bold">{t("ocultados")}</h2>
+          <h2 className="font-display text-xl">{t("ocultados")}</h2>
           {ocultos.map((item) => (
             <article
               key={`${item.postId}-${item.replyId ?? 0}`}
-              className="flex flex-col gap-3 rounded-cartao bg-cartao p-4"
+              className="flex flex-col gap-3 vidro rounded-[20px] border border-luz p-4 md:p-5"
             >
               <p className="text-xs text-texto-suave">
                 {t(item.replyId === null ? "publicacaoDe" : "respostaDe")}{" "}
@@ -182,13 +182,13 @@ export async function PainelDeModeracao() {
 
       {pessoas.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl font-bold">{t("historico")}</h2>
+          <h2 className="font-display text-xl">{t("historico")}</h2>
           <ul className="flex flex-wrap gap-2">
             {pessoas.map((pessoa) => (
               <li key={pessoa.id}>
                 <Link
                   href={`/moderacao/${pessoa.id}`}
-                  className="flex min-h-10 items-center rounded-full bg-cartao px-4 text-sm font-semibold"
+                  className="vidro flex min-h-10 items-center rounded-full border border-luz px-4 text-sm font-semibold hover:bg-white/[.07]"
                 >
                   {arroba(pessoa)}
                 </Link>

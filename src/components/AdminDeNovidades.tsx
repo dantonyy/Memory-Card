@@ -26,7 +26,7 @@ export async function AdminDeNovidades() {
         {versoes.map((versao) => (
           <li
             key={versao.id}
-            className="flex flex-col gap-2 rounded-cartao bg-cartao p-4"
+            className="flex flex-col gap-2 vidro rounded-[20px] border border-luz p-4 md:p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

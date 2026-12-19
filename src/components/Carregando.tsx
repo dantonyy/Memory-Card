@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 // cinza mudo, mostra um ícone girando e o texto, para a pessoa saber que a página
 // não travou. "classe" define altura e cantos (padrão: bloco de 16rem).
 export function Carregando({
-  classe = "h-64 rounded-cartao",
+  classe = "h-64 rounded-[20px]",
 }: {
   classe?: string;
 }) {
@@ -16,11 +16,11 @@ export function Carregando({
     <div
       role="status"
       aria-live="polite"
-      className={`flex items-center justify-center gap-3 bg-cartao text-sm font-semibold text-texto-suave ${classe}`}
+      className={`flex items-center justify-center gap-3 vidro border border-luz text-sm font-semibold text-texto-suave ${classe}`}
     >
       <span
         aria-hidden="true"
-        className="size-5 shrink-0 animate-spin rounded-full border-2 border-borda border-t-primaria-clara motion-reduce:animate-none"
+        className="size-5 shrink-0 animate-spin rounded-full border-2 border-white/15 border-t-primaria-clara motion-reduce:animate-none"
       />
       {t("texto")}
     </div>

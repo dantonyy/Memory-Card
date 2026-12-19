@@ -29,7 +29,7 @@ export function MostrarNumerosNaInicial({ visivel }: { visivel: boolean }) {
   }
 
   return (
-    <section className="flex items-center justify-between gap-4 rounded-cartao bg-cartao p-4 md:p-6">
+    <section className="flex items-center justify-between gap-4 vidro rounded-[20px] border border-luz p-4 md:p-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 id="mostrar-numeros" className="font-semibold">
           {t("mostrarNaInicial")}
@@ -38,7 +38,7 @@ export function MostrarNumerosNaInicial({ visivel }: { visivel: boolean }) {
           {ligado ? t("mostrarSim") : t("mostrarNao")}
         </p>
         {erro && (
-          <p role="alert" className="text-xs font-semibold text-destaque">
+          <p role="alert" className="text-xs font-semibold text-perigo">
             {t("erroCargo")}
           </p>
         )}
@@ -54,8 +54,10 @@ export function MostrarNumerosNaInicial({ visivel }: { visivel: boolean }) {
         className="flex min-h-11 shrink-0 items-center disabled:opacity-60"
       >
         <span
-          className={`flex h-7 w-12 items-center rounded-full p-1 transition-colors ${
-            ligado ? "justify-end bg-primaria" : "justify-start bg-borda"
+          className={`flex h-[26px] w-[46px] items-center rounded-full p-[3px] transition-colors ${
+            ligado
+              ? "justify-end bg-linear-to-r from-[#7B3CFF] to-[#B04BFF]"
+              : "justify-start bg-white/[.14]"
           }`}
         >
           <span className="size-5 rounded-full bg-white shadow" />

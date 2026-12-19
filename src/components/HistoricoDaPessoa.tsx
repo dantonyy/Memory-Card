@@ -69,14 +69,14 @@ export async function HistoricoDaPessoa({
     });
 
   const denuncias = (titulo: string, lista: typeof recebidas) => (
-    <section className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
-      <h2 className="font-display text-lg font-bold">
+    <section className="flex flex-col gap-2 vidro rounded-[20px] border border-luz p-4 md:p-5">
+      <h2 className="font-display text-xl">
         {titulo} ({lista.length})
       </h2>
       {lista.length === 0 && (
         <p className="text-sm text-texto-suave">{t("nada")}</p>
       )}
-      <ul className="divide-y divide-borda">
+      <ul className="divide-y divide-white/10">
         {lista.map((item) => (
           <li key={item.id} className="py-2 text-sm">
             <p className="break-words">{item.excerpt}</p>
@@ -92,9 +92,9 @@ export async function HistoricoDaPessoa({
 
   return (
     <>
-      <p className="text-lg font-bold">
+      <p className="font-display text-xl">
         {pessoa.username ? (
-          <Link href={`/u/${pessoa.username}`} className="underline">
+          <Link href={`/u/${pessoa.username}`} className="text-primaria-clara hover:underline">
             {arroba(pessoa)}
           </Link>
         ) : (
@@ -104,14 +104,14 @@ export async function HistoricoDaPessoa({
 
       {denuncias(t("recebidas"), recebidas)}
 
-      <section className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
-        <h2 className="font-display text-lg font-bold">
+      <section className="flex flex-col gap-2 vidro rounded-[20px] border border-luz p-4 md:p-5">
+        <h2 className="font-display text-xl">
           {t("decisoes")} ({ocultacoes.length})
         </h2>
         {ocultacoes.length === 0 && (
           <p className="text-sm text-texto-suave">{t("nada")}</p>
         )}
-        <ul className="divide-y divide-borda">
+        <ul className="divide-y divide-white/10">
           {ocultacoes.map((item) => (
             <li key={item.id} className="py-2 text-sm">
               <p className="break-words">{item.excerpt}</p>
@@ -127,9 +127,9 @@ export async function HistoricoDaPessoa({
       {denuncias(t("feitas"), feitas)}
 
       {acoes.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-cartao bg-cartao p-4">
-          <h2 className="font-display text-lg font-bold">{t("acoesNaConta")}</h2>
-          <ul className="divide-y divide-borda">
+        <section className="flex flex-col gap-2 vidro rounded-[20px] border border-luz p-4 md:p-5">
+          <h2 className="font-display text-xl">{t("acoesNaConta")}</h2>
+          <ul className="divide-y divide-white/10">
             {acoes.map((item) => (
               <li key={item.id} className="py-2 text-sm">
                 <p>{t(`acao.${item.action}`, { admin: item.adminName })}</p>

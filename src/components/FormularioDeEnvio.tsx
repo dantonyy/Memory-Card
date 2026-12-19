@@ -10,9 +10,10 @@ import {
   TIPOS_DE_ENVIO,
   type TipoDeEnvio,
 } from "@/lib/envios";
+import { Botao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
-const CAMPO =
-  "w-full min-w-0 rounded-xl border border-borda bg-cartao-2 px-4 text-sm text-texto";
+const CAMPO = `${classeCampo} w-full min-w-0`;
 
 export function FormularioDeEnvio() {
   const t = useTranslations("Envios");
@@ -42,17 +43,17 @@ export function FormularioDeEnvio() {
   return (
     <form
       onSubmit={enviar}
-      className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 md:p-6"
+      className="flex flex-col gap-4 vidro rounded-[20px] border border-luz p-4 md:p-6"
     >
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm font-semibold">{t("qualTipo")}</legend>
         {TIPOS_DE_ENVIO.map((opcao) => (
           <label
             key={opcao}
-            className={`flex min-h-11 cursor-pointer items-center rounded-full px-5 text-sm font-bold has-focus-visible:outline-2 ${
+            className={`inline-flex h-11 cursor-pointer items-center rounded-full px-4 text-sm font-semibold has-focus-visible:outline-2 md:h-9 ${
               tipo === opcao
-                ? "bg-primaria text-sobre-primaria"
-                : "bg-cartao-2 text-texto"
+                ? "border border-transparent bg-texto text-fundo"
+                : "vidro border border-luz text-texto-suave hover:text-texto"
             }`}
           >
             <input
@@ -68,27 +69,27 @@ export function FormularioDeEnvio() {
         ))}
       </fieldset>
 
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
         {t(`pergunta.${tipo}`)}
         <textarea
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           maxLength={TAMANHO_DO_ENVIO}
           rows={5}
-          className={`${CAMPO} py-3`}
+          className={`${CAMPO} h-auto py-3`}
         />
       </label>
 
       {bug ? (
         <>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
+          <label className="flex flex-col gap-1.5 text-xs font-semibold text-texto-suave">
             {t("campoPagina")}
             <input
               value={pagina}
               onChange={(e) => setPagina(e.target.value)}
               maxLength={TAMANHO_DA_PAGINA}
               placeholder={t("dicaPagina")}
-              className={`${CAMPO} min-h-11`}
+              className={`${CAMPO}`}
             />
           </label>
           <p className="text-xs text-texto-suave">{t("bugPrivado")}</p>
@@ -110,13 +111,13 @@ export function FormularioDeEnvio() {
         </label>
       )}
 
-      <button
+      <Botao variante="primario"
         type="submit"
         disabled={!texto.trim() || enviando}
-        className="min-h-11 self-start rounded-full bg-primaria px-6 text-sm font-bold text-sobre-primaria disabled:opacity-50"
+        className="self-start"
       >
         {t("enviar")}
-      </button>
+      </Botao>
     </form>
   );
 }

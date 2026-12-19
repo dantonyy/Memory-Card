@@ -60,10 +60,10 @@ export function SeletorStatus({
             aria-pressed={atual === status}
             disabled={salvando}
             onClick={() => escolher(status)}
-            className={`h-10 rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${
+            className={`inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors disabled:opacity-60 md:h-9 ${
               atual === status
-                ? "bg-primaria text-sobre-primaria"
-                : "bg-cartao-2 text-texto"
+                ? "border border-transparent bg-texto text-fundo"
+                : "vidro border border-luz text-texto-suave hover:text-texto"
             }`}
           >
             {t(`status.${status}`)}
@@ -71,7 +71,7 @@ export function SeletorStatus({
         ))}
       </div>
       {erro && (
-        <p role="alert" className="text-sm font-semibold text-destaque">
+        <p role="alert" className="text-sm font-semibold text-perigo">
           {erro}
         </p>
       )}

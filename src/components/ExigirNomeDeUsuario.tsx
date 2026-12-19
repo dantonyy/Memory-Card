@@ -5,9 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
-const classeCampo =
-  "h-12 w-full rounded-xl border border-borda bg-cartao-2 px-4 text-texto placeholder:text-texto-suave focus:border-primaria focus:outline-none disabled:opacity-60";
+const classeDoCampoDeNome = `${classeCampo} w-full disabled:opacity-60`;
 
 // Quem entra pelo Discord chega sem @usuario. Enquanto não escolher um,
 // este aviso fica na frente de tudo e o site não pode ser usado.
@@ -98,7 +99,7 @@ export function ExigirNomeDeUsuario() {
         ref={dialogo}
         onCancel={(evento) => evento.preventDefault()}
         aria-labelledby="titulo-nome-de-usuario"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-cartao border border-nota/60 bg-cartao p-8 text-texto shadow-[0_0_40px_rgba(94,234,212,0.25)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[24px] border border-nota/60 bg-fundo/90 backdrop-blur-2xl p-8 text-texto shadow-[0_0_40px_rgba(94,234,212,0.25)] backdrop:bg-black/70 backdrop:backdrop-blur-sm"
       >
         <div
           role="status"
@@ -130,7 +131,7 @@ export function ExigirNomeDeUsuario() {
           <p className="flex items-center gap-2 text-sm text-texto-suave">
             <span
               aria-hidden="true"
-              className="size-4 animate-spin rounded-full border-2 border-borda border-t-primaria"
+              className="size-4 animate-spin rounded-full border-2 border-white/20 border-t-primaria"
             />
             {t("fechando")}
           </p>
@@ -145,7 +146,7 @@ export function ExigirNomeDeUsuario() {
       // Esc (cancel) não fecha: a pessoa precisa preencher
       onCancel={(evento) => evento.preventDefault()}
       aria-labelledby="titulo-nome-de-usuario"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-cartao border border-borda bg-cartao p-6 text-texto shadow-suave backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl p-6 text-texto shadow-suave backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
       <form onSubmit={aoEnviar} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -171,7 +172,7 @@ export function ExigirNomeDeUsuario() {
             autoCapitalize="none"
             disabled={salvando}
             placeholder={t("placeholderUsuario")}
-            className={classeCampo}
+            className={classeDoCampoDeNome}
           />
           <span className="text-xs font-normal text-texto-suave">
             {t("dicaUsuario")}
@@ -187,7 +188,7 @@ export function ExigirNomeDeUsuario() {
             defaultValue={sessao.user.name}
             autoComplete="name"
             disabled={salvando}
-            className={classeCampo}
+            className={classeDoCampoDeNome}
           />
           <span className="text-xs font-normal text-texto-suave">
             {t("dicaNome")}
@@ -195,7 +196,7 @@ export function ExigirNomeDeUsuario() {
         </label>
 
         {erro && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-perigo">
             {erro}
           </p>
         )}
@@ -203,7 +204,7 @@ export function ExigirNomeDeUsuario() {
         <button
           type="submit"
           disabled={salvando}
-          className="h-12 rounded-full bg-primaria font-semibold text-white shadow-[0_0_16px_rgba(139,92,246,0.5)] disabled:opacity-60"
+          className={classesDoBotao({ variante: "primario", className: "w-full" })}
         >
           {salvando ? t("salvando") : t("continuar")}
         </button>

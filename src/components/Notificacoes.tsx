@@ -121,7 +121,7 @@ export function Notificacoes({
         <div
           role="dialog"
           aria-label={t("titulo")}
-          className={`absolute z-50 w-72 rounded-cartao border border-luz bg-cartao p-3 shadow-[0_12px_32px_var(--sombra)] ${
+          className={`absolute z-50 w-72 rounded-2xl border border-luz bg-fundo/95 backdrop-blur-2xl p-3 shadow-[0_12px_32px_var(--sombra)] ${
             variante === "barra"
               ? "bottom-0 left-full ml-4"
               : "top-full right-0 mt-3"
@@ -139,7 +139,7 @@ export function Notificacoes({
                 <Link
                   href="/configuracoes?secao=privacidade"
                   onClick={() => setAberto(false)}
-                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-cartao-2 px-3 text-sm font-semibold text-texto"
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-white/[.06] px-3 text-sm font-semibold text-texto"
                 >
                   <span>{t("pedidos", { total: pedidos })}</span>
                   <span className="text-primaria-clara">{t("ver")}</span>
@@ -151,7 +151,7 @@ export function Notificacoes({
                   href={item.destino}
                   onClick={() => setAberto(false)}
                   className={`flex min-h-11 flex-col justify-center rounded-xl px-3 py-2 text-sm ${
-                    item.nova ? "bg-cartao-2" : ""
+                    item.nova ? "bg-white/[.06]" : ""
                   }`}
                 >
                   <span className="font-semibold text-texto">

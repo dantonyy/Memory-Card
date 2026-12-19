@@ -25,6 +25,7 @@ import {
 } from "@/lib/catalogo";
 import { CartaoJogo } from "./CartaoJogo";
 import { classesDoBotao } from "./ui/Botao";
+import { FiltrosRecolhiveis } from "./FiltrosRecolhiveis";
 import { SeletorFiltro } from "./SeletorFiltro";
 import { SeletorOrdem } from "./SeletorOrdem";
 
@@ -197,7 +198,14 @@ export async function ListaDeJogos({
           {t("filtros")}
         </h2>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <FiltrosRecolhiveis
+          rotulo={t("filtros")}
+          ativos={
+            [genero, plataforma, ano, duracao].filter(Boolean).length +
+            (notaMinima !== undefined ? 1 : 0) +
+            (ordem !== ORDEM_PADRAO ? 1 : 0)
+          }
+        >
           <SeletorFiltro
             empilhado
             nome="genero"
@@ -257,7 +265,7 @@ export async function ListaDeJogos({
             rotulo={t("ordenar")}
             opcoes={opcoesDeOrdem}
           />
-        </div>
+        </FiltrosRecolhiveis>
 
         {/* A busca é feita pela barra do topo; aqui só mostra o termo e os filtros atuais */}
         {ativos.length > 0 && (

@@ -76,7 +76,7 @@ export function ImportarDoStarRailStation({
         />
       </label>
       {erro && (
-        <p role="alert" className="text-xs font-semibold text-destaque">
+        <p role="alert" className="text-xs font-semibold text-perigo">
           {erro}
         </p>
       )}

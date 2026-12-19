@@ -137,7 +137,7 @@ export function NotaEmEstrelas({
       </div>
 
       {erro && (
-        <p role="alert" className="text-sm font-semibold text-destaque">
+        <p role="alert" className="text-sm font-semibold text-perigo">
           {erro}
         </p>
       )}

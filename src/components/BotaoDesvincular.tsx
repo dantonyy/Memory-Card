@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useRouter } from "@/i18n/navigation";
 import { desvincularDiscord, desvincularSteam } from "@/lib/acoes-conexoes";
+import { classesDoBotao } from "./ui/Botao";
 
 export function BotaoDesvincular({
   provedor,
@@ -58,7 +59,7 @@ export function BotaoDesvincular({
             type="button"
             onClick={desvincular}
             disabled={pendente}
-            className="h-10 rounded-full bg-destaque px-4 text-sm font-semibold text-tinta disabled:opacity-60"
+            className={classesDoBotao({ variante: "primario", tamanho: "compacto" })}
           >
             {pendente ? t("desvinculando") : t("confirmar")}
           </button>
@@ -66,7 +67,7 @@ export function BotaoDesvincular({
             type="button"
             onClick={() => setConfirmando(false)}
             disabled={pendente}
-            className="h-10 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto disabled:opacity-60"
+            className={classesDoBotao({ tamanho: "compacto" })}
           >
             {t("cancelar")}
           </button>
@@ -75,7 +76,7 @@ export function BotaoDesvincular({
         <button
           type="button"
           onClick={() => setConfirmando(true)}
-          className="h-10 w-fit rounded-full bg-cartao-2 px-4 text-sm font-semibold text-destaque"
+          className={classesDoBotao({ tamanho: "compacto", className: "w-fit text-perigo" })}
         >
           {t("desvincular")}
         </button>

@@ -27,7 +27,7 @@ export function ToggleTema() {
     <div
       role="group"
       aria-label={t("rotulo")}
-      className="flex rounded-full bg-cartao p-1 shadow-suave"
+      className="vidro flex rounded-full border border-luz p-1"
     >
       <button
         type="button"

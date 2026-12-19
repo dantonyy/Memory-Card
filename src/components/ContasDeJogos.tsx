@@ -30,17 +30,20 @@ export async function ContasDeJogos() {
   ]);
 
   return (
-    <section aria-labelledby="gacha-titulo" className="flex flex-col gap-4">
-      <h2 id="gacha-titulo" className="font-display text-xl font-semibold">
+    <section
+      aria-labelledby="gacha-titulo"
+      className="vidro rounded-[20px] border border-luz p-4 md:p-5 flex flex-col gap-4"
+    >
+      <h2 id="gacha-titulo" className="text-[11px] font-bold tracking-[.14em] text-texto-suave uppercase">
         {t("titulo")}
       </h2>
 
       {contas.length > 0 ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-2.5 md:grid-cols-2">
           {contas.map((conta) => (
             <li
               key={conta.id}
-              className="flex flex-col gap-3 rounded-cartao bg-cartao p-4 shadow-suave"
+              className="flex flex-col gap-3 rounded-2xl border border-white/[.07] bg-white/[.04] p-4"
             >
               <div className="flex items-center gap-4">
                 <IconeDoJogo
@@ -50,7 +53,7 @@ export async function ContasDeJogos() {
                 />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <p className={classeDoRotulo}>{NOME_DO_JOGO[conta.game]}</p>
-                  <p className="font-display text-2xl leading-tight font-bold break-words">
+                  <p className="font-display text-xl leading-tight break-words">
                     {conta.nickname ?? conta.uid}
                   </p>
                   <p className="text-sm text-texto-suave">

@@ -70,7 +70,7 @@ export async function Conexoes({
   ]);
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:items-start">
+    <div className="grid gap-[18px] md:grid-cols-2 md:items-start">
       {/* Resultado da volta da Steam/Discord, mostrado como aviso no topo da tela */}
       <AvisoDoResultado
         steam={chaveResultado}
@@ -81,12 +81,12 @@ export async function Conexoes({
       {/* Steam */}
       <section
         aria-labelledby="steam-titulo"
-        className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 shadow-suave"
+        className="vidro rounded-[20px] border border-luz p-4 md:p-5 flex flex-col gap-4"
       >
         <div className="flex items-center gap-4">
           <div
             aria-hidden="true"
-            className="caixa-pixel flex size-12 shrink-0 items-center justify-center overflow-hidden bg-cartao-2 font-display text-xl"
+            className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[13px] bg-white/10 font-display text-xl"
           >
             {conta?.avatarUrl ? (
               // Foto vinda da Steam; imagem comum para não depender de configuração de domínio
@@ -94,9 +94,9 @@ export async function Conexoes({
               <img
                 src={conta.avatarUrl}
                 alt=""
-                width={48}
-                height={48}
-                className="size-12 object-cover"
+                width={44}
+                height={44}
+                className="size-11 object-cover"
               />
             ) : (
               <IconeDoServico servico="steam" altura={28} />
@@ -104,7 +104,7 @@ export async function Conexoes({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 id="steam-titulo" className="font-display text-xl leading-none">
+            <h2 id="steam-titulo" className="font-display text-lg leading-none">
               Steam
             </h2>
             <p className="mt-1 truncate text-sm text-texto-suave">
@@ -115,7 +115,7 @@ export async function Conexoes({
           </div>
 
           {conta && (
-            <span className="shrink-0 rounded-full bg-primaria px-3 py-1 text-xs font-bold text-sobre-primaria">
+            <span className="shrink-0 rounded-full border border-primaria-clara/30 bg-primaria/20 px-2.5 py-0.5 text-[11px] font-bold text-nota">
               {t("vinculada")}
             </span>
           )}
@@ -129,7 +129,7 @@ export async function Conexoes({
               href={`https://steamcommunity.com/profiles/${conta.externalId}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm font-semibold text-primaria-clara underline"
+              className="text-sm font-semibold text-primaria-clara hover:underline"
             >
               {t("verPerfil")}
             </a>
@@ -137,7 +137,7 @@ export async function Conexoes({
         </div>
 
         {conta && (
-          <div className="flex flex-col gap-2 rounded-xl bg-cartao-2 p-3">
+          <div className="flex flex-col gap-2 rounded-2xl border border-white/[.07] bg-white/[.04] p-3.5">
             <BotaoImportarSteam />
             <p className="text-xs text-texto-suave">
               {conta.lastSyncedAt
@@ -158,12 +158,12 @@ export async function Conexoes({
       {/* Discord */}
       <section
         aria-labelledby="discord-titulo"
-        className="flex flex-col gap-4 rounded-cartao bg-cartao p-4 shadow-suave"
+        className="vidro rounded-[20px] border border-luz p-4 md:p-5 flex flex-col gap-4"
       >
         <div className="flex items-center gap-4">
           <div
             aria-hidden="true"
-            className="caixa-pixel flex size-12 shrink-0 items-center justify-center bg-cartao-2 font-display text-xl"
+            className="flex size-11 shrink-0 items-center justify-center rounded-[13px] bg-white/10 font-display text-xl"
           >
             <IconeDoServico servico="discord" altura={26} />
           </div>
@@ -171,7 +171,7 @@ export async function Conexoes({
           <div className="min-w-0 flex-1">
             <h2
               id="discord-titulo"
-              className="font-display text-xl leading-none"
+              className="font-display text-lg leading-none"
             >
               Discord
             </h2>
@@ -183,7 +183,7 @@ export async function Conexoes({
           </div>
 
           {discord && (
-            <span className="shrink-0 rounded-full bg-primaria px-3 py-1 text-xs font-bold text-sobre-primaria">
+            <span className="shrink-0 rounded-full border border-primaria-clara/30 bg-primaria/20 px-2.5 py-0.5 text-[11px] font-bold text-nota">
               {t("vinculada")}
             </span>
           )}

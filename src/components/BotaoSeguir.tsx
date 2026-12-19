@@ -4,6 +4,7 @@ import { useOptimistic, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { definirSeguir } from "@/lib/acoes-seguir";
+import { classesDoBotao } from "./ui/Botao";
 
 // NENHUM = não sigo; PENDENTE = pedi e espero aprovação; SEGUINDO = já sigo
 export type EstadoDoSeguir = "NENHUM" | "PENDENTE" | "SEGUINDO";
@@ -74,8 +75,8 @@ export function BotaoSeguir({
       }
       className={
         otimista === "NENHUM"
-          ? "rounded-full bg-primaria px-5 py-2 font-semibold text-sobre-primaria transition disabled:opacity-60"
-          : "rounded-full bg-cartao-2 px-5 py-2 font-semibold text-texto transition disabled:opacity-60"
+          ? classesDoBotao({ variante: "primario" })
+          : classesDoBotao()
       }
     >
       {textos[otimista]}

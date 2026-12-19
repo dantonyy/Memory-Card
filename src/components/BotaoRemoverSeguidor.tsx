@@ -4,6 +4,7 @@ import { useRef, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { removerSeguidor } from "@/lib/acoes-pedidos";
+import { classesDoBotao } from "./ui/Botao";
 
 // Remover uma pessoa dos meus seguidores, com confirmação (janela nativa <dialog>)
 export function BotaoRemoverSeguidor({
@@ -37,7 +38,7 @@ export function BotaoRemoverSeguidor({
         type="button"
         onClick={() => janela.current?.showModal()}
         disabled={pendente}
-        className="min-h-11 shrink-0 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto disabled:opacity-60"
+        className={classesDoBotao({ tamanho: "compacto", className: "shrink-0" })}
       >
         {pendente ? t("removendo") : t("remover")}
       </button>
@@ -45,7 +46,7 @@ export function BotaoRemoverSeguidor({
       <dialog
         ref={janela}
         aria-labelledby={`remover-titulo-${seguidorId}`}
-        className="m-auto w-[min(92vw,26rem)] rounded-cartao bg-cartao p-6 text-texto shadow-suave backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,26rem)] rounded-[24px] border border-luz bg-fundo/90 backdrop-blur-2xl p-6 text-texto shadow-suave backdrop:bg-black/60"
       >
         <h3
           id={`remover-titulo-${seguidorId}`}
@@ -60,14 +61,14 @@ export function BotaoRemoverSeguidor({
           <button
             type="button"
             onClick={() => janela.current?.close()}
-            className="min-h-11 rounded-full bg-cartao-2 px-4 text-sm font-semibold text-texto"
+            className={classesDoBotao({ tamanho: "compacto" })}
           >
             {t("cancelar")}
           </button>
           <button
             type="button"
             onClick={confirmar}
-            className="min-h-11 rounded-full bg-primaria px-4 text-sm font-semibold text-sobre-primaria"
+            className={classesDoBotao({ variante: "primario", tamanho: "compacto" })}
           >
             {t("confirmarRemover")}
           </button>

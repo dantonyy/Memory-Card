@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { classesDoBotao } from "./ui/Botao";
+import { classeCampo } from "./ui/estilos";
 
 type JogoEncontrado = {
   id: number;
@@ -64,7 +66,7 @@ export function BuscaParaRegistrar() {
         autoComplete="off"
         aria-label={t("rotuloBusca")}
         placeholder={t("rotuloBusca")}
-        className="h-12 w-full rounded-full bg-cartao px-5 text-[15px] font-medium text-texto shadow-suave outline-none placeholder:text-texto-suave focus-visible:ring-2 focus-visible:ring-primaria"
+        className={`${classeCampo} w-full`}
       />
 
       <div aria-live="polite">
@@ -75,12 +77,12 @@ export function BuscaParaRegistrar() {
         ) : atual.jogos.length === 0 ? (
           <p className="text-sm text-texto-suave">{t("nenhum")}</p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-2.5 sm:grid-cols-2">
             {atual.jogos.map((jogo) => (
               <li key={jogo.id}>
                 <Link
                   href={`/jogos/${jogo.slug}`}
-                  className="flex items-center gap-3 rounded-cartao border border-borda bg-cartao p-3 hover:bg-cartao-2"
+                  className="vidro flex items-center gap-3 rounded-[18px] border border-luz p-3 transition-colors hover:bg-white/[.07]"
                 >
                   {jogo.coverImageId ? (
                     <Image
@@ -91,10 +93,10 @@ export function BuscaParaRegistrar() {
                       className="h-[72px] w-[54px] shrink-0 rounded-xl object-cover"
                     />
                   ) : (
-                    <span className="h-[72px] w-[54px] shrink-0 rounded-xl bg-cartao-2" />
+                    <span className="h-[72px] w-[54px] shrink-0 rounded-xl bg-white/10" />
                   )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">
                       {jogo.title}
                     </span>
                     {jogo.ano && (
@@ -103,11 +105,27 @@ export function BuscaParaRegistrar() {
                       </span>
                     )}
                   </span>
+                  <span className="shrink-0 rounded-full bg-linear-to-b from-[#FF4D9A] to-[#E0187B] px-3 py-1.5 text-xs font-bold text-white">
+                    {t("registrar")}
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
+      </div>
+
+      <div className="vidro flex flex-col gap-3 rounded-[20px] border border-luz p-4 md:flex-row md:items-center md:justify-between md:p-5">
+        <div className="flex flex-col gap-0.5">
+          <p className="text-sm font-bold">{t("muitosJogos")}</p>
+          <p className="text-[13px] text-texto-suave">{t("muitosJogosAjuda")}</p>
+        </div>
+        <Link
+          href="/configuracoes?secao=conexoes"
+          className={classesDoBotao({ variante: "secundario", className: "shrink-0" })}
+        >
+          {t("importarSteam")}
+        </Link>
       </div>
     </div>
   );

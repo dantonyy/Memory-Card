@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { atualizarJogosDoIgdb } from "@/lib/acoes-admin";
+import { Botao } from "./ui/Botao";
 
 export function AtualizarJogos() {
   const t = useTranslations("Admin");
@@ -37,14 +38,14 @@ export function AtualizarJogos() {
       <p role="status" className="text-sm text-texto-suave">
         {mensagem}
       </p>
-      <button
-        type="button"
+      <Botao
+        variante="primario"
         onClick={atualizar}
         disabled={pendente}
-        className="min-h-11 shrink-0 rounded-full bg-primaria px-5 text-sm font-bold text-sobre-primaria disabled:opacity-60 md:ml-auto"
+        className="shrink-0 md:ml-auto"
       >
         {t("atualizar")}
-      </button>
+      </Botao>
     </div>
   );
 }
