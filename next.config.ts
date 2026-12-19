@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
       // Ícones de personagens e armas do gacha (dados públicos da Enka.Network)
       { protocol: "https", hostname: "enka.network" },
       // Arte de busto dos personagens do Honkai: Star Rail (repositório público StarRailRes)
-      { protocol: "https", hostname: "cdn.jsdelivr.net", pathname: "/gh/Mar-7th/StarRailRes@*/**" },
+      { protocol: "https", hostname: "cdn.jsdelivr.net", pathname: "/gh/Mar-7th/StarRailRes@master/**" },
       // Ícones do Wuthering Waves (dados públicos do encore.moe)
       { protocol: "https", hostname: "api-v2.encore.moe" },
       // Ícones de conquistas da Steam e arte da SteamGridDB (fórum)
